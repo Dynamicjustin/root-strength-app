@@ -119,6 +119,10 @@ body{margin:0}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function rsMe() {
+  try { const p = JSON.parse(window.localStorage.getItem('rootStrength.profile') || 'null'); if (p && p.first) return { first: p.first, short: p.first + (p.last ? ' ' + p.last[0].toUpperCase() + '.' : '') }; } catch (e) {}
+  return { first: 'Pam', short: 'Pam W.', sample: true };
+}
 var RS_RM = false;
 function rsClamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 function rsEase(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
@@ -271,7 +275,7 @@ class Component extends DCLogic {
       { name: 'Lose 5 kg', pts: 400, done: 3.2, of: 5, note: '3.2 kg down since October', c: '#4CB8FF' },
       { name: 'Run 25 km this week', pts: 120, done: 18.4, of: 25, note: '18.4 of 25 km', c: '#7EE2A8' }
     ];
-    const people = [['Marcus T.', 3120, 1], ['Dana R.', 2905, 0], ['Pam W. (you)', 2480, 0], ['Kyle B.', 2210, 0], ['Sasha L.', 1985, 2], ['Jordan K.', 1540, 0]];
+    const people = [['Marcus T.', 3120, 1], ['Dana R.', 2905, 0], [rsMe().short + ' (you)', 2480, 0], ['Kyle B.', 2210, 0], ['Sasha L.', 1985, 2], ['Jordan K.', 1540, 0]];
     const shown = pub ? people : people.filter(p => !p[0].includes('you'));
     return {
       gridRef: this.gridRef, gridCv: this.gridCv, heroCv: this.heroCv,

@@ -5,7 +5,7 @@ from html import escape
 
 SRC = os.path.join(os.path.dirname(__file__), 'src')
 OUT = os.path.join(os.path.dirname(__file__), '..')
-SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar']
+SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome']
 COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin']
 EXT = {f.split('.')[0]: f for f in os.listdir(os.path.join(OUT, 'assets'))}
 

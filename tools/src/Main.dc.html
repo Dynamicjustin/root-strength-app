@@ -37,7 +37,7 @@ a{color:#FF8A5C}
 <canvas ref="{{ emberCv }}" aria-hidden="true" style="position: absolute; z-index: 2; left: -8%; top: -12%; width: 116%; height: 112%; pointer-events: none; mix-blend-mode: screen"></canvas>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
-<h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: 0.01em">Good morning, Pam</h1>
+<h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: 0.01em">{{ greeting }}</h1>
 <p style="margin: 0; font-size: 14px; color: #C4C8D0">12-day streak · Tier V Ash · Performance</p>
 </div>
 <a href="Rewards.dc.html" style="text-decoration: none; color: #F2F3F5; background: #121317; border: 1px solid #2A2C33; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
@@ -176,6 +176,10 @@ function rsBuildFlame(img, W, H) {
   return { W, H, w, h, d, src, mask, bl, a: rsMk(w, h), b: rsMk(w, h), c: rsMk(w, h) };
 }
 
+function rsMe() {
+  try { const p = JSON.parse(window.localStorage.getItem('rootStrength.profile') || 'null'); if (p && p.first) return { first: p.first, last: p.last || '', short: p.first + (p.last ? ' ' + p.last[0].toUpperCase() + '.' : ''), initials: (p.first[0] + (p.last ? p.last[0] : '')).toUpperCase() }; } catch (e) {}
+  return { first: 'Pam', last: 'Wasilka', short: 'Pam W.', initials: 'PW', sample: true };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -188,6 +192,7 @@ class Component extends DCLogic {
     this.frame = this.frame.bind(this);
   }
   componentDidMount() {
+    if (window.RS_APP && rsMe().sample) { window.location.hash = 'Welcome'; return; }
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.em.still = true; this.em.to = setTimeout(() => this.drawLeaves(0, 16), 400); return; }
     this.em.raf = requestAnimationFrame(this.frame);
   }
@@ -311,14 +316,16 @@ class Component extends DCLogic {
     if (!this.state.fire) this.setState({ fire: true });
   }
   renderVals() {
+    const me = rsMe(), hr = new Date().getHours();
     const rows = [
       ['Marcus T.', 'MT', 3120, '#B2361F'],
       ['Dana R.', 'DR', 2905, '#1C6FD1'],
-      ['Pam W. (you)', 'PW', 2480, '#E0361C'],
+      [me.short + ' (you)', me.initials, 2480, '#E0361C'],
       ['Kyle B.', 'KB', 2210, '#4B5563'],
       ['Sasha L.', 'SL', 1985, '#0E7C66']
     ];
     return {
+      greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
       logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, logoOp: this.state.fire ? 0 : 1,
       board: rows.map((r, i) => ({
         rank: i + 1, name: r[0], initials: r[1], pts: r[2].toLocaleString('en-US'), tint: r[3],

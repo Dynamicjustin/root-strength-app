@@ -220,7 +220,7 @@
     let el = e.target;
     while (el && el !== app) {
       const fn = el.__ev && el.__ev[e.type];
-      if (fn) { fn(e); if (e.type === 'click' && el.localName === 'a') e.preventDefault(); return; }
+      if (fn) { fn(e); return; }
       el = el.parentNode;
     }
   }
@@ -233,5 +233,6 @@
     if (m && SCREENS[m[1]]) { e.preventDefault(); if (location.hash !== '#' + m[1]) location.hash = m[1]; }
   });
 
+  window.RS_APP = true;
   show(screenFromHash());
 })();
