@@ -70,14 +70,49 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 #app>div:first-child{{width:100%!important;height:100%!important}}
 #app nav[aria-label="Main"]{{width:100%!important;height:auto!important;min-height:84px;padding-bottom:max(22px,env(safe-area-inset-bottom))!important}}
 @media (min-width:481px){{body{{background:#000}}#app{{box-shadow:0 0 60px rgba(0,0,0,.6)}}}}
+#rs-install{{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:min(456px,calc(100% - 24px));box-sizing:border-box;z-index:50;display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:#16171B;border:1px solid #3A3C44;box-shadow:0 12px 30px rgba(0,0,0,.6);color:#F2F3F5;font:14px Inter,system-ui,sans-serif}}
+#rs-install[hidden]{{display:none}}
+#rs-install.top{{bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
+#rs-install img{{width:44px;height:44px;border-radius:10px;flex:none}}
+#rs-install div{{flex:1;min-width:0}}
+#rs-install b{{display:block;font-size:15px}}
+#rs-install span{{display:block;font-size:13px;line-height:1.35;color:#C4C8D0}}
+#rs-install-go{{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#E0361C;color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}}
+#rs-install-go[hidden]{{display:none}}
+#rs-install-x{{flex:none;width:44px;height:44px;border:0;background:transparent;color:#A3A8B3;font-size:24px;cursor:pointer}}
 </style>
 {chr(10).join(styles)}
 </head>
 <body>
 <div id="app"></div>
+<div id="rs-install" role="region" aria-label="Install the app" hidden>
+<img src="icons/icon-192.png" alt="">
+<div><b>Install Root Strength</b><span id="rs-install-msg">Add it to your home screen. It opens full screen like any app.</span></div>
+<button type="button" id="rs-install-go" hidden>Install</button>
+<button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
+</div>
 <script src="screens.js?v={stamp}"></script>
 <script src="engine.js?v={stamp}"></script>
 <script>
+(function () {{
+  var bar = document.getElementById('rs-install'), go = document.getElementById('rs-install-go'), x = document.getElementById('rs-install-x'), msg = document.getElementById('rs-install-msg'), deferred = null;
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
+  var forced = /[?&]install=1/.test(location.search), dismissed = false;
+  try {{ dismissed = localStorage.getItem('rootStrength.installDismissed') === '1'; }} catch (e) {{}}
+  if (dismissed && !forced) return;
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var place = function () {{ bar.classList.toggle('top', location.hash === '#Welcome'); }};
+  var show = function () {{ place(); bar.hidden = false; }};
+  window.addEventListener('hashchange', place);
+  window.addEventListener('beforeinstallprompt', function (e) {{ e.preventDefault(); deferred = e; go.hidden = false; show(); }});
+  if (ios) {{
+    msg.textContent = /CriOS|FxiOS|EdgiOS/.test(ua) ? 'Open this page in Safari, tap Share, then \u201cAdd to Home Screen\u201d.' : 'Tap the Share button below, then \u201cAdd to Home Screen\u201d.';
+    setTimeout(show, 1200);
+  }}
+  go.addEventListener('click', function () {{ if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () {{ deferred = null; bar.hidden = true; }}, function () {{ bar.hidden = true; }}); }});
+  x.addEventListener('click', function () {{ bar.hidden = true; try {{ localStorage.setItem('rootStrength.installDismissed', '1'); }} catch (e) {{}} }});
+  window.addEventListener('appinstalled', function () {{ bar.hidden = true; }});
+}})();
 if ('serviceWorker' in navigator) {{
   window.addEventListener('load', function () {{
     navigator.serviceWorker.register('sw.js').then(function (r) {{ r.update(); }}).catch(function () {{}});
