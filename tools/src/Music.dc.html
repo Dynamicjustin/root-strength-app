@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gym music</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+input[type=range]{accent-color:#FF5A36}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
+<header style="padding: 48px 16px 4px; display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Back to home" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a>
+<h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Gym music</h1>
+</header>
+<div role="group" aria-label="Speaker zone" style="margin: 12px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #16171B; border-radius: 12px; padding: 3px">
+<sc-for list="{{ zones }}" as="z" hint-placeholder-count="2">
+<button type="button" onClick="{{ z.pick }}" aria-pressed="{{ z.on }}" style="height: 40px; border: 0; border-radius: 9px; background: {{ z.bg }}; color: {{ z.fg }}; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">{{ z.label }}</button>
+</sc-for>
+</div>
+<section aria-label="Now playing" style="margin: 16px 20px 0; border-radius: 22px; padding: 18px; background: radial-gradient(ellipse 90% 90% at 100% 0%, rgba(40,150,255,0.35), rgba(0,0,0,0) 65%), radial-gradient(ellipse 90% 90% at 0% 100%, rgba(255,70,30,0.4), rgba(0,0,0,0) 65%), #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 14px; align-items: center">
+<div aria-hidden="true" style="width: 84px; height: 84px; border-radius: 14px; background: conic-gradient(from 200deg, #E0361C, #FF8A2A, #1C8CFF, #E0361C); flex-shrink: 0; display: flex; align-items: center; justify-content: center"><div style="width: 22px; height: 22px; border-radius: 11px; background: #08090B"></div></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 12px; font-weight: 700; color: #9BF0BF; display: flex; align-items: center; gap: 6px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3DDC84"></span>PLAYING IN {{ zoneCaps }}</span>
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.05">{{ track }}</span>
+<span style="font-size: 14px; color: #C4C8D0">{{ station }} station</span>
+</div>
+</div>
+<div style="height: 5px; border-radius: 3px; background: #2A2C33"><div style="width: 42%; height: 100%; border-radius: 3px; background: #F2F3F5"></div></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<button type="button" onClick="{{ vote }}" style="flex: 1; height: 48px; border-radius: 14px; border: 1px solid #3A3C44; background: {{ voteBg }}; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">{{ voteLabel }}</button>
+<button type="button" style="flex: 1; height: 48px; border-radius: 14px; border: 0; background: #F2F3F5; color: #0B0B0D; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">Request a song</button>
+</div>
+</section>
+<section aria-label="Volume" style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 8px">
+<label for="vol" style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 600"><span>Volume · {{ zoneLabel }}</span><span style="color: #C4C8D0">{{ vol }}%</span></label>
+<input id="vol" type="range" min="0" max="80" value="{{ vol }}" onInput="{{ setVol }}" style="width: 100%; height: 32px">
+<span style="font-size: 12px; color: #A3A8B3">Pam sets the maximum. Members can turn it up to 80%.</span>
+</section>
+<section aria-label="Stations" style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px">Change the vibe</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ stations }}" as="s" hint-placeholder-count="4">
+<button type="button" onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" style="min-height: 64px; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: #F2F3F5; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font-family: Inter, system-ui, sans-serif"><span style="font-weight: 700; font-size: 15px">{{ s.name }}</span><span style="font-size: 12px; color: #C4C8D0">{{ s.desc }}</span></button>
+</sc-for>
+</div>
+</section>
+<section style="padding: 18px 20px 24px">
+<a href="https://open.spotify.com" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #F2F3F5; background: #121317; border: 1px solid #2A2C33; border-radius: 16px; padding: 14px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><rect x="3" y="15" width="5" height="6" rx="2"></rect><rect x="16" y="15" width="5" height="6" rx="2"></rect></svg><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Your own music</span><span style="font-size: 13px; color: #C4C8D0">Open your Spotify for headphones</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A8B3" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"></path></svg></a>
+</section>
+</div>
+<dc-import name="TabBar" active="home" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { zone: 'floor', station: 'Heavy Lift', vol: 55, voted: false }; }
+  renderVals() {
+    const st = this.state;
+    const zones = [['floor', 'Gym floor'], ['sauna', 'Sauna lounge']];
+    const stations = [['Heavy Lift', 'Hard-hitting, 130+ BPM'], ['Steady Cardio', 'Upbeat, even tempo'], ['Sauna Chill', 'Slow, warm, ambient'], ['Recovery Flow', 'Calm for stretching']];
+    const tracks = { 'Heavy Lift': 'Iron Pulse', 'Steady Cardio': 'Long Road', 'Sauna Chill': 'Cedar Smoke', 'Recovery Flow': 'Slow Tide' };
+    const zl = zones.find(z => z[0] === st.zone)[1];
+    return {
+      zoneLabel: zl, zoneCaps: zl.toUpperCase(), station: st.station, track: tracks[st.station] + ' · sample', vol: st.vol,
+      setVol: (e) => this.setState({ vol: Number(e.target.value) }),
+      vote: () => this.setState({ voted: !st.voted }),
+      voteLabel: st.voted ? 'Voted to skip · 3 of 5' : 'Vote to skip',
+      voteBg: st.voted ? '#2A1410' : 'transparent',
+      zones: zones.map(z => ({ label: z[1], on: z[0] === st.zone ? 'true' : 'false', bg: z[0] === st.zone ? '#F2F3F5' : 'transparent', fg: z[0] === st.zone ? '#0B0B0D' : '#C4C8D0', pick: () => this.setState({ zone: z[0] }) })),
+      stations: stations.map(s => ({ name: s[0], desc: s[1], on: s[0] === st.station ? 'true' : 'false', bg: s[0] === st.station ? '#2A1410' : '#16171B', border: s[0] === st.station ? '#FF5A36' : '#2A2C33', pick: () => this.setState({ station: s[0] }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

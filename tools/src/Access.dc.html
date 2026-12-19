@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes rsPulse{from{transform:scale(0.85);opacity:0.7}to{transform:scale(1.25);opacity:0}}
+.rs-ring{animation:rsPulse 1.8s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.rs-ring{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
+<header style="padding: 48px 16px 4px; display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Back to home" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a>
+<h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Scan in</h1>
+</header>
+<section aria-label="Your booking" style="margin: 14px 20px 0; background: #0F2418; border: 1px solid #1F4A31; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">Booking confirmed</span><span style="font-size: 13px; color: #BFE9D0">Sauna · today 6:30 PM · door active 6:20 to 7:15</span></div>
+</section>
+<section aria-label="Unlock" style="padding: 30px 20px 10px; display: flex; flex-direction: column; align-items: center; gap: 18px">
+<div style="position: relative; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center">
+<span aria-hidden="true" class="rs-ring" style="position: absolute; inset: 0; border-radius: 110px; border: 3px solid {{ ring }}"></span>
+<span aria-hidden="true" style="position: absolute; inset: 18px; border-radius: 92px; background: radial-gradient(circle, {{ glow }}, rgba(0,0,0,0) 70%)"></span>
+<button type="button" onClick="{{ unlock }}" aria-label="{{ btnLabel }}" style="position: relative; width: 168px; height: 168px; border-radius: 84px; border: 0; background: {{ btnBg }}; color: #FFFFFF; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-family: Inter, system-ui, sans-serif">
+<svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="{{ shackle }}"></path></svg>
+<span style="font-weight: 800; font-size: 17px">{{ btnText }}</span>
+</button>
+</div>
+<p role="status" style="margin: 0; text-align: center; font-size: 15px; font-weight: 600; color: {{ statusColor }}">{{ status }}</p>
+</section>
+<section aria-label="Doors" style="padding: 10px 20px 0; display: flex; flex-direction: column; gap: 8px">
+<div role="group" aria-label="Choose door" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ doors }}" as="d" hint-placeholder-count="2">
+<button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="height: 52px; border-radius: 14px; border: 1px solid {{ d.border }}; background: {{ d.bg }}; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">{{ d.name }}</button>
+</sc-for>
+</div>
+<p style="margin: 4px 0 0; font-size: 13px; color: #A3A8B3; text-align: center">Or hold your phone near the reader by the door.</p>
+</section>
+<section aria-label="How it works" style="padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px">How door access works</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #D5D8DE"><span style="width: 24px; height: 24px; border-radius: 12px; background: #2A1410; color: #FF8A5C; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">1</span>You book a slot; Gymdesk confirms it.</li>
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #D5D8DE"><span style="width: 24px; height: 24px; border-radius: 12px; background: #2A1410; color: #FF8A5C; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">2</span>Root Strength's server tells UniFi Access to let you in for that window.</li>
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #D5D8DE"><span style="width: 24px; height: 24px; border-radius: 12px; background: #2A1410; color: #FF8A5C; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">3</span>Tap the button above (or the reader) and the door opens. Your visit counts toward rewards.</li>
+</ol>
+</section>
+</div>
+<dc-import name="TabBar" active="home" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { phase: 'idle', door: 'front' }; }
+  componentWillUnmount() { clearTimeout(this._t); }
+  renderVals() {
+    const ph = this.state.phase;
+    const doors = [['front', 'Front door'], ['sauna', 'Sauna room']];
+    const dn = doors.find(d => d[0] === this.state.door)[1];
+    return {
+      unlock: () => {
+        if (ph !== 'idle') { this.setState({ phase: 'idle' }); return; }
+        this.setState({ phase: 'opening' });
+        clearTimeout(this._t);
+        this._t = setTimeout(() => this.setState({ phase: 'open' }), 900);
+      },
+      btnLabel: ph === 'open' ? 'Door open, tap to reset' : 'Open ' + dn,
+      btnText: ph === 'idle' ? 'Tap to open' : ph === 'opening' ? 'Opening…' : 'Door open',
+      btnBg: ph === 'open' ? '#1F9D55' : 'linear-gradient(150deg, #FF5A36, #B3180A)',
+      shackle: ph === 'open' ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4',
+      ring: ph === 'open' ? '#3DDC84' : '#FF5A36',
+      glow: ph === 'open' ? 'rgba(61,220,132,0.35)' : 'rgba(255,70,30,0.35)',
+      status: ph === 'idle' ? dn + ' · ready for you' : ph === 'opening' ? 'Talking to the door…' : dn + ' unlocked for 5 seconds · visit 23 logged',
+      statusColor: ph === 'open' ? '#9BF0BF' : '#D5D8DE',
+      doors: doors.map(d => ({ name: d[1], on: d[0] === this.state.door ? 'true' : 'false', bg: d[0] === this.state.door ? '#2A1410' : '#16171B', border: d[0] === this.state.door ? '#FF5A36' : '#2A2C33', pick: () => this.setState({ door: d[0], phase: 'idle' }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

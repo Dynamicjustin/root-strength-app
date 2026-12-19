@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My body stats</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+input{font:600 17px Inter,system-ui,sans-serif}
+@keyframes rsSpinA{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+@keyframes rsSpinB{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+.spinA{animation:rsSpinA 1.6s cubic-bezier(0.45,0,0.25,1) 1}
+.spinB{animation:rsSpinB 1.6s cubic-bezier(0.45,0,0.25,1) 1}
+@keyframes rsHi{0%{opacity:0;transform:translateY(-6px)}8%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
+.hiToast{animation:rsHi 5s ease forwards}
+@media (prefers-reduced-motion: reduce){.spinA,.spinB,.hiToast{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<sc-if value="{{ showHi }}" hint-placeholder-val="{{ false }}"><p role="status" class="hiToast" style="position: absolute; top: 12px; right: 16px; z-index: 5; margin: 0; max-width: 200px; background: #F2F3F5; color: #0B0B0D; border-radius: 14px 14px 4px 14px; padding: 10px 14px; font-weight: 700; font-size: 14px; line-height: 1.3; box-shadow: 0 6px 18px rgba(0,0,0,0.35)">Hey Pam! Ready to train?</p></sc-if>
+<div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
+<header style="padding: 52px 20px 16px; display: flex; align-items: center; gap: 14px">
+<a href="Avatar.dc.html" aria-label="Edit avatar" style="width: 64px; height: 64px; border-radius: 32px; background: #E6D3B6; border: 2px solid #FF5A36; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; flex-shrink: 0; box-sizing: border-box"><dc-import name="AvatarFigure" zoom="avatar" uid="pp" width="{{ 64 }}" height="{{ 72 }}" label="My avatar" hint-size="64px,72px"></dc-import></a>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Pam Wasilka</h1><span style="font-size: 14px; color: #C4C8D0">Member since Oct 2026 · Tier V Ash</span></div>
+<a href="Avatar.dc.html" style="font-size: 14px; font-weight: 700; color: #FF8A5C; text-decoration: none; padding: 12px 0">Avatar</a>
+</header>
+<section aria-label="My avatar" style="position: relative; margin: 0 20px 18px; height: 260px; border-radius: 20px; background: radial-gradient(ellipse 70% 70% at 40% 62%, rgba(255,90,54,0.35), rgba(0,0,0,0) 70%), #121317; border: 1px solid #2A2C33; display: flex; align-items: flex-end; overflow: hidden; flex-shrink: 0">
+<button type="button" onClick="{{ toggleZoom }}" aria-label="{{ zoomLabel }}" aria-pressed="{{ zoomOn }}" style="position: absolute; top: 12px; left: 12px; z-index: 1; width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2A2C33; background: rgba(8,9,11,0.75); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4M8 11h6"></path><sc-if value="{{ zoomedOut }}" hint-placeholder-val="{{ true }}"><path d="M11 8v6"></path></sc-if></svg></button>
+<div style="flex: 1; display: flex; justify-content: center; align-items: flex-end; perspective: 700px">
+<div class="{{ spinCls }}" style="transform-style: preserve-3d">
+<dc-import name="AvatarFigure" zoom="{{ figZoom }}" pose="{{ pose }}" uid="pf" width="{{ 230 }}" height="{{ 260 }}" label="{{ poseLabel }}" hint-size="230px,260px"></dc-import>
+</div>
+</div>
+<div role="group" aria-label="Avatar pose" style="position: relative; z-index: 1; padding: 12px 12px 12px 0; display: flex; flex-direction: column; gap: 6px; align-self: stretch; justify-content: center">
+<sc-for list="{{ poses }}" as="ps" hint-placeholder-count="4">
+<button type="button" onClick="{{ ps.pick }}" aria-pressed="{{ ps.on }}" style="width: 84px; height: 44px; border-radius: 22px; border: 1px solid {{ ps.border }}; background: {{ ps.bg }}; color: {{ ps.fg }}; font: 700 13px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ ps.fg }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ ps.icon }}"></path></svg>{{ ps.label }}</button>
+</sc-for>
+<a href="Avatar.dc.html" style="width: 84px; height: 44px; border-radius: 22px; border: 1px solid #2A2C33; background: rgba(8,9,11,0.75); color: #FF8A5C; font-weight: 700; font-size: 13px; text-decoration: none; display: flex; align-items: center; justify-content: center">Edit</a>
+</div>
+</section>
+<section aria-label="Body stats" style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">My stats</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<label style="background: #121317; border: 1px solid #2A2C33; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #A3A8B3">HEIGHT (CM)</span><input type="number" value="{{ h }}" onChange="{{ setH }}" style="background: transparent; border: 0; outline: none; color: #F2F3F5; width: 100%; height: 32px; padding: 0"></label>
+<label style="background: #121317; border: 1px solid #2A2C33; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #A3A8B3">WEIGHT (KG)</span><input type="number" value="{{ w }}" onChange="{{ setW }}" style="background: transparent; border: 0; outline: none; color: #F2F3F5; width: 100%; height: 32px; padding: 0"></label>
+<label style="background: #121317; border: 1px solid #2A2C33; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #A3A8B3">GOAL WEIGHT (KG)</span><input type="number" value="{{ g }}" onChange="{{ setG }}" style="background: transparent; border: 0; outline: none; color: #F2F3F5; width: 100%; height: 32px; padding: 0"></label>
+<label style="background: #121317; border: 1px solid #2A2C33; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #A3A8B3">BODY FAT % (OPTIONAL)</span><input type="number" value="{{ bf }}" onChange="{{ setBf }}" style="background: transparent; border: 0; outline: none; color: #F2F3F5; width: 100%; height: 32px; padding: 0"></label>
+</div>
+<div style="background: #121317; border: 1px solid #2A2C33; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 700; font-size: 15px">BMI</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 34px; line-height: 1">{{ bmi }}</span></div>
+<div style="position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #4CB8FF 0%, #4CB8FF 22%, #3DDC84 22%, #3DDC84 52%, #FFB347 52%, #FFB347 76%, #FF5A36 76%)"><span style="position: absolute; top: -5px; left: {{ marker }}; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: #FFFFFF"></span></div>
+<div style="display: grid; grid-template-columns: 22fr 30fr 24fr 24fr; font-size: 11px; color: #A3A8B3; font-weight: 600"><span>Under 18.5</span><span>18.5–24.9</span><span>25–29.9</span><span>30+</span></div>
+<span style="font-size: 13px; color: #C4C8D0">{{ toGoal }} BMI is a rough guide; it doesn't tell muscle from fat.</span>
+</div>
+</section>
+<section aria-label="Weight trend" style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Weight · 10 weeks</h2><span style="font-size: 14px; font-weight: 700; color: #7EE2A8">−3.2 kg</span></div>
+<div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; align-items: end; height: 70px">
+<sc-for list="{{ trend }}" as="t" hint-placeholder-count="10"><span style="height: {{ t.h }}; border-radius: 4px; background: {{ t.c }}"></span></sc-for>
+</div>
+</section>
+<section aria-label="Connected devices" style="padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Connected devices</h2>
+<sc-for list="{{ devices }}" as="d" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; background: #121317; border: 1px solid #23252B; border-radius: 14px; padding: 10px 12px">
+<span style="width: 40px; height: 40px; border-radius: 10px; background: #1C1D22; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ d.tone }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="10" height="12" rx="3"></rect><path d="M9 6V3h6v3M9 18v3h6v-3"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">{{ d.name }}</span><span style="font-size: 13px; color: #A3A8B3">{{ d.note }}</span></span>
+<button type="button" onClick="{{ d.toggle }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid {{ d.border }}; background: {{ d.bg }}; color: {{ d.fg }}; font: 700 13px Inter, system-ui, sans-serif; cursor: pointer">{{ d.btn }}</button>
+</div>
+</sc-for>
+</section>
+</div>
+<dc-import name="TabBar" active="me" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { showHi: true, zoomIn: false, pose: 'flex', spin: 0, h: 168, w: 72, g: 68, bf: 28, dev: { apple: true, fitbit: false, garmin: false } }; }
+  componentDidMount() { this.hiTimer = setTimeout(() => this.setState({ showHi: false }), 5000); }
+  componentWillUnmount() { clearTimeout(this.hiTimer); }
+  renderVals() {
+    const s = this.state;
+    const m = Number(s.h) / 100, kg = Number(s.w);
+    const bmi = m > 0 && kg > 0 ? kg / (m * m) : 0;
+    const pos = Math.max(0, Math.min(100, (bmi - 14) / (36 - 14) * 100));
+    const diff = Math.round((kg - Number(s.g)) * 10) / 10;
+    const tr = [75.2, 75, 74.6, 74.4, 73.9, 73.6, 73.1, 72.8, 72.3, 72.0];
+    const devs = [['apple', 'Apple Watch / Apple Health', 'Heart rate, steps, workouts'], ['fitbit', 'Fitbit', 'Steps, sleep, heart rate'], ['garmin', 'Garmin', 'Runs and heart rate']];
+    const P = [
+      ['Spin', 'spin', 'M21 12a9 9 0 1 1-3-6.7M21 4v5h-5'],
+      ['Wave', 'wave', 'M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-4a2 2 0 0 1 3-2l1 2'],
+      ['Neutral', 'neutral', 'M12 3v18M7 8h10'],
+      ['Flex', 'flex', 'M4 15c2-6 6-9 10-9 2 0 4 1 5 3-2 0-3 1-3 3 0 3-4 6-12 6z']
+    ];
+    return {
+      showHi: s.showHi, figZoom: s.zoomIn ? 'portrait' : 'full', zoomOn: s.zoomIn ? 'true' : 'false', zoomedOut: !s.zoomIn, zoomLabel: s.zoomIn ? 'Zoom out to full body' : 'Zoom in on avatar', toggleZoom: () => this.setState({ zoomIn: !s.zoomIn }),
+      pose: s.pose, spinCls: s.spin ? (s.spin % 2 ? 'spinA' : 'spinB') : '',
+      poseLabel: 'Your avatar, ' + ({ flex: 'flexing', wave: 'waving hello', neutral: 'standing' }[s.pose]),
+      poses: P.map(([label, v, icon]) => { const on = v !== 'spin' && s.pose === v; return { label, icon, on: v === 'spin' ? 'false' : (on ? 'true' : 'false'), bg: on ? '#F2F3F5' : 'rgba(8,9,11,0.75)', fg: on ? '#0B0B0D' : '#F2F3F5', border: on ? '#F2F3F5' : '#2A2C33', pick: () => v === 'spin' ? this.setState({ spin: s.spin + 1 }) : this.setState({ pose: v }) }; }),
+      h: s.h, w: s.w, g: s.g, bf: s.bf,
+      setH: (e) => this.setState({ h: e.target.value }), setW: (e) => this.setState({ w: e.target.value }),
+      setG: (e) => this.setState({ g: e.target.value }), setBf: (e) => this.setState({ bf: e.target.value }),
+      bmi: bmi ? bmi.toFixed(1) : '–', marker: pos + '%',
+      toGoal: diff > 0 ? diff + ' kg to your goal weight.' : 'Goal weight reached.',
+      trend: tr.map((v, i) => ({ h: Math.round(20 + (v - 71.5) / 4 * 50) + 'px', c: i === tr.length - 1 ? '#FF5A36' : '#3A3C44' })),
+      devices: devs.map(d => {
+        const on = s.dev[d[0]];
+        return { name: d[1], note: on ? 'Connected · syncing ' + d[2].toLowerCase() : d[2], tone: on ? '#3DDC84' : '#A3A8B3', btn: on ? 'Connected' : 'Connect',
+          bg: on ? 'transparent' : '#F2F3F5', fg: on ? '#9BF0BF' : '#0B0B0D', border: on ? '#1F4A31' : '#F2F3F5',
+          toggle: () => this.setState({ dev: { ...s.dev, [d[0]]: !on } }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sauna</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+input[type=range]{accent-color:#FF5A36}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
+<section aria-label="Live sauna status" style="padding: 52px 20px 18px; background: radial-gradient(ellipse 80% 90% at 50% 40%, rgba(255,60,20,0.5) 0%, rgba(120,10,4,0.2) 45%, rgba(0,0,0,0) 75%); display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Sauna</h1>
+<span style="font-size: 12px; font-weight: 700; color: #9BF0BF; display: flex; align-items: center; gap: 6px; background: rgba(8,9,11,0.6); border-radius: 14px; padding: 6px 10px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3DDC84"></span>LIVE FROM HARVIA</span>
+</div>
+<div style="position: relative; width: 220px; height: 150px">
+<canvas ref="{{ gaugeCv }}" aria-hidden="true" style="position: absolute; left: -20px; top: -30px; width: 260px; height: 190px; pointer-events: none"></canvas>
+<div style="position: absolute; left: 0; right: 0; top: 52px; display: flex; flex-direction: column; align-items: center">
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 64px; line-height: 0.9">82°</span>
+<span style="font-size: 13px; color: #E4E6EA; font-weight: 600">Ready · set to 85°C</span>
+</div>
+</div>
+<div style="width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">HUMIDITY</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">18%</div></div>
+<div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">IN USE</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">2 of 6</div></div>
+<div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">NEXT FREE</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">5:45</div></div>
+</div>
+</section>
+<section aria-label="Book a session" style="padding: 6px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Book a session</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ slots }}" as="s" hint-placeholder-count="8">
+<button type="button" onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" disabled="{{ s.full }}" style="height: 44px; border-radius: 12px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: {{ s.fg }}; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">{{ s.t }}</button>
+</sc-for>
+</div>
+<div style="background: #121317; border: 1px solid #2A2C33; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<label for="temp" style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 700; font-size: 15px">My preferred heat</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px; color: {{ tempColor }}">{{ temp }}°C</span></label>
+<input id="temp" type="range" min="60" max="95" step="1" value="{{ temp }}" onInput="{{ setTemp }}" style="width: 100%; height: 32px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #A3A8B3"><span>60° Mild</span><span>80° Classic</span><span>95° Hot</span></div>
+<p style="margin: 0; font-size: 13px; color: #C4C8D0">{{ tempNote }}</p>
+</div>
+<a href="Access.dc.html" style="height: 52px; border-radius: 16px; background: #E0361C; color: #FFFFFF; text-decoration: none; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center">{{ bookLabel }}</a>
+</section>
+<section aria-label="Shop" style="padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Shop</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button type="button" style="min-height: 110px; border-radius: 16px; border: 1px solid #3A1D16; background: #1A0D0A; color: #F2F3F5; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; cursor: pointer; font-family: Inter, system-ui, sans-serif"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF8A2A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M9 10h6"></path></svg><span style="font-weight: 700; font-size: 14px">Sauna tokens</span><span style="font-size: 12px; color: #E3D6D2">You have 4 · [PRICE]</span></button>
+<button type="button" style="min-height: 110px; border-radius: 16px; border: 1px solid #16294A; background: #0A1220; color: #F2F3F5; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; cursor: pointer; font-family: Inter, system-ui, sans-serif"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CB8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v10H4zM8 9V6a4 4 0 0 1 8 0v3"></path></svg><span style="font-weight: 700; font-size: 14px">Drop-in pass</span><span style="font-size: 12px; color: #D3DDEA">Gym + sauna · [PRICE]</span></button>
+<button type="button" style="min-height: 110px; border-radius: 16px; border: 1px solid #2A2C33; background: #16171B; color: #F2F3F5; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; cursor: pointer; font-family: Inter, system-ui, sans-serif"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 4 7l2 3 2-1v11h8V9l2 1 2-3-4-3c-1 2-2 2-4 2s-3 0-4-2z"></path></svg><span style="font-weight: 700; font-size: 14px">Merch</span><span style="font-size: 12px; color: #C4C8D0">Hats, robes, tees</span></button>
+</div>
+</section>
+</div>
+<dc-import name="TabBar" active="sauna" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SN_LIVE = 82, SN_MIN = 40, SN_MAX = 100;
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { slot: '6:30', temp: 78 };
+    this.g = { P: [], last: 0, acc: 0 };
+    this.gaugeCv = (el) => { this.g.cv = el; };
+    this.tick = this.tick.bind(this);
+  }
+  componentDidMount() {
+    this.g.still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.g.t0 = performance.now();
+    if (this.g.still) { this.drawGauge(1e9, 16); this.g.to = setTimeout(() => this.drawGauge(1e9, 16), 300); }
+    else this.g.raf = requestAnimationFrame(this.tick);
+  }
+  componentWillUnmount() { this.g.dead = true; cancelAnimationFrame(this.g.raf); clearTimeout(this.g.to); }
+  tick(ts) {
+    if (this.g.dead) return;
+    const dt = this.g.last ? Math.min(50, ts - this.g.last) : 16; this.g.last = ts;
+    this.drawGauge(ts - this.g.t0, dt);
+    this.g.raf = requestAnimationFrame(this.tick);
+  }
+  drawGauge(t, dt) {
+    const g = this.g, cv = g.cv; if (!cv || !cv.offsetWidth) return;
+    const W = cv.offsetWidth, H = cv.offsetHeight, d = 2;
+    if (cv.width !== W * d || cv.height !== H * d) { cv.width = W * d; cv.height = H * d; }
+    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
+    const cx = 130, cy = 165, R = 90, a0 = Math.PI, grow = g.still ? 1 : Math.min(1, t / 1400), ease = 1 - Math.pow(1 - grow, 3);
+    const p = Math.max(0, Math.min(1, (SN_LIVE - SN_MIN) / (SN_MAX - SN_MIN))) * ease, a1 = a0 + p * Math.PI;
+    x.lineCap = 'round';
+    x.lineWidth = 14; x.strokeStyle = '#24262C'; x.beginPath(); x.arc(cx, cy, R, a0, 2 * Math.PI); x.stroke();
+    if (p <= 0) return;
+    const fl = g.still ? 0 : Math.sin(t * 0.013) * 0.5 + Math.sin(t * 0.031) * 0.5;
+    const gr = x.createLinearGradient(cx - R, 0, cx + R, 0); gr.addColorStop(0, '#FFB347'); gr.addColorStop(0.55, '#FF6A2A'); gr.addColorStop(1, '#E0361C');
+    x.globalCompositeOperation = 'lighter';
+    x.lineWidth = 22 + 3 * fl; x.strokeStyle = 'rgba(255,80,20,0.22)'; x.shadowColor = '#FF4A1A'; x.shadowBlur = 18; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke(); x.shadowBlur = 0;
+    x.globalCompositeOperation = 'source-over';
+    x.lineWidth = 14; x.strokeStyle = gr; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke();
+    x.globalCompositeOperation = 'lighter';
+    if (!g.still) for (let k = 0; k < 3; k++) { const b = a0 + ((t * 0.00035 + k / 3) % 1) * p * Math.PI; x.lineWidth = 5; x.strokeStyle = 'rgba(255,230,170,0.5)'; x.beginPath(); x.arc(cx, cy, R, Math.max(a0, b - 0.22), b); x.stroke(); }
+    x.lineWidth = 3; x.strokeStyle = 'rgba(255,240,200,' + (0.45 + 0.2 * fl) + ')'; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke();
+    if (!g.still) {
+      g.acc += dt * 0.7 * p;
+      while (g.acc > 1 && g.P.length < 260) { g.acc--; const a = a0 + Math.random() * p * Math.PI, r = R + (Math.random() - 0.5) * 10, sp = 0.01 + Math.random() * 0.03; g.P.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.02 - Math.random() * 0.03, l: 0, m: 350 + Math.random() * 550, s: 2 + Math.random() * 3.5, ph: Math.random() * 6.283 }); }
+      for (let i = g.P.length - 1; i >= 0; i--) {
+        const q = g.P[i]; q.l += dt; const k = q.l / q.m; if (k >= 1) { g.P.splice(i, 1); continue; }
+        q.x += q.vx * dt + Math.sin(t * 0.01 + q.ph) * 0.08; q.y += q.vy * dt; q.vy -= 0.00004 * dt;
+        const gc = k < 0.3 ? 230 - k * 300 : Math.max(20, 140 - (k - 0.3) * 160), bc = k < 0.3 ? 150 - k * 400 : 20, al = (1 - k) * (k < 0.1 ? k / 0.1 : 1) * 0.7;
+        x.fillStyle = 'rgba(255,' + (gc | 0) + ',' + (bc | 0) + ',' + al + ')'; x.beginPath(); x.arc(q.x, q.y, q.s * (1 - k * 0.6), 0, 6.283); x.fill();
+      }
+    }
+    const hx = cx + Math.cos(a1) * R, hy = cy + Math.sin(a1) * R, hr = 16 + 3 * fl, hg = x.createRadialGradient(hx, hy, 0, hx, hy, hr);
+    hg.addColorStop(0, 'rgba(255,245,220,0.95)'); hg.addColorStop(0.3, 'rgba(255,170,60,0.7)'); hg.addColorStop(1, 'rgba(255,60,20,0)');
+    x.fillStyle = hg; x.beginPath(); x.arc(hx, hy, hr, 0, 6.283); x.fill();
+    x.globalCompositeOperation = 'source-over';
+  }
+  renderVals() {
+    const st = this.state;
+    const times = ['5:45', '6:30', '7:15', '8:00', '8:45', '9:30', '10:15', '11:00'];
+    const full = ['8:00'];
+    const t = st.temp;
+    return {
+      gaugeCv: this.gaugeCv,
+      temp: t, bookLabel: 'Book ' + st.slot + ' PM · use 1 token',
+      setTemp: (e) => this.setState({ temp: Number(e.target.value) }),
+      tempColor: t >= 88 ? '#FF5A36' : t >= 75 ? '#FF8A2A' : '#FFB347',
+      tempNote: t < 75 ? 'Milder than usual. If you are alone in the session, the heater is set to this before you arrive.' : t >= 88 ? 'Hot. Shared sessions use the house setting, so this applies when you book the sauna to yourself.' : 'Classic heat. If you are alone in the session, the heater is set to this before you arrive.',
+      slots: times.map(x => {
+        const on = x === st.slot, isFull = full.includes(x);
+        return { t: x, on: on ? 'true' : 'false', full: isFull, pick: () => this.setState({ slot: x }),
+          bg: on ? '#E0361C' : isFull ? '#0F1013' : '#16171B', fg: isFull ? '#5C6069' : '#F2F3F5', border: on ? '#E0361C' : '#2A2C33' };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

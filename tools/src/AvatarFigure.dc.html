@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Avatar figure</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
+@media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
+</style>
+</helmet>
+<svg role="img" aria-label="{{ alt }}" width="{{ w }}" height="{{ h }}" viewBox="0 0 300 340" style="display: block">
+<g class="zoomg" style="transform: {{ zoomT }}">
+<defs>
+<sc-for list="{{ grads }}" as="gr" hint-placeholder-count="0"><radialGradient id="{{ gr.id }}" cx="0.36" cy="0.3" r="0.85"><stop offset="0" stop-color="{{ gr.a }}"></stop><stop offset="0.55" stop-color="{{ gr.b }}"></stop><stop offset="1" stop-color="{{ gr.c }}"></stop></radialGradient></sc-for>
+<filter id="{{ uid }}Soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"></feGaussianBlur></filter>
+<clipPath id="{{ uid }}EyeL"><path d="{{ eyeL.sclera }}"></path></clipPath>
+<clipPath id="{{ uid }}EyeR"><path d="{{ eyeR.sclera }}"></path></clipPath>
+</defs>
+<sc-for list="{{ under1 }}" as="p" hint-placeholder-count="0"><path d="{{ p.d }}" fill="{{ p.f }}" stroke="{{ p.s }}" stroke-width="{{ p.w }}" opacity="{{ p.o }}" stroke-dasharray="{{ p.da }}" filter="{{ p.ft }}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for>
+<sc-for list="{{ arms }}" as="a" hint-placeholder-count="0"><g><sc-if value="{{ a.animate }}" hint-placeholder-val="{{ false }}"><animateTransform attributeName="transform" type="rotate" values="{{ a.vu }}" keyTimes="0;0.12;0.26;0.4;0.54;0.68;1" dur="3s" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" repeatCount="indefinite"></animateTransform></sc-if><sc-for list="{{ a.upper }}" as="p" hint-placeholder-count="0"><path d="{{ p.d }}" fill="{{ p.f }}" stroke="{{ p.s }}" stroke-width="{{ p.w }}" opacity="{{ p.o }}" stroke-dasharray="{{ p.da }}" filter="{{ p.ft }}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for><g><sc-if value="{{ a.animate }}" hint-placeholder-val="{{ false }}"><animateTransform attributeName="transform" type="rotate" values="{{ a.vf }}" keyTimes="0;0.12;0.26;0.4;0.54;0.68;1" dur="3s" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" repeatCount="indefinite"></animateTransform></sc-if><sc-for list="{{ a.fore }}" as="p" hint-placeholder-count="0"><path d="{{ p.d }}" fill="{{ p.f }}" stroke="{{ p.s }}" stroke-width="{{ p.w }}" opacity="{{ p.o }}" stroke-dasharray="{{ p.da }}" filter="{{ p.ft }}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for><g><sc-if value="{{ a.animate }}" hint-placeholder-val="{{ false }}"><animateTransform attributeName="transform" type="rotate" values="{{ a.vh }}" keyTimes="0;0.12;0.26;0.4;0.54;0.68;1" dur="3s" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" repeatCount="indefinite"></animateTransform></sc-if><sc-for list="{{ a.hand }}" as="p" hint-placeholder-count="0"><path d="{{ p.d }}" fill="{{ p.f }}" stroke="{{ p.s }}" stroke-width="{{ p.w }}" opacity="{{ p.o }}" stroke-dasharray="{{ p.da }}" filter="{{ p.ft }}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for></g></g></g></sc-for>
+<sc-for list="{{ under2 }}" as="p" hint-placeholder-count="0"><path d="{{ p.d }}" fill="{{ p.f }}" stroke="{{ p.s }}" stroke-width="{{ p.w }}" opacity="{{ p.o }}" stroke-dasharray="{{ p.da }}" filter="{{ p.ft }}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for>
+<g clip-path="url(#{{ uid }}EyeL)"><circle cx="{{ eyeL.cx }}" cy="132" r="{{ eyeL.ir }}" fill="{{ eyeColor }}" stroke="{{ irisRing }}" stroke-width="1.6"></circle><circle cx="{{ eyeL.cx }}" cy="132" r="{{ eyeL.pr }}" fill="#120A06"></circle><circle cx="{{ eyeL.hx }}" cy="128.5" r="2.4" fill="#FFFFFF"></circle><circle cx="{{ eyeL.cx }}" cy="135.5" r="1.1" fill="#FFFFFF" opacity="0.8"></circle></g>
+<g clip-path="url(#{{ uid }}EyeR)"><circle cx="{{ eyeR.cx }}" cy="132" r="{{ eyeR.ir }}" fill="{{ eyeColor }}" stroke="{{ irisRing }}" stroke-width="1.6"></circle><circle cx="{{ eyeR.cx }}" cy="132" r="{{ eyeR.pr }}" fill="#120A06"></circle><circle cx="{{ eyeR.hx }}" cy="128.5" r="2.4" fill="#FFFFFF"></circle><circle cx="{{ eyeR.cx }}" cy="135.5" r="1.1" fill="#FFFFFF" opacity="0.8"></circle></g>
+<sc-for list="{{ over }}" as="p" hint-placeholder-count="0"><path d="{{ p.d }}" fill="{{ p.f }}" stroke="{{ p.s }}" stroke-width="{{ p.w }}" opacity="{{ p.o }}" stroke-dasharray="{{ p.da }}" filter="{{ p.ft }}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for>
+</g>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"look":{"editor":null},"zoom":{"editor":"enum","options":["portrait","full","face","hair","avatar"],"default":"portrait"},"wave":{"editor":"boolean","default":false},"pose":{"editor":"enum","options":["neutral","wave","flex"],"default":"neutral"},"uid":{"editor":null},"width":{"editor":null},"height":{"editor":null},"label":{"editor":null},"$preview":{"width":265,"height":300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { still: false, tick: 0 }; this.onStore = () => this.setState({ tick: this.state.tick + 1 }); this.onMotion = (e) => this.setState({ still: e.matches }); }
+  componentDidMount() {
+    try { window.addEventListener('storage', this.onStore); } catch (e) {}
+    try { this.mq = window.matchMedia('(prefers-reduced-motion: reduce)'); this.setState({ still: this.mq.matches }); this.mq.addEventListener('change', this.onMotion); } catch (e) {}
+  }
+  componentWillUnmount() {
+    try { window.removeEventListener('storage', this.onStore); } catch (e) {}
+    try { this.mq && this.mq.removeEventListener('change', this.onMotion); } catch (e) {}
+  }
+  defaultLook() {
+    return { frame: 'masc', skin: '#8D5A3B', face: 'oval', eyeShape: 'almond', eyeColor: '#5A3520', nose: 'broad', lips: 'medium', brows: 'fierce', mouth: 'stern', beard: 'chin', freckles: false, ageLines: false, hairStyle: 'twists', hair: '#17110E', build: 'lean', outfit: 'tee', top: '#F2F0EC', headwear: 'capwrap', hatColor: '#F2A7C3', glasses: 'wire', earrings: 'diamondstud', necklace: 'goldchain', watch: 'none', shoeStyle: 'court', backdrop: 'sand', bottoms: 'joggers', bottomColor: '#1E1F24', shoes: '#F2F0EC', bust: 'medium' };
+  }
+  renderVals() {
+    let saved = null;
+    if (!this.props.look) { try { saved = JSON.parse(window.localStorage.getItem('rootStrength.avatar') || 'null'); } catch (e) { saved = null; } }
+    const s = Object.assign(this.defaultLook(), this.props.look || saved || {});
+    const uid = this.props.uid || 'av';
+    const rgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const hex = (a) => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    const darken = (h, f) => hex(rgb(h).map(v => v * f));
+    const lighten = (h, f) => hex(rgb(h).map(v => v + (255 - v) * f));
+    const mix = (a, b, t) => { const B = rgb(b); return hex(rgb(a).map((v, i) => v * (1 - t) + B[i] * t)); };
+    const lum = (h) => { const [r, g, b] = rgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
+    const edge = (h) => lum(h) < 60 ? lighten(h, 0.28) : darken(h, 0.58);
+    const r = (n) => Math.round(n * 10) / 10;
+    const m = (x) => r(300 - x);
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    let layer = 'hb';
+    const P = (d, f, st, w, o, da) => ({ d, f: f || 'none', s: st || 'none', w: w || 0, o: o == null ? 1 : o, da: da || 'none', g: layer, ft: 'none' });
+    const soft = (o) => Object.assign(o, { ft: `url(#${uid}Soft)` });
+    const circ = (cx, cy, rad) => `M${r(cx - rad)} ${r(cy)} a${rad} ${rad} 0 1 0 ${r(rad * 2)} 0 a${rad} ${rad} 0 1 0 ${r(-rad * 2)} 0 Z`;
+    const ell = (cx, cy, rx, ry) => `M${r(cx - rx)} ${r(cy)} a${rx} ${ry} 0 1 0 ${r(rx * 2)} 0 a${rx} ${ry} 0 1 0 ${r(-rx * 2)} 0 Z`;
+    const rr = (x, y, w, h, k) => `M${x + k} ${y} H${x + w - k} Q${x + w} ${y} ${x + w} ${y + k} V${y + h - k} Q${x + w} ${y + h} ${x + w - k} ${y + h} H${x + k} Q${x} ${y + h} ${x} ${y + h - k} V${y + k} Q${x} ${y} ${x + k} ${y} Z`;
+    const blob = (cx, cy, rx, ry, n, k) => { let d = ''; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2 - Math.PI / 2, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry; if (i === 0) d += `M${r(x)} ${r(y)}`; else { const am = ((i - 0.5) / n) * Math.PI * 2 - Math.PI / 2; d += ` Q${r(cx + Math.cos(am) * rx * k)} ${r(cy + Math.sin(am) * ry * k)} ${r(x)} ${r(y)}`; } } return d + ' Z'; };
+
+    const pose = this.props.pose || (this.props.wave ? 'flex' : 'neutral');
+    const raiseL = pose === 'flex', raiseR = pose === 'flex' || pose === 'wave';
+    const WVL = (q) => { if (raiseL) q.g = 'warm'; return q; };
+    const WVR = (q) => { if (raiseR) q.g = 'warm'; return q; };
+    const SK = [['Porcelain', '#F6DCC8'], ['Fair', '#F0CDB0'], ['Light', '#EBC1A0'], ['Golden', '#DDB088'], ['Medium', '#D49A6E'], ['Tan', '#B87A4E'], ['Brown', '#8D5A3B'], ['Deep', '#5E3A26']];
+    const fem = s.frame === 'fem', neu = s.frame === 'neutral';
+    // ---------- colours ----------
+    const skin = s.skin, line = darken(skin, 0.45), skinShade = darken(skin, 0.84);
+    const hair = s.hair, hairLine = darken(hair, 0.5), hairLight = lighten(hair, 0.4);
+    const topFill = s.top;
+    const topLine = edge(topFill), topShade = darken(topFill, 0.82), topLight = lighten(topFill, 0.6);
+    const hatColor = s.hatColor, hatLine = edge(hatColor), hatShade = darken(hatColor, 0.84);
+    const lipColor = mix(skin, fem ? '#C8506A' : '#9E5A55', fem ? 0.45 : 0.16);
+
+    // ---------- geometry ----------
+    let [sw0, nw, delt, armW, trap, cAdd, jAdd] = { skinny: [58, 15, 4, 22, 0, -4, -3], lean: [68, 18, 8, 26, 2, -1, 0], athletic: [78, 21, 12, 30, 5, 0, 1], muscular: [92, 26, 18, 36, 10, 1, 3], heavy: [86, 25, 10, 36, 4, 7, 8] }[s.build];
+    if (fem) { sw0 -= 6; nw -= 3; armW -= 3; delt = Math.max(2, delt - 3); trap = Math.max(0, trap - 4); }
+    if (neu) { sw0 -= 4; nw -= 1; armW -= 2; }
+    let [cw, jw, chinY, chinW] = { oval: [54, 34, 214, 12], square: [55, 43, 210, 18], round: [56, 44, 207, 22] }[s.face];
+    cw += cAdd; jw += jAdd; if (s.build === 'heavy') chinY += 2;
+    if (fem) { cw -= 2; jw -= 7; chinW -= 3; chinY -= 6; }
+    if (s.frame === 'masc') { jw += 4; chinW += 4; nw += 2; }
+    if (neu) { jw -= 2; }
+    const sy = 254;
+    const xt = 150 - sw0 + 16, ox = 150 - sw0 - delt, dx = 150 - sw0 - delt + 2, ob = 150 - sw0 - delt + 6, xi = ob + armW;
+    const X = (side, x) => side < 0 ? r(x) : m(x);
+    // full-body contour: chest → waist → hips, with bust for feminine frames
+    const cH = 150 - (xi - 2);
+    const [wM, hM] = fem ? { skinny: [0.78, 1.06], lean: [0.7, 1.14], athletic: [0.66, 1.2], muscular: [0.74, 1.14], heavy: [0.9, 1.24] }[s.build]
+      : neu ? (s.build === 'heavy' ? [1, 1.04] : [0.84, 0.96])
+      : { skinny: [0.88, 0.9], lean: [0.84, 0.88], athletic: [0.8, 0.86], muscular: [0.76, 0.84], heavy: [1.04, 1.0] }[s.build];
+    const wH = cH * wM, hH = cH * hM;
+    const bust = fem ? { small: 5, medium: 8, full: 11 }[s.bust || 'medium'] + (s.build === 'heavy' ? 2 : 0) : (s.build === 'heavy' ? 3 : 0);
+    const ease = (t) => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, t)))) / 2;
+    const interp = (K, y) => { if (y <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (y <= K[i][0]) { const [y0, a] = K[i - 1], [y1, b] = K[i]; return a + (b - a) * ease((y - y0) / (y1 - y0)); } return K[K.length - 1][1]; };
+    const CK = [[300, xi - 2], [372, 150 - wH], [430, 150 - hH], [476, 150 - hH + 4], [560, 150 - hH + 4]];
+    const contour = (y) => interp(CK, y) - (y > 282 && y < 334 ? bust * Math.sin(Math.PI * (y - 282) / 52) : 0);
+    const bBr = r(cH * { small: 0.36, medium: 0.43, full: 0.5 }[s.bust || 'medium'] + (s.build === 'heavy' ? 2 : 0)), bBy = 302;
+    const ys = (a, b, st) => { const o = []; for (let y = a; y < b; y += st) o.push(y); o.push(b); return o; };
+    const sideDown = (a, b, out, st = 6) => ys(a, b, st).map(y => [r(contour(y) - out), y]);
+    const closeUp = (left, bottom) => ` Q150 ${bottom + 3} ${m(left[left.length - 1][0])} ${bottom} ` + left.slice().reverse().map(p => `L${m(p[0])} ${p[1]}`).join(' ');
+    const bodyShape = (ndY, bottom, out) => {
+      const left = sideDown(fem ? 286 : 300, bottom, out, fem ? 3 : 6);
+      return `M${150 - nw - 2} 228 Q${150 - nw - 4} ${sy - 12 - trap} ${r(xt - out)} ${sy - 4} L${r(xi - 2 - out)} ${fem ? 284 : 298} ` + left.map(p => `L${p[0]} ${p[1]}`).join(' ') + closeUp(left, bottom) + ` L${m(xi - 2 - out)} ${fem ? 284 : 298} L${m(xt - out)} ${sy - 4} Q${m(150 - nw - 4)} ${sy - 12 - trap} ${150 + nw + 2} 228 Q150 ${ndY} ${150 - nw - 2} 228 Z`;
+    };
+    const tankShape = (bottom, dip) => {
+      const left = sideDown(296, bottom, -1, 3);
+      return `M${150 - nw - 6} 234 L${150 - nw - 20} 236 Q${xi + 4} ${sy + 16} ${r(contour(292) + 1)} 292 ` + left.map(p => `L${p[0]} ${p[1]}`).join(' ') + closeUp(left, bottom) + ` L${m(contour(292) + 1)} 292 Q${m(xi + 4)} ${sy + 16} ${m(150 - nw - 20)} 236 L${150 + nw + 6} 234 Q150 ${dip} ${150 - nw - 6} 234 Z`;
+    };
+    const cropHem = (cb) => { const xs = r(contour(cb - 6) + 1), cxL = r(150 - bBr * 0.92), cxR = m(cxL);
+      return { xs, d: `C${r(xs + 2)} ${cb + 4} ${r(cxL - bBr * 0.55)} ${cb + 10} ${cxL} ${cb + 10} C${r(cxL + bBr * 0.5)} ${cb + 10} 147 ${cb + 4} 150 ${cb - 3} C153 ${cb + 4} ${r(cxR - bBr * 0.5)} ${cb + 10} ${cxR} ${cb + 10} C${r(cxR + bBr * 0.55)} ${cb + 10} ${m(xs + 2)} ${cb + 4} ${m(xs)} ${cb - 6}` }; };
+    const cropShape = (cb, dip) => {
+      const left = sideDown(296, cb - 6, -1, 3), hem = cropHem(cb);
+      return `M${150 - nw - 6} 234 L${150 - nw - 20} 236 Q${xi + 4} ${sy + 16} ${r(contour(292) + 1)} 292 ` + left.map(p => `L${p[0]} ${p[1]}`).join(' ') + ` ${hem.d} ` + left.slice().reverse().map(p => `L${m(p[0])} ${p[1]}`).join(' ') + ` L${m(contour(292) + 1)} 292 Q${m(xi + 4)} ${sy + 16} ${m(150 - nw - 20)} 236 L${150 + nw + 6} 234 Q150 ${dip} ${150 - nw - 6} 234 Z`;
+    };
+    const pelvis = (top, out) => { const left = sideDown(top, 476, out); return 'M' + left.map(p => `${p[0]} ${p[1]}`).join(' L') + ' L150 486 ' + left.slice().reverse().map(p => `L${m(p[0])} ${p[1]}`).join(' ') + ` Q150 ${top - 2} ${left[0][0]} ${top} Z`; };
+    // arms, hands
+    const wristO = ob - 15 + armW * 0.12, wristI = xi - 17 - armW * 0.12;
+    const armFull = (side, fore = 2 + bic * 0.35) => `M${X(side, xt)} ${sy - 4} Q${X(side, ox)} ${sy - 4} ${X(side, dx)} ${sy + 34} C${X(side, dx - bic * 0.8 - 1)} ${sy + 58} ${X(side, ob - 5 - bic * 0.6)} 336 ${X(side, ob - 6)} 352 C${X(side, ob - 8 - fore)} 372 ${X(side, wristO - 1)} 412 ${X(side, wristO)} 436 Q${X(side, (wristO + wristI) / 2)} 442 ${X(side, wristI)} 436 C${X(side, wristI + 1)} 414 ${X(side, xi - 6 + fore * 0.6)} 378 ${X(side, xi - 6)} 354 C${X(side, xi - 5 + bic * 0.5)} 334 ${X(side, xi - 2)} 318 ${X(side, xi - 2)} ${sy + 46} Z`;
+    const sleeve = (side, bottom) => `M${X(side, xt)} ${sy - 4} Q${X(side, ox)} ${sy - 4} ${X(side, dx)} ${sy + 34} Q${X(side, dx - bic * 0.6 - 2)} ${(sy + 34 + bottom) / 2} ${X(side, dx - bic * 0.5 - 1)} ${bottom} Q${X(side, (dx + xi) / 2)} ${bottom + 2} ${X(side, xi - 1)} ${bottom} L${X(side, xi - 2)} ${sy + 46} Z`;
+    const handC = (wristO + wristI) / 2, handRX = r((wristI - wristO) / 2 + 2);
+    // legs
+    const thighMul = (fem ? { skinny: 0.98, lean: 1.08, athletic: 1.2, muscular: 1.24, heavy: 1.22 } : { skinny: 0.9, lean: 1, athletic: 1.08, muscular: 1.24, heavy: 1.15 })[s.build];
+    const bic = (fem ? { athletic: 2, muscular: 4 } : { lean: 2, athletic: 4, muscular: 8, heavy: 3 })[s.build] || 0;
+    const LC = [[430, 150 - hH * 0.5], [565, 150 - hH * 0.44], [640, 150 - hH * 0.4]];
+    const LW = [[430, hH * 0.5], [488, hH * 0.5 * thighMul], [566, Math.max(9, hH * 0.27 * thighMul)], [604, Math.max(10, hH * 0.31 * thighMul)], [640, Math.max(6.5, hH * 0.16)]];
+    const leg = (side, a, b, out) => { const pts = ys(a, b, 6); const o = pts.map(y => [interp(LC, y) - interp(LW, y) - out, y]); const n = pts.map(y => [Math.min(150.5, interp(LC, y) + interp(LW, y) + out), y]).reverse(); return 'M' + o.concat(n).map(([x, y]) => `${X(side, x)} ${y}`).join(' L') + ' Z'; };
+    const footX = interp(LC, 640) - 3, footRX = r(interp(LW, 640) + 9);
+    const skinArms = ['tee', 'tank', 'crop'].includes(s.outfit);
+    const strong = s.build === 'athletic' || s.build === 'muscular';
+    const hs = s.hairStyle, hw = s.headwear, hijab = hw === 'hijab';
+    const covered = ['cap', 'capwrap', 'beanie', 'sauna', 'wrap', 'hijab'].includes(hw);
+    const L = 150 - cw, R = 150 + cw;
+
+    const under = [], over = [];
+    // ---------- hair, back layer ----------
+    if (!hijab) {
+      const HB = (d) => under.push(P(d, hair, hairLine, 2.4));
+      if (hs === 'afrobig') HB(blob(150, 108, cw + 46, 96, 24, 1.09));
+      if (hs === 'afro') { HB(blob(150, 100, cw + 20, 68, 18, 1.08)); under.push(P(`M${L - 18} 80 q4 -6 8 0 M${R + 12} 86 q4 -6 8 0 M${L - 26} 130 q4 -6 8 0 M${R + 20} 136 q4 -6 8 0 M132 34 q4 -6 8 0 M168 38 q4 -6 8 0`, 'none', hairLine, 1.6, 0.55)); }
+      if (hs === 'curly') HB(blob(150, 150, cw + 30, 120, 28, 1.1));
+      if (hs === 'long') HB(`M${L - 4} 104 C${L - 16} 180 ${L - 22} 250 ${L - 8} 300 L${R + 8} 300 C${R + 22} 250 ${R + 16} 180 ${R + 4} 104 Q150 40 ${L - 4} 104 Z`);
+      if (hs === 'wavy') { HB(`M${L - 4} 100 Q${L - 20} 130 ${L - 10} 160 Q${L - 2} 190 ${L - 16} 220 Q${L - 28} 250 ${L - 14} 280 Q${L - 6} 296 ${L - 18} 306 L${R + 18} 306 Q${R + 6} 296 ${R + 14} 280 Q${R + 28} 250 ${R + 16} 220 Q${R + 2} 190 ${R + 10} 160 Q${R + 20} 130 ${R + 4} 100 Q150 36 ${L - 4} 100 Z`); under.push(P(`M${L - 8} 180 Q${L - 14} 210 ${L - 6} 240 M${R + 8} 180 Q${R + 14} 210 ${R + 6} 240`, 'none', hairLine, 1.8, 0.5)); }
+      if (hs === 'bob') HB(`M${L - 8} 100 C${L - 14} 150 ${L - 12} 196 ${L + 4} 206 L${R - 4} 206 C${R + 12} 196 ${R + 14} 150 ${R + 8} 100 Q150 40 ${L - 8} 100 Z`);
+      if (hs === 'ponytail') HB(`M164 52 Q${R + 44} 66 ${R + 32} 160 Q${R + 28} 210 ${R + 12} 246 Q${R + 10} 180 ${R + 2} 120 Q${R - 4} 80 164 52 Z`);
+    }
+    layer = 'body';
+    const bc = s.bottomColor, bLine = edge(bc), bShade = darken(bc, 0.8), shoe = s.shoes, shoeLine = edge(shoe);
+    if (s.outfit === 'robe') { under.push(P(`M${150 - nw - 32} 242 Q${150 - nw - 46} 194 150 180 Q${150 + nw + 46} 194 ${150 + nw + 32} 242 Q150 230 ${150 - nw - 32} 242 Z`, topShade, topLine, 2.2)); under.push(P(`M${150 - nw - 20} 222 Q150 200 ${150 + nw + 20} 222`, 'none', topLine, 1.6, 0.45)); }
+    if (s.outfit === 'hoodie') under.push(P(`M${150 - nw - 22} 238 Q${150 - nw - 30} 200 150 194 Q${150 + nw + 30} 200 ${150 + nw + 22} 238 Z`, topShade, topLine, 2.2));
+
+    // ---------- body ----------
+    const armFill = skinArms ? skin : topFill, armLine = skinArms ? line : topLine;
+    under.push(WVL(P(armFull(-1), armFill, armLine, 2.2)), WVR(P(armFull(1), armFill, armLine, 2.2)));
+    under.push(WVL(P(ell(handC, 452, handRX, 15), skin, line, 2.2)), WVR(P(ell(m(handC), 452, handRX, 15), skin, line, 2.2)));
+    under.push(WVR(soft(P(`M${m(dx) - 2} ${sy + 38} Q${m(ob - 6) - 2} 352 ${m(wristO) - 2} 432`, 'none', '#000000', 6, 0.14))));
+    // legs and feet
+    under.push(P(leg(-1, 430, 640, 0), skin, line, 2.2), P(leg(1, 430, 640, 0), skin, line, 2.2));
+    under.push(P(bodyShape(228, 476, 0), skin, line, 2.2));
+    under.push(P(`M${150 - nw} 180 L${150 - nw} 238 Q150 244 ${150 + nw} 238 L${150 + nw} 180 Z`, skin, line, 2.2));
+    under.push(P(`M${150 - nw + 1} 181 L${150 + nw - 1} 181 L${150 + nw - 1} 212 Q150 226 ${150 - nw + 1} 212 Z`, skinShade));
+    if (s.frame === 'masc') under.push(P('M147 214 Q150 220 153 214', 'none', line, 1.6, 0.45));
+    if (strong && !fem) under.push(P(`M${150 - nw + 5} 200 Q144 222 146 238 M${150 + nw - 5} 200 Q156 222 154 238`, 'none', line, 1.6, 0.4));
+    if ((s.build === 'skinny' || s.build === 'lean' || fem) && ['tank', 'crop', 'robe'].includes(s.outfit)) under.push(P(`M${150 - nw + 2} 242 Q${150 - nw - 12} 238 ${150 - nw - 30} 244 M${150 + nw - 2} 242 Q${150 + nw + 12} 238 ${150 + nw + 30} 244`, 'none', line, 1.8, 0.5));
+    if (s.outfit === 'crop') {
+      under.push(soft(P(ell(150, 372, 1.7, 2.6), darken(skin, 0.55), null, 0, 0.7)));
+      under.push(P(ell(150, 371.5, 1.5, 2.3), darken(skin, 0.62), null, 0, 0.55));
+    }
+    // shoes (drawn before trousers so hems sit over them)
+    const shoeFns = {
+      court: (x, rx) => [P(`M${r(x - rx)} 654 Q${r(x - rx)} 637 ${r(x - rx * 0.55)} 633 L${r(x + rx * 0.55)} 633 Q${r(x + rx)} 637 ${r(x + rx)} 654 Z`, shoe, shoeLine, 1.6), P(rr(r(x - rx - 1.5), 651, r(rx * 2 + 3), 10, 4), '#F7F5F0', '#C9C4BA', 1.4), P(`M${r(x - 4)} 638 L${r(x + 4)} 638 M${r(x - 4)} 642 L${r(x + 4)} 642 M${r(x - rx + 3)} 648 Q${x} 644 ${r(x + rx - 3)} 648`, 'none', shoeLine, 1.4, 0.7)],
+      runner: (x, rx) => [P(`M${r(x - rx + 1)} 655 Q${r(x - rx)} 641 ${r(x - rx * 0.5)} 637 L${r(x + rx * 0.5)} 637 Q${r(x + rx)} 641 ${r(x + rx - 1)} 655 Z`, shoe, shoeLine, 1.6), P(rr(r(x - rx - 1), 653, r(rx * 2 + 2), 7, 3), shoe === '#E0361C' ? '#F7F5F0' : '#E0361C'), P(`M${r(x - rx + 3)} 649 Q${x} 643 ${r(x + rx - 3)} 646`, 'none', shoe === '#F2F0EC' ? '#E0361C' : '#F7F5F0', 2.2)],
+      boot: (x, rx) => { const bx = interp(LC, 606), bw = Math.max(rx - 2, interp(LW, 606) + 3), dx2 = x - bx; return [P(`M${r(bx - bw)} 606 L${r(bx + bw)} 606 L${r(x + rx)} 640 Q${r(x + rx + 1)} 652 ${r(x + rx)} 656 L${r(x - rx)} 656 Q${r(x - rx - 1)} 652 ${r(x - rx)} 640 Z`, shoe, shoeLine, 1.6), P(rr(r(bx - bw - 1), 600, r(bw * 2 + 2), 9, 4), darken(shoe, 0.72), shoeLine, 1.4), P(rr(r(x - rx - 1.5), 654, r(rx * 2 + 3), 9, 3), '#3A2A1C'), P(`M${r(bx - 5)} 614 L${r(bx + 5)} 620 M${r(bx + 5)} 614 L${r(bx - 5)} 620 M${r(bx - 5 + dx2 * 0.5)} 626 L${r(bx + 5 + dx2 * 0.5)} 632 M${r(bx + 5 + dx2 * 0.5)} 626 L${r(bx - 5 + dx2 * 0.5)} 632`, 'none', '#E8D3A6', 1.6)]; }
+    };
+    const shoeFn = shoeFns[s.shoeStyle || 'court'];
+    shoeFn(footX, footRX).forEach(q => under.push(q));
+    shoeFn(m(footX), footRX).forEach(q => under.push(q));
+    // bottoms
+    const bTop = fem && s.bottoms === 'leggings' ? 382 : 394, bOut = s.bottoms === 'leggings' ? 0.5 : 2;
+    const femHem = bTop + 7;
+    if (s.outfit !== 'robe') {
+      under.push(P(pelvis(bTop, bOut), bc, bLine, 2.2));
+      if (s.bottoms === 'leggings') under.push(P(leg(-1, 430, 630, 0.6), bc, bLine, 2.2), P(leg(1, 430, 630, 0.6), bc, bLine, 2.2));
+      if (s.bottoms === 'shorts') { const sb = fem ? 496 : 528; under.push(P(leg(-1, 430, sb, 3), bc, bLine, 2.2), P(leg(1, 430, sb, 3), bc, bLine, 2.2)); }
+      if (s.bottoms === 'jeans') { under.push(P(leg(-1, 430, 632, 2.5), bc, bLine, 2.2), P(leg(1, 430, 632, 2.5), bc, bLine, 2.2)); under.push(P(`M${r(contour(404))} 404 Q130 406 128 420 M${m(contour(404))} 404 Q170 406 172 420 M${r(interp(LC, 500))} 480 L${r(interp(LC, 620))} 628 M${m(interp(LC, 500))} 480 L${m(interp(LC, 620))} 628`, 'none', '#E3B341', 1.2, 0.7, '2 2')); under.push(P(circ(150, 400, 2.2), '#C9A24A')); }
+      if (s.bottoms === 'joggers') { under.push(P(leg(-1, 430, 630, 3.5), bc, bLine, 2.2), P(leg(1, 430, 630, 3.5), bc, bLine, 2.2), P(`${leg(-1, 618, 634, 2.5)} ${leg(1, 618, 634, 2.5)}`, bShade, bLine, 1.8)); }
+      under.push(P(`M${r(contour(bTop + 4) - bOut)} ${bTop + 4} Q150 ${bTop + 8} ${m(contour(bTop + 4) - bOut)} ${bTop + 4}`, 'none', bShade, 5));
+      under.push(P('M150 440 L150 476', 'none', bLine, 1.6, 0.5));
+    }
+    // tops
+    if (s.outfit === 'tee') {
+      const teeBody = P(bodyShape(248, fem ? femHem : 436, fem ? bOut : 3), topFill, topLine, 2.2), teeSl = [WVL(P(sleeve(-1, sy + 58), topFill, topLine, 2.2)), WVR(P(sleeve(1, sy + 58), topFill, topLine, 2.2))];
+      if (fem) under.push(...teeSl, teeBody); else under.push(teeBody, ...teeSl);
+      under.push(P(`M${150 - nw - 2} 229 Q150 248 ${150 + nw + 2} 229`, 'none', topLine, 4));
+    }
+    if (s.outfit === 'tank') under.push(P(tankShape(fem ? femHem : 436, 292), topFill, topLine, 2.2));
+    if (s.outfit === 'crop') {
+      const cb = r(bBy + (fem ? bBr * 0.9 : 14) + 6), hem = cropHem(cb);
+      under.push(soft(P(`M${hem.xs} ${cb - 3} ${hem.d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (mm, a, b) => `${a} ${r(+b + 4)}`)}`, 'none', darken(skin, 0.6), 4, 0.45)));
+      under.push(P(cropShape(cb, 276), topFill, topLine, 2.2));
+      under.push(P(`M${hem.xs} ${cb - 6} ${hem.d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (mm, a, b) => `${a} ${r(+b - 4)}`)}`, 'none', topShade, 5, 0.9));
+    }
+    if (s.outfit === 'hoodie') {
+      const hH2 = fem ? femHem : 448, hO = fem ? bOut + 1 : 5;
+      under.push(P(bodyShape(236, hH2, hO), topFill, topLine, 2.2));
+      under.push(P(`M${r(contour(hH2 - 7) - hO)} ${hH2 - 7} Q150 ${hH2 - 1} ${m(contour(hH2 - 7) - hO)} ${hH2 - 7}`, 'none', topShade, 7));
+      under.push(WVL(P(`M${r(wristO)} 430 L${r(wristI)} 430`, 'none', topShade, 7)), WVR(P(`M${m(wristO)} 430 L${m(wristI)} 430`, 'none', topShade, 7)));
+      under.push(P(`M${fem ? 124 : 118} ${hH2 - 52} L${fem ? 176 : 182} ${hH2 - 52} L${fem ? 182 : 190} ${hH2 - 12} L${fem ? 118 : 110} ${hH2 - 12} Z`, topShade, topLine, 1.8, 0.9));
+      under.push(P(`M${150 - nw - 14} 234 Q150 262 ${150 + nw + 14} 234`, 'none', topShade, 11));
+      under.push(P('M142 250 L140 292 M158 250 L160 292', 'none', topLight, 2.6));
+    }
+    if (s.outfit === 'robe') {
+      const rb = 506;
+      under.push(P(bodyShape(228, rb, 4), topFill, topLine, 2.2));
+      under.push(P(`M${150 - nw - 3} 232 Q143 300 150 366 Q157 300 ${150 + nw + 3} 232 Z`, skin, line, 1.6));
+      if (fem) under.push(P('M150 318 L150 336', 'none', line, 1.6, 0.35));
+      under.push(P(`M${150 - nw - 9} 230 Q140 300 150 370 M${150 + nw + 9} 230 Q160 300 150 370`, 'none', topShade, 10));
+      under.push(P(`M150 378 Q156 440 162 ${rb}`, 'none', topLine, 1.8, 0.6));
+      under.push(P(`M${r(contour(365) - 5)} 364 Q150 368 ${m(contour(365) - 5)} 364 L${m(contour(376) - 5)} 375 Q150 379 ${r(contour(376) - 5)} 375 Z`, topShade, topLine, 1.6));
+      under.push(P('M158 377 Q154 402 150 424 M165 377 Q169 400 171 418', 'none', topShade, 5));
+      under.push(P(ell(161, 370, 7, 6), topShade, topLine, 1.6));
+      under.push(WVL(P(`M${r(wristO - 3)} 426 L${r(wristI + 3)} 426`, 'none', topShade, 9)), WVR(P(`M${m(wristO - 3)} 426 L${m(wristI + 3)} 426`, 'none', topShade, 9)));
+      under.push(P(`M${r(contour(rb - 4) - 4)} ${rb - 4} Q150 ${rb} ${m(contour(rb - 4) - 4)} ${rb - 4}`, 'none', topShade, 6));
+    }
+    const clothLine = topLine;
+    if (fem) {
+      const sp = s.outfit === 'robe' ? 1.25 : 0.92;
+      [-1, 1].forEach(sd => {
+        const cx = r(150 + sd * bBr * sp);
+        if (s.outfit !== 'crop') under.push(soft(P(`M${r(cx - bBr * 0.85)} ${r(bBy + bBr * 0.5)} Q${cx} ${r(bBy + bBr * 1.05)} ${r(cx + bBr * 0.85)} ${r(bBy + bBr * 0.5)}`, 'none', darken(topFill, 0.6), 3.5, 0.3)));
+      });
+    }
+    if (!fem && s.build === 'heavy' && s.outfit !== 'robe') under.push(P(`M${r(contour(398) + 10)} 398 Q150 416 ${m(contour(398) + 10)} 398 M116 282 Q130 292 146 288 M184 282 Q170 292 154 288`, 'none', clothLine, 1.8, 0.45));
+    else if (!fem && (strong || s.build === 'lean') && s.outfit !== 'robe') {
+      const pw = r(cH * 0.5), ph = r(s.build === 'muscular' ? 19 : s.build === 'athletic' ? 16 : 13), py = 278;
+      [-1, 1].forEach(sd => under.push(soft(P(ell(r(150 + sd * pw * 0.98), py + 8, pw, r(ph * 0.6)), darken(topFill, 0.55), null, 0, 0.45))));
+      [-1, 1].forEach(sd => under.push(P(ell(r(150 + sd * pw * 0.98), py, pw, ph), topFill)));
+      if (s.outfit === 'tank' && s.build === 'muscular') under.push(soft(P('M150 300 L150 340', 'none', darken(topFill, 0.6), 2.4, 0.5)));
+    }
+
+    // jewellery on the body
+    if (!hijab && s.necklace && s.necklace !== 'none') {
+      const nc = s.necklace === 'silverchain' ? '#D5D9DF' : '#E3B341', drop = s.outfit === 'hoodie' ? 256 : 262;
+      under.push(P(`M${150 - nw - 1} 232 Q150 ${drop} ${150 + nw + 1} 232`, 'none', nc, s.necklace === 'pendant' ? 1.4 : 2.6, 1, s.necklace === 'pendant' ? 'none' : '3 1.4'));
+      if (s.necklace === 'pendant') under.push(P(`M150 ${drop - 13} L154 ${drop - 7} L150 ${drop - 1} L146 ${drop - 7} Z`, '#EAF6FF', '#9FB6C8', 1.2));
+    }
+    if (!raiseL && s.watch && s.watch !== 'none') {
+      const wy = 424, wc = s.watch === 'gold' ? '#E3B341' : '#1E1F24';
+      under.push(P(`M${r(wristO - 1)} ${wy} L${r(wristI + 1)} ${wy}`, 'none', wc, 7));
+      under.push(P(rr(r(handC - 5), wy - 5, 10, 10, 3), s.watch === 'gold' ? '#F7F5F0' : '#2C3142', wc, 1.6));
+    }
+
+    // strands: twists, locs, braids
+    layer = 'strand';
+    if (!hijab && ['twists', 'locs', 'braids'].includes(hs)) {
+      const cfg = { twists: [6, 9, '2 5'], locs: [7, 10, '2 5'], braids: [9, 7, '3 3'] }[hs];
+      [-1, 1].forEach(side => {
+        for (let i = 0; i < cfg[0]; i++) {
+          let sx, sy0, ex, ey, cx;
+          if (hs === 'twists') { sx = 150 + side * (cw - 18 + i * 4); sy0 = 84 + i * 10; ex = 150 + side * (cw + 10 + i * 5); ey = 160 + i * 9; cx = 150 + side * (cw + 14 + i * 2); }
+          else if (hs === 'locs') { sx = 150 + side * (cw - 18 + i * 4); sy0 = 84 + i * 10; ex = 150 + side * (cw + 4 + i * 3); ey = 250 + i * 10; cx = 150 + side * (cw + 14 + i * 2); }
+          else { sx = 150 + side * (cw - 22 + i * 3.5); sy0 = 80 + i * 9; ex = 150 + side * (cw - 6 + i * 5); ey = 280 + i * 6; cx = 150 + side * (cw + 10 + i * 2); }
+          const d = `M${r(sx)} ${sy0} Q${r(cx)} ${r((sy0 + ey) / 2)} ${r(ex)} ${ey}`;
+          under.push(P(d, 'none', hairLine, cfg[1] + 4), P(d, 'none', hair, cfg[1]), P(d, 'none', hairLine, cfg[1], 0.55, cfg[2]));
+        }
+      });
+    }
+    // hijab drape (over clothes, under face)
+    layer = 'head';
+    if (hijab) {
+      under.push(P(`M150 40 C${R + 34} 40 ${R + 36} 120 ${R + 26} 190 Q${R + 40} 240 ${r(150 + sw0 * 0.85)} 272 Q150 300 ${r(150 - sw0 * 0.85)} 272 Q${L - 40} 240 ${L - 26} 190 C${L - 36} 120 ${L - 34} 40 150 40 Z`, hatColor, hatLine, 2.2));
+      under.push(P(`M${L - 14} 200 Q${L} 240 120 268 M${R + 14} 200 Q${R} 240 180 268`, 'none', hatLine, 1.8, 0.5));
+    }
+
+    // ---------- head ----------
+    if (!hijab) {
+      under.push(P(ell(L - 1, 140, 8, 14), skin, line, 2.2), P(ell(R + 1, 140, 8, 14), skin, line, 2.2));
+      under.push(P(`M${L - 3} 132 Q${L + 2} 140 ${L - 2} 148 M${R + 3} 132 Q${R - 2} 140 ${R + 2} 148`, 'none', line, 1.6, 0.6));
+      const er = s.earrings || 'none';
+      [L - 1, R + 1].forEach(ex => {
+        if (er === 'goldstud') under.push(P(circ(ex, 154, 3.4), '#E3B341', '#8A6516', 1.2));
+        if (er === 'diamondstud') { under.push(P(circ(ex, 154, 3.6), '#EAF6FF', '#9FB6C8', 1.2)); under.push(P(`M${ex} 148.5 L${ex} 159.5 M${ex - 5.5} 154 L${ex + 5.5} 154`, 'none', '#FFFFFF', 1.2, 0.9)); }
+        if (er === 'goldhoop') under.push(P(circ(ex, 162, 7.5), 'none', '#E3B341', 2.4));
+        if (er === 'diamondhoop') { under.push(P(circ(ex, 162, 7.5), 'none', '#CFE3F2', 2.8)); under.push(P(circ(ex, 162, 7.5), 'none', '#FFFFFF', 2.8, 1, '1 2.4')); }
+      });
+    }
+    const facePath = `M150 66 C${R - 4} 66 ${R} 98 ${R} 130 C${R + 1} 166 ${150 + jw + 12} 182 ${150 + jw} 194 C${150 + jw - 5} ${chinY - 5} ${150 + chinW + 10} ${chinY + 1} 150 ${chinY + 1} C${150 - chinW - 10} ${chinY + 1} ${150 - jw + 5} ${chinY - 5} ${150 - jw} 194 C${150 - jw - 12} 182 ${L - 1} 166 ${L} 130 C${L} 98 ${L + 4} 66 150 66 Z`;
+    under.push(P(facePath, skin));
+    under.push(P(`M${R - 3} 104 C${R + 1} 150 ${150 + jw + 8} 180 ${150 + jw} 192 Q${150 + chinW + 6} ${chinY - 2} 151 ${chinY} Q${150 + jw - 10} 188 ${R - 16} 146 C${R - 18} 124 ${R - 12} 110 ${R - 3} 104 Z`, skinShade));
+    under.push(soft(P(`${circ(121, 160, 10)} ${circ(179, 160, 10)}`, '#FF6F6F', null, 0, fem ? 0.3 : 0.12)));
+    under.push(soft(P(ell(132, 100, 16, 9), '#FFFFFF', null, 0, 0.2)));
+    if (s.freckles) under.push(P([[131, 151], [136, 155], [127, 157], [141, 149], [169, 151], [164, 155], [173, 157], [159, 149], [146, 147], [154, 147], [133, 160], [167, 160]].map(([x, y]) => circ(x, y, 1.3)).join(' '), darken(skin, 0.6), null, 0, 0.7));
+    if (s.ageLines) under.push(P('M130 88 Q150 84 170 88 M134 96 Q150 92 166 96 M138 172 Q132 180 135 190 M162 172 Q168 180 165 190 M106 136 l-5 2 M106 131 l-5 -1 M194 136 l5 2 M194 131 l5 -1', 'none', line, 1.5, 0.45));
+    const bd = s.beard === 'long' ? 34 : s.beard === 'boxed' ? 4 : 10;
+    const beardPath = `M${L + 1} 140 C${L + 1} 172 ${150 - jw - 6} 188 ${150 - jw} 194 Q${150 - chinW - 6} ${chinY + bd - 2} 150 ${chinY + bd} Q${150 + chinW + 6} ${chinY + bd - 2} ${150 + jw} 194 C${150 + jw + 6} 188 ${R - 1} 172 ${R - 1} 140 L${R - 9} 142 C${R - 12} 166 ${150 + jw - 2} 176 164 180 Q150 175 136 180 C${150 - jw + 2} 176 ${L + 12} 166 ${L + 9} 142 Z`;
+    if (s.beard === 'stubble') under.push(P(beardPath, hair, null, 0, 0.22));
+    const stache = 'M134 186 Q140 177 150 179 Q160 177 166 186 Q158 183 150 184 Q142 183 134 186 Z';
+    if (s.beard === 'mustache') under.push(P(stache, hair, hairLine, 1.4));
+    if (s.beard === 'long') under.push(P(`M${150 - jw + 8} 200 Q150 ${chinY + 40} ${150 + jw - 8} 200`, 'none', hairLine, 1.4, 0.5));
+    if (['full', 'boxed', 'long'].includes(s.beard)) under.push(P(beardPath, hair, hairLine, 1.6), P('M134 186 Q140 177 150 179 Q160 177 166 186 Q158 183 150 184 Q142 183 134 186 Z', hair, hairLine, 1.4));
+    under.push(P(facePath, 'none', line, 2.4));
+    // nose
+    const N = { straight: ['M156 140 Q161 156 158 164', 10], button: ['M155 150 Q158 157 156 162', 8], broad: ['M157 144 Q162 156 160 163', 14], narrow: ['M155 130 Q159 150 156 164', 7], hooked: ['M154 134 Q161 144 158 151 Q163 159 157 165', 9] }[s.nose];
+    const nw2 = fem ? Math.round(N[1] * 0.8) : N[1];
+    under.push(P(N[0], 'none', line, 1.8, fem ? 0.22 : 0.45));
+    if (s.nose === 'broad' || s.nose === 'button') under.push(P(`M${150 - nw2 + 1} 158 Q${150 - nw2 - 3} 163 ${150 - nw2} 167 M${150 + nw2 - 1} 158 Q${150 + nw2 + 3} 163 ${150 + nw2} 167`, 'none', line, 1.6, 0.5));
+    under.push(P(`M${150 - nw2} 166 Q${150 - nw2 + 3} 172 148 169 M152 169 Q${150 + nw2 - 3} 172 ${150 + nw2} 166`, 'none', line, 2.2));
+    under.push(P(circ(149, 161, 2.4), '#FFFFFF', null, 0, 0.22));
+    // lips
+    const [ax, ay, bx, by, qx, qy] = { stern: [136, 189, 164, 189, 150, 186], smile: [134, 185, 166, 185, 150, 197], smirk: [137, 190, 166, 183, 153, 192] }[s.mouth];
+    const mY = 0.25 * ay + 0.5 * qy + 0.25 * by;
+    const [u, l] = { thin: [2.5, 3], medium: [4, 5.5], full: [5.5, 8] }[s.lips];
+    if (!['full', 'boxed', 'long', 'mustache'].includes(s.beard)) under.push(P(`M${ax} ${ay} C${ax + 6} ${ay - u} 146 ${r(mY - u)} 150 ${r(mY - u + 1.5)} C154 ${r(mY - u)} ${bx - 6} ${by - u} ${bx} ${by} Q${qx} ${qy} ${ax} ${ay} Z`, darken(lipColor, 0.88)));
+    under.push(P(`M${ax} ${ay} Q${qx} ${qy} ${bx} ${by} Q150 ${r(mY + 2 * l)} ${ax} ${ay} Z`, lipColor));
+    under.push(P(`M${ax} ${ay} Q${qx} ${qy} ${bx} ${by}`, 'none', darken(skin, 0.38), 2.4));
+    under.push(P(`M145 ${r(mY + l * 0.7)} Q150 ${r(mY + l * 0.9)} 155 ${r(mY + l * 0.7)}`, 'none', '#FFFFFF', 1.6, 0.25));
+    under.push(P(`M144 ${r(mY + l + 3.5)} Q150 ${r(mY + l + 5)} 156 ${r(mY + l + 3.5)}`, 'none', line, 1.6, 0.35));
+    if (s.beard === 'strap') under.push(P(`M${L + 1} 146 C${L + 2} 174 ${150 - jw - 6} 188 ${150 - jw} 193 Q${150 - chinW - 6} ${chinY - 1} 150 ${chinY + 1} Q${150 + chinW + 6} ${chinY - 1} ${150 + jw} 193 C${150 + jw + 6} 188 ${R - 2} 174 ${R - 1} 146`, 'none', hair, 4.5));
+    if (s.beard === 'chin') {
+      under.push(P(`M${L + 1} 146 C${L + 2} 174 ${150 - jw - 6} 188 ${150 - jw} 193 Q${150 - chinW - 6} ${chinY - 1} 150 ${chinY + 1} Q${150 + chinW + 6} ${chinY - 1} ${150 + jw} 193 C${150 + jw + 6} 188 ${R - 2} 174 ${R - 1} 146`, 'none', hair, 4));
+      const sp = r(mY + 2 * l + 2);
+      under.push(P(`M143 ${chinY - 7} Q150 ${chinY + 5} 157 ${chinY - 7} Q150 ${chinY - 3} 143 ${chinY - 7} Z M147 ${sp} L153 ${sp} L150 ${r(sp + 5)} Z`, hair));
+    }
+    if (s.build === 'heavy') under.push(P(`M${150 - jw + 10} ${chinY + 3} Q150 ${chinY + 13} ${150 + jw - 10} ${chinY + 3}`, 'none', line, 1.8, 0.45));
+    // eyes
+    let [eh, ehb, lw0, eir, tilt, kind] = { almond: [11, 7, 3.4, 8.2, 2, 'c'], round: [13.5, 9, 3.2, 8.6, 0, 'c'], hooded: [9, 7, 3.8, 8, 0, 'h'], monolid: [8.5, 6, 3.6, 7.6, 3, 'm'], deep: [11, 7, 3.6, 8, 1, 'd'] }[s.eyeShape];
+    if (fem) { eh *= 1.1; ehb *= 1.08; eir += 0.6; } else if (s.frame === 'masc') { eh *= 0.86; ehb *= 0.9; eir -= 0.7; }
+    const lidW = lw0 + (fem ? 1.1 : 0);
+    const eye = (x, side) => {
+      const o = x + side * 19, i = x - side * 14, oy = 130 - tilt;
+      const a1 = r(i + (o - i) * 0.28), a2 = r(i + (o - i) * 0.72), up = (k) => r(132 - eh * k), dn = (k) => r(132 + ehb * k);
+      return { sclera: `M${i} 134 C${a1} ${up(1.3)} ${a2} ${up(1.3)} ${o} ${oy} C${a2} ${dn(1.25)} ${a1} ${dn(1.25)} ${i} 134 Z`, lid: `M${i - side} 134 C${a1} ${up(1.38)} ${a2} ${up(1.38)} ${o + side * 2} ${oy - 1} l${side * (fem ? 7 : 4)} ${fem ? -5 : -2}`, lower: `M${i} 134 C${a1} ${dn(1.25)} ${a2} ${dn(1.25)} ${o} ${oy}`, crease: `M${i} 127 C${a1} ${up(1.75)} ${a2} ${up(1.75)} ${o} ${oy - 7}`, hood: `M${i - side} 130 C${a1} ${up(1.5)} ${a2} ${up(1.5)} ${o + side * 3} ${oy - 1}`, shadow: `M${i} 130 C${a1} ${up(2.1)} ${a2} ${up(2.1)} ${o} ${oy - 3} C${a2} ${up(1.4)} ${a1} ${up(1.4)} ${i} 130 Z`, lashes: `M${o - side * 1} ${oy - 2} q${side * 5} -2 ${side * 7} -8 M${o - side * 6} ${oy - 5} q${side * 3} -3 ${side * 4} -9 M${o - side * 12} ${r(132 - eh * 0.98)} q${side * 2} -4 ${side * 2} -8`, cx: x - side, ir: eir, pr: r(eir * 0.46), hx: r(x - side - 3) };
+    };
+    const eL = eye(125, -1), eR = eye(175, 1);
+    if (kind === 'd') under.push(P(eL.shadow, skinShade), P(eR.shadow, skinShade));
+    under.push(P(eL.sclera, '#F6F1EA'), P(eR.sclera, '#F6F1EA'));
+    over.push(P(eL.lid, 'none', '#1A0F0A', lidW), P(eR.lid, 'none', '#1A0F0A', lidW));
+    if (kind === 'c' || kind === 'd') over.push(P(`${eL.crease} ${eR.crease}`, 'none', line, 1.5, 0.45));
+    if (kind === 'h') over.push(P(`${eL.hood} ${eR.hood}`, 'none', line, 2, 0.7));
+    over.push(P(`${eL.lower} ${eR.lower}`, 'none', line, 1.4, 0.6));
+    if (fem) over.push(P(`${eL.lashes} ${eR.lashes}`, 'none', '#1A0F0A', 2));
+    if (s.ageLines || kind === 'h' || kind === 'd') { const eb = r(141 + ehb * 0.4); over.push(P(`M115 ${eb + 3} Q125 ${eb + 5} 135 ${eb + 3} M165 ${eb + 3} Q175 ${eb + 5} 185 ${eb + 3}`, 'none', line, 1.4, 0.3)); }
+    let [biy, bpy, boy, bt] = { straight: [110, 104, 108, 6], arched: [112, 98, 109, 5], fierce: [117, 107, 104, 7] }[s.brows];
+    if (fem) { bt -= 2; bpy -= 2; } else if (s.frame === 'masc') { bt += 2; bpy += 2; }
+    const brow = (x, side) => { const i = x - side * 16, o = x + side * 21; return `M${i} ${biy} Q${x} ${bpy} ${o} ${boy} L${o + side * 2} ${r(boy + bt * 0.45)} Q${x} ${bpy + bt} ${i} ${biy + bt} Z`; };
+    const browColor = hs === 'bald' && lum(hair) > 150 ? darken(skin, 0.5) : hair;
+    over.push(P(`${brow(126, -1)} ${brow(174, 1)}`, browColor));
+
+    // ---------- hair, front layer ----------
+    if (!hijab) {
+      const HF = (d, o) => over.push(P(d, hair, hairLine, 2.2, o));
+      const capCfg = { buzz: [62, 94], fade: [64, 94], bun: [62, 92], manbun: [60, 92], curltop: [60, 94], afrobig: [58, 90], slick: [56, 86], pixie: [60, 96], ponytail: [60, 90], twists: [58, 90], locs: [58, 90], braids: [58, 90], afro: [58, 90], curly: [58, 90] }[hs];
+      if (hs === 'manbun' && !covered) HF(circ(150, 46, 15));
+      if (hs === 'curltop' && !covered) for (let j = 0; j <= 8; j++) { const a = Math.PI * 1.12 + (j / 8) * Math.PI * 0.76; HF(circ(150 + Math.cos(a) * (cw - 14), 100 + Math.sin(a) * 44, 10)); }
+      if (hs === 'bun' && !covered) { HF(circ(150, fem ? 42 : 48, fem ? 23 : 17)); if (fem) over.push(P('M136 34 Q146 26 158 30 M140 50 Q150 42 164 46', 'none', hairLight, 2, 0.45)); }
+      if (capCfg) { const [t, ln] = capCfg; HF(`M${L} 128 C${L - 2} 84 116 ${t} 150 ${t} C184 ${t} ${R + 2} 84 ${R} 128 Q${R - 6} ${ln + 8} 186 ${ln} Q150 ${ln - 6} 114 ${ln} Q${L + 6} ${ln + 8} ${L} 128 Z`, hs === 'fade' ? 0.6 : 1); }
+      if (hs === 'braids' && !covered) over.push(P('M150 60 L150 92 M128 66 L132 92 M172 66 L168 92', 'none', hairLine, 1.6, 0.6));
+      if (['twists', 'locs', 'curly'].includes(hs) && !covered) { const n = hs === 'curly' ? 12 : 10; for (let j = 0; j <= n; j++) { const a = Math.PI + (j / n) * Math.PI; HF(circ(150 + Math.cos(a) * (cw - 6), 108 + Math.sin(a) * 48, hs === 'curly' ? 9 : 8)); } }
+      if (hs === 'fade' && !covered) { HF('M108 94 Q104 50 150 42 Q196 50 192 94 Q150 84 108 94 Z'); over.push(P('M120 62 L124 82 M138 52 L140 74 M156 50 L156 72 M172 56 L170 78', 'none', hairLight, 1.8, 0.35)); }
+      if (hs === 'manbun') over.push(P('M126 66 Q140 58 150 58 M174 66 Q160 58 150 58', 'none', hairLight, 1.8, 0.4));
+      if (hs === 'slick') over.push(P('M116 90 Q114 70 130 60 M150 86 Q148 66 150 58 M184 90 Q186 70 170 60', 'none', hairLight, 1.8, 0.4));
+      if (hs === 'pixie' && !covered) HF(`M${L + 2} 112 Q130 84 180 98 Q${R} 92 ${R + 2} 104 Q150 70 ${L + 2} 112 Z`);
+      if (hs === 'ponytail') { over.push(P('M150 60 L150 90', 'none', hairLine, 1.6, 0.5)); if (!covered) over.push(P(circ(170, 52, 6), '#E0361C', '#8E1F0F', 1.6)); }
+      if (hs === 'sidepart') { HF(`M${L} 124 C${L - 2} 80 120 58 142 58 C180 56 ${R + 4} 74 ${R} 118 Q${R - 6} 96 180 90 Q154 80 132 92 Q${L + 8} 96 ${L} 124 Z`); if (!covered) over.push(P('M132 62 L130 90', 'none', hairLine, 1.8, 0.7)); }
+      if (hs === 'long') HF(`M${L - 3} 150 C${L - 6} 80 116 56 150 56 C190 56 ${R + 6} 80 ${R + 3} 160 Q${R - 4} 112 174 92 Q144 106 ${L + 8} 118 Q${L + 2} 130 ${L - 3} 150 Z`);
+      if (hs === 'wavy') HF(`M${L - 3} 160 C${L - 8} 80 120 56 150 60 C180 56 ${R + 8} 80 ${R + 3} 160 Q${R - 2} 110 166 84 Q150 72 134 84 Q${L + 2} 110 ${L - 3} 160 Z`);
+      if (hs === 'bob') HF(`M${L - 6} 160 C${L - 8} 80 116 56 150 56 C184 56 ${R + 8} 80 ${R + 6} 160 L${R - 4} 160 Q${R - 6} 112 ${R - 12} 104 L${L + 12} 104 Q${L + 6} 112 ${L + 4} 160 Z`);
+      const flow = { long: `M${L + 6} 150 Q${L + 2} 100 138 62 M${R - 4} 160 Q${R} 110 172 64`, wavy: `M${L + 4} 156 Q${L} 108 136 66 M${R - 4} 156 Q${R} 108 164 66`, bob: `M${L + 2} 156 Q${L} 110 128 64 M${R - 2} 156 Q${R} 110 172 64`, ponytail: 'M128 66 Q150 60 168 56', sidepart: `M140 62 Q170 62 ${R - 4} 100` }[hs];
+      if (flow && !covered) over.push(P(flow, 'none', hairLight, 2, 0.4));
+      if (hs === 'bun' && fem) over.push(P(`M${L + 6} 104 Q${L - 2} 140 ${L + 4} 176 M${R - 6} 104 Q${R + 2} 140 ${R - 4} 176`, 'none', hair, 3.2));
+      const showShine = !['bald', 'afro', 'afrobig', 'curly', 'curltop'].includes(hs) && !covered;
+      if (showShine) { const t = capCfg ? capCfg[0] : 56; over.push(P(`M120 ${t + 10} Q150 ${t + 2} 176 ${t + 8}`, 'none', hairLight, 3, 0.45)); }
+    }
+
+    // ---------- headwear ----------
+    if (hw === 'capwrap' || hw === 'wrap') {
+      const wc = hw === 'capwrap' ? '#ECE9E3' : hatColor, wl = hw === 'capwrap' ? '#9C978E' : hatLine;
+      over.push(P(`M${L - 3} 112 C${L - 4} 70 120 52 150 52 C180 52 ${R + 4} 70 ${R + 3} 112 Q150 94 ${L - 3} 112 Z`, wc, wl, 2.2));
+      over.push(P(`M${L + 4} 100 Q130 92 150 96 M158 98 Q180 94 ${R - 2} 104`, 'none', wl, 1.6, 0.5));
+      if (hw === 'wrap') over.push(P(`M${R + 2} 100 Q${R + 22} 112 ${R + 14} 146`, 'none', hatColor, 8));
+    }
+    if (hw === 'cap' || hw === 'capwrap') {
+      over.push(P(`M${L + 2} 96 Q${L - 30} 88 ${L - 40} 100 Q${L - 22} 110 ${L + 6} 104 Z`, hatShade, hatLine, 2.2));
+      over.push(P(`M${L - 4} 100 C${L - 2} 60 120 40 150 40 C180 40 ${R + 2} 60 ${R + 4} 100 Q150 90 ${L - 4} 100 Z`, hatColor, hatLine, 2.2));
+      over.push(P('M150 40 Q140 68 136 94 M150 40 Q166 68 172 93', 'none', hatLine, 1.6, 0.55));
+      over.push(P(`M168 46 C${R - 4} 56 ${R + 4} 76 ${R + 4} 100 Q180 93 172 93 Q172 66 168 46 Z`, '#000000', null, 0, 0.1));
+      over.push(P(circ(150, 41, 4), hatShade, hatLine, 1.6));
+    }
+    if (hw === 'band') over.push(P(`M${L - 1} 92 Q150 80 ${R + 1} 92 L${R + 1} 103 Q150 91 ${L - 1} 103 Z`, hatColor, hatLine, 2));
+    if (hw === 'beanie') {
+      over.push(P(`M${L - 4} 104 C${L - 6} 52 120 34 150 34 C180 34 ${R + 6} 52 ${R + 4} 104 Z`, hatColor, hatLine, 2.2));
+      over.push(P(`M${L - 6} 90 Q150 78 ${R + 6} 90 L${R + 5} 108 Q150 96 ${L - 5} 108 Z`, hatShade, hatLine, 2.2));
+      over.push(P([-40, -26, -12, 0, 12, 26, 40].map(o => `M${150 + o} ${r(84 + Math.abs(o) / 8)} L${150 + o} ${r(100 + Math.abs(o) / 8)}`).join(' '), 'none', hatLine, 1.4, 0.45));
+    }
+    if (hw === 'sauna') {
+      over.push(P(`M${L - 6} 98 C${L - 4} 44 122 28 150 28 C178 28 ${R + 4} 44 ${R + 6} 98 Z`, '#C9A574', '#7A5A30', 2.2));
+      over.push(P(`M${L + 2} 84 Q150 76 ${R - 2} 84`, 'none', '#8E6A3E', 2, 1, '3 3'));
+      over.push(P(ell(150, 100, cw + 24, 10), '#A9844F', '#7A5A30', 2.2));
+    }
+    if (hijab) {
+      over.push(P(`M${L - 6} 170 C${L - 10} 80 116 58 150 58 C184 58 ${R + 10} 80 ${R + 6} 170 L${R - 1} 170 C${R + 1} 104 180 84 150 84 C120 84 ${L - 1} 104 ${L + 1} 170 Z`, hatColor, hatLine, 2.2));
+      over.push(P(`M${L + 4} 98 Q150 80 ${R - 4} 98`, 'none', hatShade, 4, 0.8));
+    }
+
+    // ---------- glasses ----------
+    if (s.glasses === 'wire') {
+      over.push(P(`${rr(102, 117, 44, 30, 7)} ${rr(154, 117, 44, 30, 7)}`, 'rgba(255,255,255,0.1)', '#D5D9DF', 2.4));
+      over.push(P(`M146 127 Q150 124 154 127 M102 125 L${L} 129 M198 125 L${R} 129`, 'none', '#D5D9DF', 2.4));
+    }
+    if (s.glasses === 'round') {
+      over.push(P(`${circ(125, 132, 18)} ${circ(175, 132, 18)}`, 'rgba(255,255,255,0.1)', '#C9A24A', 2.4));
+      over.push(P(`M143 130 Q150 126 157 130 M107 130 L${L} 132 M193 130 L${R} 132`, 'none', '#C9A24A', 2.4));
+    }
+    if (s.glasses === 'wire' || s.glasses === 'round') over.push(P('M108 142 L119 121 M160 142 L171 121', 'none', '#FFFFFF', 2, 0.35));
+    if (s.glasses === 'sport') {
+      over.push(P(`M${L + 3} 119 Q150 111 ${R - 3} 119 L${R - 5} 140 Q182 152 154 140 Q150 137 146 140 Q118 152 ${L + 5} 140 Z`, 'rgba(29,36,48,0.9)', '#0B0E14', 2.2));
+      over.push(P(`M${L + 12} 126 Q126 121 138 124`, 'none', '#9FD4FF', 2.4, 0.55));
+    }
+
+    // raised arms for the wave and flex poses: shoulder, elbow and wrist move separately
+    const capsule = (ax, ay, bx, by, ra, rb) => { const vx = bx - ax, vy = by - ay, ln = Math.hypot(vx, vy), nx = -vy / ln, ny = vx / ln; const pt = (x, y) => `${r(x)} ${r(y)}`; return `M${pt(ax + nx * ra, ay + ny * ra)} L${pt(bx + nx * rb, by + ny * rb)} A${r(rb)} ${r(rb)} 0 0 0 ${pt(bx - nx * rb, by - ny * rb)} L${pt(ax - nx * ra, ay - ny * ra)} A${r(ra)} ${r(ra)} 0 0 0 ${pt(ax + nx * ra, ay + ny * ra)} Z`; };
+    const rS = armW / 2 + bic * 0.5 + 1, rE = armW * 0.36 + bic * 0.3, rW = armW * 0.28;
+    const sides = pose === 'flex' ? [-1, 1] : pose === 'wave' ? [1] : [];
+    const rawArms = sides.map(sd => {
+      const up = [], fo = [], hd = [];
+      const isWave = pose === 'wave';
+      const SX = X(sd, xt + 6), SY = sy + 10;
+      const EX = isWave ? SX + 66 : SX + sd * 66, EY = isWave ? SY - 50 : SY - 46;
+      const WX = isWave ? EX + 6 : EX - sd * 8, WY = isWave ? EY - 74 : EY - 68;
+      up.push(P(capsule(SX, SY, EX, EY, rS, rE), armFill, armLine, 2.2));
+      if (s.outfit === 'tee') up.push(P(capsule(SX, SY, SX + (EX - SX) * 0.36, SY + (EY - SY) * 0.36, rS + 3, rS + 2), topFill, topLine, 2.2));
+      fo.push(P(capsule(EX, EY, WX, WY, rE, rW), armFill, armLine, 2.2));
+      if (s.outfit === 'hoodie' || s.outfit === 'robe') fo.push(P(`M${r(WX - rW - 3)} ${r(WY + 9)} L${r(WX + rW + 3)} ${r(WY + 9)}`, 'none', topShade, s.outfit === 'robe' ? 9 : 7));
+      if (sd < 0 && s.watch && s.watch !== 'none') { const wc = s.watch === 'gold' ? '#E3B341' : '#1E1F24'; fo.push(P(`M${r(WX - rW - 1)} ${r(WY + 12)} L${r(WX + rW + 1)} ${r(WY + 12)}`, 'none', wc, 7)); fo.push(P(rr(r(WX - 5), r(WY + 7), 10, 10, 3), s.watch === 'gold' ? '#F7F5F0' : '#2C3142', wc, 1.6)); }
+      if (isWave) {
+        const hx = WX + 1, hy = WY - 15, hr = handRX + 2.5;
+        hd.push(P(ell(r(hx - hr + 1), r(hy + 3), 3.6, 7.5), skin, line, 1.8));
+        hd.push(P(ell(r(hx), r(hy), r(hr), 17), skin, line, 2.2));
+        hd.push(P(`M${r(hx - hr * 0.45)} ${r(hy - 13)} L${r(hx - hr * 0.45)} ${r(hy - 4)} M${r(hx)} ${r(hy - 15)} L${r(hx)} ${r(hy - 5)} M${r(hx + hr * 0.45)} ${r(hy - 13)} L${r(hx + hr * 0.45)} ${r(hy - 4)}`, 'none', line, 1.3, 0.55));
+      } else {
+        const fx = WX, fy = WY - 10, fr = handRX + 2.5;
+        hd.push(P(ell(r(fx), r(fy), r(fr), 13), skin, line, 2.2));
+        hd.push(P(ell(r(fx - sd * (fr - 2)), r(fy + 3), 4, 7), skin, line, 1.6));
+        hd.push(P(`M${r(fx - fr * 0.55)} ${r(fy - 5)} Q${r(fx)} ${r(fy - 8)} ${r(fx + fr * 0.55)} ${r(fy - 5)}`, 'none', line, 1.3, 0.55));
+      }
+      // overlapping action: the shoulder leads, the elbow follows, the hand trails behind
+      const K = isWave
+        ? { u: [0, -4, 3, -4, 3, 0, 0], f: [0, -16, 14, -16, 14, 0, 0], h: [0, 8, -14, 14, -14, 6, 0] }
+        : { u: [0, 5, -3, 5, -3, 0, 0], f: [0, 14, -12, 14, -12, 0, 0], h: [0, 4, 10, -6, 10, -4, 0] };
+      const v = (arr, cx, cy) => arr.map(a => `${a * (isWave ? 1 : sd)} ${r(cx)} ${r(cy)}`).join(';');
+      return { up, fo, hd, vu: v(K.u, SX, SY), vf: v(K.f, EX, EY), vh: v(K.h, WX, WY) };
+    });
+
+    // finishing pass: rounded gradient fills, soft shading, light outlines
+    const grads = {}; let gi = 0;
+    const gradFor = (c) => { if (!grads[c]) grads[c] = { id: uid + 'G' + (gi++), a: lighten(c, 0.3), b: c, c: darken(c, 0.72) }; return `url(#${grads[c].id})`; };
+    const filledD = new Set(under.concat(over).filter(q => q.f !== 'none').map(q => q.d));
+    const keepLine = [hair, '#1A0F0A', '#D5D9DF', '#C9A24A', '#9FD4FF', '#FFFFFF', darken(skin, 0.38)];
+    const finish = (arr) => arr.filter(q => !(q.f === 'none' && filledD.has(q.d))).map(q => {
+      const isHex = /^#[0-9A-Fa-f]{6}$/.test(q.f);
+      if (q.f === '#000000' || q.f === skinShade) return Object.assign({}, q, { ft: `url(#${uid}Soft)`, o: q.o * 0.85 });
+      if (isHex && q.f !== '#F6F1EA' && q.f !== '#FFFFFF' && q.ft === 'none') return Object.assign({}, q, { f: gradFor(q.f), s: q.s === 'none' ? 'none' : darken(q.f, 0.7), w: q.s === 'none' ? 0 : 1.3 });
+      if (q.f === 'none' && q.w < 4 && q.da === 'none' && !keepLine.includes(q.s)) return Object.assign({}, q, { o: q.o * 0.6 });
+      return q;
+    });
+    const underF = finish(under), overF = finish(over);
+    const armsF = rawArms.map(a => ({ upper: finish(a.up), fore: finish(a.fo), hand: finish(a.hd), vu: a.vu, vf: a.vf, vh: a.vh, animate: !this.state.still }));
+
+
+    const zoomKey = this.props.zoom || 'portrait';
+    const Z = { portrait: 'translate(0px, 0px) scale(1)', full: 'translate(71.8px, -8.3px) scale(0.5215)', face: 'translate(-112.5px, -71.5px) scale(1.75)', hair: 'translate(-45px, -25px) scale(1.3)', avatar: 'translate(-75px, -32.5px) scale(1.5)' };
+    const frameWord = { masc: 'masculine', fem: 'feminine', neutral: 'neutral' }[s.frame];
+    return {
+      w: this.props.width || 265, h: this.props.height || 300, uid, zoomT: Z[zoomKey] || Z.portrait,
+      under1: underF.filter(q => q.g === 'hb'), warm: underF.filter(q => q.g === 'warm'), under2: underF.filter(q => q.g !== 'hb' && q.g !== 'warm'), over: overF,
+      arms: armsF,
+      eyeL: eL, eyeR: eR, eyeColor: s.eyeColor, irisRing: darken(s.eyeColor, 0.5), grads: Object.values(grads),
+      alt: this.props.label || `Avatar: ${frameWord} ${s.build} build`
+    };
+  }
+}
+</script>
+</body>
+</html>

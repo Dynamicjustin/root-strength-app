@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tree level coin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{ px }}; height: {{ px }}; position: relative; flex-shrink: 0; filter: {{ filter }}; font-family: Inter, system-ui, sans-serif">
+<svg ref="{{ svgRef }}" role="img" aria-label="{{ alt }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 240 240" style="display: block">
+<defs>
+<linearGradient id="rim-{{ sp }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ rimA }}"></stop><stop offset="0.5" stop-color="{{ rimB }}"></stop><stop offset="1" stop-color="{{ rimC }}"></stop></linearGradient>
+<radialGradient id="sky-{{ sp }}" cx="0.5" cy="0.4" r="0.7"><stop offset="0" stop-color="{{ skyA }}"></stop><stop offset="1" stop-color="{{ skyB }}"></stop></radialGradient>
+<linearGradient id="shine-{{ sp }}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.35"></stop><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop></linearGradient>
+<clipPath id="face-{{ sp }}"><circle cx="120" cy="120" r="94"></circle></clipPath>
+<clipPath id="coin-{{ sp }}"><circle cx="120" cy="120" r="116"></circle></clipPath>
+<path id="top-{{ sp }}" d="M22 120 A98 98 0 0 1 218 120"></path>
+<path id="bot-{{ sp }}" d="M12 120 A108 108 0 0 0 228 120"></path>
+</defs>
+<ellipse cx="120" cy="232" rx="90" ry="6" fill="#000000" opacity="0.45"></ellipse>
+<g transform="translate(120 120)"><g>
+<animateTransform attributeName="transform" type="scale" values="1 1;0.9 1;1 1;1 1" keyTimes="0;0.25;0.5;1" dur="7s" repeatCount="indefinite"></animateTransform>
+<g transform="translate(-120 -120)">
+<circle cx="120" cy="120" r="116" fill="url(#rim-{{ sp }})"></circle>
+<circle cx="120" cy="120" r="115" fill="none" stroke="#000000" stroke-opacity="0.35" stroke-width="2"></circle>
+<circle cx="120" cy="120" r="96" fill="{{ rimC }}"></circle>
+<text font-family="Saira Condensed, sans-serif" font-weight="800" font-size="14" letter-spacing="3" fill="{{ ink }}"><textPath href="#top-{{ sp }}" startOffset="50%" text-anchor="middle">ROOT STRENGTH</textPath></text>
+<text font-family="Saira Condensed, sans-serif" font-weight="800" font-size="14" letter-spacing="3" fill="{{ ink }}"><textPath href="#bot-{{ sp }}" startOffset="50%" text-anchor="middle">{{ nameCaps }}</textPath></text>
+<circle cx="13" cy="120" r="3" fill="{{ ink }}"></circle><circle cx="227" cy="120" r="3" fill="{{ ink }}"></circle>
+<g clip-path="url(#face-{{ sp }})">
+<rect x="0" y="0" width="240" height="240" fill="url(#sky-{{ sp }})"></rect>
+<circle cx="120" cy="96" r="60" fill="{{ glow }}" opacity="0.35"></circle>
+<rect x="0" y="166" width="240" height="80" fill="#0B0806"></rect>
+<g fill="none" stroke-linecap="round">
+<animate attributeName="opacity" values="0.55;1;0.55" dur="3.2s" repeatCount="indefinite"></animate>
+<path d="M120 166 Q104 176 88 178 Q74 180 62 194" stroke="#FF4A2E" stroke-width="2.6"></path>
+<path d="M108 172 Q98 190 94 212" stroke="#FF7A3C" stroke-width="1.8"></path>
+<path d="M98 177 Q86 190 70 200" stroke="#FF4A2E" stroke-width="1.2"></path>
+<path d="M120 166 Q136 176 152 178 Q166 180 178 194" stroke="#2EA8FF" stroke-width="2.6"></path>
+<path d="M132 172 Q142 190 146 212" stroke="#5FD4FF" stroke-width="1.8"></path>
+<path d="M142 177 Q154 190 170 200" stroke="#2EA8FF" stroke-width="1.2"></path>
+<path d="M120 168 L120 214" stroke="#F2F3F5" stroke-width="1.6"></path>
+</g>
+<ellipse cx="120" cy="166" rx="80" ry="7" fill="#1E140C"></ellipse>
+<g>
+<animateTransform attributeName="transform" type="rotate" values="-1.8 120 166;1.8 120 166;-1.8 120 166" dur="5s" repeatCount="indefinite"></animateTransform>
+<sc-if value="{{ isSeedling }}" hint-placeholder-val="{{ false }}">
+<ellipse cx="120" cy="164" rx="26" ry="6" fill="#3A2616"></ellipse>
+<path d="M120 164 Q117 146 121 128" fill="none" stroke="#6FBF5E" stroke-width="3.2" stroke-linecap="round"></path>
+<path d="M121 140 Q104 124 94 136 Q108 150 121 140Z" fill="#8BD17C"></path>
+<path d="M121 134 Q138 116 150 128 Q136 144 121 134Z" fill="#5DB35A"></path>
+<path d="M121 134 Q132 124 142 128" fill="none" stroke="#B8EBA6" stroke-width="1.2" opacity="0.8"></path>
+<circle cx="121" cy="127" r="4" fill="#A6E394"></circle>
+</sc-if>
+<sc-if value="{{ isAspen }}" hint-placeholder-val="{{ false }}">
+<path d="M115 166 L118 80 L122 80 L125 166Z" fill="#ECE8DD"></path>
+<path d="M121 166 L122 80 L125 166Z" fill="#B9B3A6"></path>
+<rect x="117" y="104" width="5" height="2" rx="1" fill="#2B2B2B"></rect><rect x="119" y="124" width="5" height="2" rx="1" fill="#2B2B2B"></rect><rect x="116" y="146" width="6" height="2" rx="1" fill="#2B2B2B"></rect>
+<ellipse cx="120" cy="80" rx="34" ry="46" fill="#9C5A0E"></ellipse>
+<ellipse cx="110" cy="90" rx="25" ry="33" fill="#D88A20"></ellipse>
+<ellipse cx="130" cy="74" rx="24" ry="32" fill="#F2B83E"></ellipse>
+<ellipse cx="118" cy="62" rx="16" ry="20" fill="#FFD36B"></ellipse>
+<ellipse cx="124" cy="56" rx="7" ry="9" fill="#FFF0B8" opacity="0.8"></ellipse>
+</sc-if>
+<sc-if value="{{ isBirch }}" hint-placeholder-val="{{ false }}">
+<path d="M113 166 Q111 124 106 92 L111 92 Q117 124 120 166Z" fill="#F2F0EA"></path>
+<path d="M121 166 Q125 128 132 96 L137 97 Q130 130 128 166Z" fill="#E4E0D6"></path>
+<rect x="110" y="110" width="6" height="2" fill="#262626"></rect><rect x="112" y="136" width="6" height="2" fill="#262626"></rect><rect x="127" y="120" width="6" height="2" fill="#262626"></rect><rect x="125" y="146" width="5" height="2" fill="#262626"></rect>
+<circle cx="120" cy="84" r="36" fill="#2F6E27"></circle>
+<circle cx="102" cy="96" r="20" fill="#3F8A34"></circle>
+<circle cx="140" cy="94" r="20" fill="#4E9A3E"></circle>
+<circle cx="112" cy="70" r="20" fill="#5FAE4C"></circle>
+<circle cx="132" cy="68" r="18" fill="#6BBF59"></circle>
+<circle cx="118" cy="58" r="8" fill="#A6DE8F" opacity="0.85"></circle>
+<path d="M98 108 Q96 120 98 128 M144 106 Q146 118 144 126 M120 112 Q120 122 121 130" fill="none" stroke="#5FAE4C" stroke-width="2" stroke-linecap="round"></path>
+</sc-if>
+<sc-if value="{{ isOak }}" hint-placeholder-val="{{ false }}">
+<path d="M106 166 Q113 136 111 118 L129 118 Q127 136 134 166Z" fill="#5A3C24"></path>
+<path d="M121 166 L120 118 L129 118 Q127 136 134 166Z" fill="#3A2614"></path>
+<path d="M115 124 Q98 112 88 102 M125 124 Q142 112 152 104" fill="none" stroke="#4A3220" stroke-width="5" stroke-linecap="round"></path>
+<circle cx="120" cy="88" r="42" fill="#174A24"></circle>
+<circle cx="88" cy="100" r="25" fill="#22652F"></circle>
+<circle cx="152" cy="100" r="26" fill="#22652F"></circle>
+<circle cx="102" cy="74" r="27" fill="#2E7D3A"></circle>
+<circle cx="140" cy="72" r="25" fill="#2E7D3A"></circle>
+<circle cx="120" cy="60" r="23" fill="#3A8F45"></circle>
+<circle cx="108" cy="56" r="9" fill="#7CC46F" opacity="0.7"></circle>
+<circle cx="146" cy="88" r="6" fill="#7CC46F" opacity="0.5"></circle>
+</sc-if>
+<sc-if value="{{ isSpruce }}" hint-placeholder-val="{{ false }}">
+<rect x="116" y="146" width="8" height="20" fill="#4A3220"></rect>
+<polygon points="120,92 80,150 160,150" fill="#1C5546"></polygon><polygon points="120,92 120,150 160,150" fill="#143F34"></polygon>
+<polygon points="120,72 88,122 152,122" fill="#22665A"></polygon><polygon points="120,72 120,122 152,122" fill="#184A3F"></polygon>
+<polygon points="120,52 96,96 144,96" fill="#2A7868"></polygon><polygon points="120,52 120,96 144,96" fill="#1D5A4D"></polygon>
+<polygon points="120,34 104,70 136,70" fill="#348A78"></polygon><polygon points="120,34 120,70 136,70" fill="#246A5B"></polygon>
+<path d="M84 148 L96 146 M100 120 L110 119 M102 95 L110 94 M108 69 L114 68" stroke="#DDF1EA" stroke-width="2.4" stroke-linecap="round"></path>
+<circle cx="120" cy="34" r="3" fill="#DDF1EA"></circle>
+</sc-if>
+</g>
+<sc-if value="{{ hasLeaves }}" hint-placeholder-val="{{ false }}">
+<ellipse cx="0" cy="0" rx="3.2" ry="1.8" fill="{{ leaf }}"><animateMotion path="M108 92 C100 112 116 128 104 160" dur="4.2s" repeatCount="indefinite"></animateMotion><animate attributeName="opacity" values="0;1;1;0" dur="4.2s" repeatCount="indefinite"></animate></ellipse>
+<ellipse cx="0" cy="0" rx="3" ry="1.7" fill="{{ leaf }}"><animateMotion path="M138 84 C148 104 132 124 146 162" dur="5s" begin="1.4s" repeatCount="indefinite"></animateMotion><animate attributeName="opacity" values="0;1;1;0" dur="5s" begin="1.4s" repeatCount="indefinite"></animate></ellipse>
+<ellipse cx="0" cy="0" rx="2.6" ry="1.5" fill="{{ leaf }}"><animateMotion path="M122 70 C112 96 130 120 118 162" dur="5.6s" begin="2.6s" repeatCount="indefinite"></animateMotion><animate attributeName="opacity" values="0;1;1;0" dur="5.6s" begin="2.6s" repeatCount="indefinite"></animate></ellipse>
+</sc-if>
+</g>
+<circle cx="120" cy="120" r="94" fill="none" stroke="#000000" stroke-opacity="0.5" stroke-width="3"></circle>
+<g clip-path="url(#coin-{{ sp }})"><rect x="-120" y="-20" width="80" height="280" fill="url(#shine-{{ sp }})" transform="rotate(18 120 120)"><animate attributeName="x" values="-120;-120;300" keyTimes="0;0.6;1" dur="6s" repeatCount="indefinite"></animate></rect></g>
+</g></g></g>
+</svg>
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="{{ lockSize }}" height="{{ lockSize }}" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"species":{"editor":"enum","options":["seedling","aspen","birch","oak","spruce"],"default":"birch"},"size":{"editor":"int","min":24,"max":400,"default":240},"locked":{"editor":"boolean","default":false},"animate":{"editor":"boolean","default":true},"$preview":{"width":240,"height":240}}'>
+class Component extends DCLogic {
+  applyMotion() {
+    const el = this._svg; if (!el || !el.pauseAnimations) return;
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    const anim = (this.props.animate ?? true) && !(this.props.locked ?? false) && !reduce;
+    anim ? el.unpauseAnimations() : el.pauseAnimations();
+  }
+  componentDidMount() {
+    try { this._mq = window.matchMedia('(prefers-reduced-motion: reduce)'); this._onMq = () => this.applyMotion(); this._mq.addEventListener('change', this._onMq); } catch (e) {}
+    this.applyMotion();
+  }
+  componentDidUpdate() { this.applyMotion(); }
+  componentWillUnmount() { if (this._mq) this._mq.removeEventListener('change', this._onMq); }
+  renderVals() {
+    const sp = this.props.species ?? 'birch';
+    const size = Number(this.props.size ?? 240);
+    const locked = !!(this.props.locked ?? false);
+    const L = {
+      seedling: { name: 'Seedling', lv: 1, rim: ['#F5C9A0', '#B4703C', '#4E2810'], sky: ['#3A2414', '#0A0605'], glow: '#FF8A3C', ink: '#2A1406', leaf: '#8BD17C' },
+      aspen: { name: 'Trembling Aspen', lv: 2, rim: ['#FFFFFF', '#C3C9D1', '#4E555E'], sky: ['#3E2C0E', '#0B0805'], glow: '#FFC24A', ink: '#1C2026', leaf: '#F2B83E' },
+      birch: { name: 'Paper Birch', lv: 3, rim: ['#FFF4C8', '#E2B243', '#6A4A0C'], sky: ['#173A22', '#060E08'], glow: '#9BE07F', ink: '#2E1E02', leaf: '#8FD47A' },
+      oak: { name: 'Bur Oak', lv: 4, rim: ['#FFC0A8', '#E0361C', '#4A0A02'], sky: ['#3E120A', '#090302'], glow: '#FF5A36', ink: '#FFF1EA', leaf: '#5FAE4C' },
+      spruce: { name: 'White Spruce', lv: 5, rim: ['#E8F6FF', '#4CB8FF', '#0A2E5C'], sky: ['#10284A', '#03070F'], glow: '#5FD4FF', ink: '#04142A', leaf: '#DDF1EA' }
+    }[sp] || {};
+    return {
+      sp, size, px: size + 'px', locked,
+      lockSize: Math.round(size * 0.3),
+      filter: locked ? 'grayscale(1) brightness(0.45)' : 'none',
+      svgRef: (el) => { this._svg = el; this.applyMotion(); },
+      rimA: L.rim[0], rimB: L.rim[1], rimC: L.rim[2], skyA: L.sky[0], skyB: L.sky[1], glow: L.glow, ink: L.ink, leaf: L.leaf,
+      nameCaps: L.name.toUpperCase(), levelLabel: 'LEVEL ' + L.lv,
+      alt: L.name + ' coin, level ' + L.lv + (locked ? ', locked' : ''),
+      isSeedling: sp === 'seedling', isAspen: sp === 'aspen', isBirch: sp === 'birch', isOak: sp === 'oak', isSpruce: sp === 'spruce',
+      hasLeaves: sp === 'aspen' || sp === 'birch' || sp === 'oak'
+    };
+  }
+}
+</script>
+</body>
+</html>

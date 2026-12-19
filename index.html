@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Root Strength">
+<title>Root Strength</title>
+<meta name="claude:search" content="Installable phone app for Root Strength, a private gym and wellness studio. Members see their points and tree-tier rewards, start workouts, book the sauna, scan in at the door, play gym music and build an avatar. Dark design with a burning red and blue flame logo, an autumn tree backdrop and frost progress rings.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Saira+Condensed:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Saira+Condensed:wght@600;700;800&amp;family=Cinzel:wght@600;700;800&amp;display=swap">
+<style>
+html,body{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{position:relative;height:100vh;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:#08090B}
+#app>div:first-child{width:100%!important;height:100%!important}
+#app nav[aria-label="Main"]{width:100%!important;height:auto!important;min-height:84px;padding-bottom:max(22px,env(safe-area-inset-bottom))!important}
+@media (min-width:481px){body{background:#000}#app{box-shadow:0 0 60px rgba(0,0,0,.6)}}
+</style>
+<style data-screen="Main">
+a{color:#FF8A5C}
+@keyframes rsLogoGlow{0%,100%{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 16px #ff2d1f44) drop-shadow(0 0 16px #1f8fff33)}50%{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 34px #ff2d1f77) drop-shadow(0 0 34px #1f8fff66)}}
+.rs-logo-glow{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 16px #ff2d1f44) drop-shadow(0 0 16px #1f8fff33);animation:rsLogoGlow 9s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.rs-logo-glow{animation:none}}
+</style>
+<style data-screen="Library">
+input::placeholder{color:#8B909A}
+</style>
+<style data-screen="Exercise">
+input{font:600 16px Inter,system-ui,sans-serif}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+</style>
+<style data-screen="Music">
+input[type=range]{accent-color:#FF5A36}
+</style>
+<style data-screen="Sauna">
+input[type=range]{accent-color:#FF5A36}
+</style>
+<style data-screen="Access">
+@keyframes rsPulse{from{transform:scale(0.85);opacity:0.7}to{transform:scale(1.25);opacity:0}}
+.rs-ring{animation:rsPulse 1.8s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.rs-ring{animation:none}}
+</style>
+<style data-screen="Rewards">
+@keyframes rsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes rsPulse{0%,100%{opacity:0.45;transform:scale(0.96)}50%{opacity:0.9;transform:scale(1.05)}}
+@keyframes rsSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.rs-float{animation:rsFloat 4.5s ease-in-out infinite}
+.rs-pulse{animation:rsPulse 4.5s ease-in-out infinite}
+.rs-spin{animation:rsSpin 40s linear infinite}
+@media (prefers-reduced-motion: reduce){.rs-float,.rs-pulse,.rs-spin{animation:none}}
+</style>
+<style data-screen="Stats">
+input{font:600 17px Inter,system-ui,sans-serif}
+@keyframes rsSpinA{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+@keyframes rsSpinB{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+.spinA{animation:rsSpinA 1.6s cubic-bezier(0.45,0,0.25,1) 1}
+.spinB{animation:rsSpinB 1.6s cubic-bezier(0.45,0,0.25,1) 1}
+@keyframes rsHi{0%{opacity:0;transform:translateY(-6px)}8%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
+.hiToast{animation:rsHi 5s ease forwards}
+@media (prefers-reduced-motion: reduce){.spinA,.spinB,.hiToast{animation:none}}
+</style>
+<style data-screen="Avatar">
+.zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
+@media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
+</style>
+<style data-screen="AvatarFigure" data-shared="1">
+.zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
+@media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="screens.js?v=20261219120403"></script>
+<script src="engine.js?v=20261219120403"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
