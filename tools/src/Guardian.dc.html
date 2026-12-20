@@ -98,7 +98,7 @@ input[type=range]{accent-color:#F5C451}
 <section aria-label="Preview the journey" style="margin: 12px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px dashed #3A3C44; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Preview the journey</h2>
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A3A8B3">Sample only: at launch your level comes from your real points. Drag to see your Guardian grow.</p>
-<input type="range" min="1" max="64" value="{{ lvl }}" onChange="{{ setLvl }}" aria-label="Preview level" style="width: 100%; height: 32px">
+<input type="range" min="0" max="64" value="{{ lvl }}" onChange="{{ setLvl }}" aria-label="Preview level" style="width: 100%; height: 32px">
 <div style="display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px">
 <button type="button" onClick="{{ minus }}" style="min-height: 44px; border-radius: 22px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">−1 level</button>
 <button type="button" onClick="{{ plus }}" style="min-height: 44px; border-radius: 22px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">+1 level</button>
@@ -194,7 +194,7 @@ class Component extends DCLogic {
   }
   setLevel(l) {
     const G = window.RS_G, g = Object.assign({}, this.state.g);
-    g.lvl = Math.max(1, Math.min(64, l));
+    g.lvl = Math.max(0, Math.min(64, l));
     const u = G.unlocked(g.lvl);
     if (g.form > u) g.form = u;
     this.store(g);
@@ -224,8 +224,8 @@ class Component extends DCLogic {
       setProfile: () => { const ng = Object.assign({}, this.state.g, { pose: { t: cur.t, i: cur.i } }); this.store(ng); },
       left: () => this.turn(-1), right: () => this.turn(1),
       onKey: (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); this.turn(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); this.turn(1); } },
-      lvl: g.lvl, where: G.where(g.lvl), pct: ((g.lvl - 1) / 63 * 100) + '%',
-      marks: G.AT.map((a, i) => ({ left: ((a - 1) / 63 * 100) + '%', b: g.lvl >= a ? col : '#3A3C44', bg: g.lvl >= a ? col : '#0B0C0F', label: G.STAGE_NAMES[i] + ' ' + a, tx: i === 0 ? '-6px' : i === 3 ? 'calc(-100% + 6px)' : '-50%' })),
+      lvl: g.lvl, where: G.where(g.lvl), pct: G.pct(g.lvl),
+      marks: G.AT.map((a, i) => ({ left: (a / 64 * 100) + '%', b: g.lvl >= a ? col : '#3A3C44', bg: g.lvl >= a ? col : '#0B0C0F', label: G.STAGE_NAMES[i] + ' ' + a, tx: i === 0 ? '-6px' : i === 3 ? 'calc(-100% + 6px)' : '-50%' })),
       nextTxt: nx ? nx.left + ' level' + (nx.left > 1 ? 's' : '') + ' until the ' + G.STAGE_NAMES[nx.form] + (nx.at === 64 ? ', when the Boreal Crown is placed on your Ancient.' : '.') : 'Your Guardian has reached its final form.',
       modes: [[1, 'Evolve', 'Grow when I level up'], [0, 'Stay as I am', 'Keep this form']].map(([a, label, sub]) => {
         const on = g.auto === a;
@@ -242,7 +242,7 @@ class Component extends DCLogic {
       playLabel: s.playing ? 'Pause' : 'Play journey',
       play: () => {
         if (this.playT) return this.stopPlay();
-        if (this.state.g.lvl >= 64) this.setLevel(1);
+        if (this.state.g.lvl >= 64) this.setLevel(0);
         this.setState({ playing: true });
         this.playT = setInterval(() => { if (this.state.busy) return; if (this.state.g.lvl >= 64) return this.stopPlay(); this.setLevel(this.state.g.lvl + 1); }, 300);
       },

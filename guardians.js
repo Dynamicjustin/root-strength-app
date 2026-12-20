@@ -14,10 +14,10 @@
   ];
   var STAGES = ['seedling', 'sapling', 'ancient', 'mystic'];
   var STAGE_NAMES = ['Seedling', 'Sapling', 'Ancient', 'Mystic'];
-  var AT = [1, 21, 42, 64];            // the level each form unlocks at; 64 is the Boreal Crown
+  var AT = [0, 21, 42, 64];            // the level each form unlocks at: a new Guardian starts at 0; 64 is the Boreal Crown
   var AURA = [0.32, 0.55, 0.78, 1];     // aura strength per form
   var BONUS = 0.25;                     // species bonus on matching work (placeholder until launch)
-  var TIERS = ['Elm', 'Poplar', 'Pine', 'Spruce', 'Ash', 'Maple', 'Oak', 'Cedar'];
+  var TIERS = ['Birch', 'Poplar', 'Willow', 'Spruce', 'Ash', 'Maple', 'Oak', 'Cedar'];
   var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   var VIEWS = [['front', 0, 'Front'], ['q', 0, '3/4'], ['side', 0, 'Side'], ['back', 0, 'Back'], ['side', 1, 'Side'], ['q', 1, '3/4']];
   /* Poses cut from each species' pose sheets: a = action, v = relaxed poses, e = face close-ups (moods). */
@@ -30,14 +30,14 @@
     var g = null;
     try { g = JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch (e) { g = null; }
     if (!g || g.sp == null || !SPECIES[g.sp]) return null;
-    g.lvl = Math.max(1, Math.min(64, g.lvl | 0 || 1));
+    g.lvl = Math.max(0, Math.min(64, g.lvl | 0));
     g.auto = g.auto === 0 ? 0 : 1;
     g.form = Math.max(0, Math.min(g.form | 0, unlocked(g.lvl)));
     if (!g.name) g.name = SPECIES[g.sp].nm;
     return g;
   }
   function save(g) { try { window.localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} try { window.dispatchEvent(new Event('rs-guardian')); } catch (e) {} }
-  function create(sp, name) { var g = { sp: sp, name: (name || '').trim() || SPECIES[sp].nm, lvl: 1, auto: 1, form: 0, since: new Date().toISOString() }; save(g); return g; }
+  function create(sp, name) { var g = { sp: sp, name: (name || '').trim() || SPECIES[sp].nm, lvl: 0, auto: 1, form: 0, since: new Date().toISOString() }; save(g); return g; }
   function clear() { try { window.localStorage.removeItem(KEY); } catch (e) {} }
   function img(sp, form, view) { return 'guardians/g_' + SPECIES[sp].k + '_' + STAGES[form] + '_' + (view || 'front') + '.webp'; }
   function poseList(g, t) {
@@ -52,10 +52,11 @@
   function color(g) { return g && g.form === 3 ? '#F5C451' : (g ? SPECIES[g.sp].c : '#F5C451'); }
   function where(lvl) {
     if (lvl >= 64) return 'Boreal Crown earned';
+    if (lvl < 1) return 'Just planted · Cycle 1';
     var ti = (lvl - 1) % 8;
     return 'Cycle ' + Math.ceil(lvl / 8) + ' · Tier ' + ROMAN[ti] + ' ' + TIERS[ti];
   }
-  function next(lvl) { for (var i = 0; i < AT.length; i++) if (AT[i] > lvl) return { at: AT[i], form: i, left: AT[i] - lvl }; return null; }
+  function next(lvl) { for (var i = 1; i < AT.length; i++) if (AT[i] > lvl) return { at: AT[i], form: i, left: AT[i] - lvl }; return null; }
   function title(g) { var s = SPECIES[g.sp]; return 'The ' + s.tr + ' ' + STAGE_NAMES[g.form]; }
 
   /* The aura: a soft ring of the species' colour with rising sparks. Faint for a Seedling, strongest (and gold) for a Mystic.
@@ -131,5 +132,5 @@
   }
   
   window.RS_G = { SPECIES: SPECIES, STAGES: STAGES, STAGE_NAMES: STAGE_NAMES, AT: AT, AURA: AURA, BONUS: BONUS, VIEWS: VIEWS,
-    unlocked: unlocked, load: load, save: save, create: create, clear: clear, img: img, color: color, where: where, next: next, title: title, aura: aura, POSE_SETS: POSE_SETS, poseList: poseList, profilePose: profilePose, legendGlow: rsLegendGlow };
+    unlocked: unlocked, load: load, save: save, create: create, clear: clear, img: img, color: color, where: where, next: next, title: title, pct: function (lvl) { return (lvl / 64 * 100) + '%'; }, aura: aura, POSE_SETS: POSE_SETS, poseList: poseList, profilePose: profilePose, legendGlow: rsLegendGlow };
 })();

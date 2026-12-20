@@ -328,7 +328,7 @@ class Component extends DCLogic {
   renderVals() {
     const me = rsMe(), hr = new Date().getHours();
     const GG = window.RS_G, gg = GG && GG.load(), gsp = gg && GG.SPECIES[gg.sp], gcol = gg ? GG.color(gg) : '#F5C451', gnx = gg && GG.next(gg.lvl);
-    const gv = gg ? { gCol: gcol, gGlow: gcol + '33', gRing: gcol + '66', gKick: (gsp.n + ' · ' + GG.STAGE_NAMES[gg.form] + ' · Level ' + gg.lvl).toUpperCase(), gName: gg.name, gPct: ((gg.lvl - 1) / 63 * 100) + '%', gNext: gnx ? gnx.left + ' level' + (gnx.left > 1 ? 's' : '') + ' to ' + GG.STAGE_NAMES[gnx.form] : 'Crowned · final form' }
+    const gv = gg ? { gCol: gcol, gGlow: gcol + '33', gRing: gcol + '66', gKick: (gsp.n + ' · ' + GG.STAGE_NAMES[gg.form] + ' · Level ' + gg.lvl).toUpperCase(), gName: gg.name, gPct: GG.pct(gg.lvl), gNext: gnx ? gnx.left + ' level' + (gnx.left > 1 ? 's' : '') + ' to ' + GG.STAGE_NAMES[gnx.form] : 'Crowned · final form' }
       : { gCol: gcol, gGlow: 'rgba(245,196,81,0.2)', gRing: '#2A2C33', gKick: 'YOUR GUARDIAN', gName: 'Choose your Guardian', gPct: '0%', gNext: 'Pick a tree species to grow with you' };
     const rows = [
       ['Marcus T.', 'MT', 3120, '#B2361F'],

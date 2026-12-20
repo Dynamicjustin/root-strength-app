@@ -64,7 +64,7 @@ body{margin:0}
 <span aria-label="{{ k.label }}" style="height: 40px; display: flex; align-items: center; justify-content: center; clip-path: polygon(50% 0, 100% 18%, 100% 62%, 50% 100%, 0 62%, 0 18%); background: {{ k.bg }}; color: {{ k.fg }}; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 12px">{{ k.roman }}</span>
 </sc-for>
 </div>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #D9D2BE">Finish Cedar (Tier VIII) to prestige. You start again at Elm, and every one of your 8 tree coins earns a permanent token.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #D9D2BE">Finish Cedar (Tier VIII) to prestige. You start again at Birch, and every one of your 8 tree coins earns a permanent token.</p>
 </section>
 
 <section aria-label="The Boreal Crown" style="margin: 14px 20px 0; padding: 18px 16px; border-radius: 20px; background: radial-gradient(ellipse 80% 70% at 50% 30%, rgba(245,196,81,0.22), rgba(0,0,0,0) 70%), #0B0C0F; border: 1px solid #5A4415; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
@@ -249,9 +249,9 @@ class Component extends DCLogic {
     const PTS = 2480;
     const B = '/_blob/';
     const T = [
-      { id: 'elm', name: 'Elm', tier: 'Foundation', r: 'I', min: 0, src: B + '92f57202e879caad7db2e852a98bcdf1', tone: '#9BD86E', glow: 'rgba(120,200,80,0.45)' },
+      { id: 'elm', name: 'Birch', tier: 'Foundation', r: 'I', min: 0, src: B + '92f57202e879caad7db2e852a98bcdf1', tone: '#E8E2B0', glow: 'rgba(232,226,176,0.45)' },
       { id: 'poplar', name: 'Poplar', tier: 'Growth', r: 'II', min: 500, src: B + 'fa84c33879bde65c6a029dc8d9857b0a', tone: '#F2C14E', glow: 'rgba(242,193,78,0.45)' },
-      { id: 'pine', name: 'Pine', tier: 'Discipline', r: 'III', min: 1000, src: B + '81ba67ae6c69c9cb5b2f3f4f6b5b2c8e', tone: '#8FC9A8', glow: 'rgba(110,190,150,0.45)' },
+      { id: 'pine', name: 'Willow', tier: 'Discipline', r: 'III', min: 1000, src: B + '81ba67ae6c69c9cb5b2f3f4f6b5b2c8e', tone: '#9BE04A', glow: 'rgba(150,224,74,0.45)' },
       { id: 'spruce', name: 'Spruce', tier: 'Consistency', r: 'IV', min: 1500, src: B + '1136786e99955c21362c02776992450b', tone: '#6FCBFF', glow: 'rgba(46,168,255,0.5)' },
       { id: 'ash', name: 'Ash', tier: 'Performance', r: 'V', min: 2000, src: B + '0fb1c5f840b3bd7a58cd55229226851a', tone: '#B6EA5A', glow: 'rgba(160,226,60,0.5)' },
       { id: 'maple', name: 'Maple', tier: 'Resilience', r: 'VI', min: 3000, src: B + '351aec00c050f8ee0fbaab49bca1d42d', tone: '#FF6A45', glow: 'rgba(255,80,30,0.55)' },
