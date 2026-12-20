@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guardians</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes gsInA{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes gsInB{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gsA{animation:gsInA .4s ease}.gsB{animation:gsInB .4s ease}
+@media (prefers-reduced-motion: reduce){.gsA,.gsB{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: radial-gradient(ellipse 100% 30% at 50% 0%, rgba(245,196,81,0.16), rgba(0,0,0,0) 70%), #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
+<header style="padding: 52px 20px 12px; display: flex; align-items: center; gap: 12px">
+<a href="{{ backHref }}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a>
+<div style="display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: #F5C451">THE LEGEND · YOUR GUARDIAN</span><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Guardians</h1></div>
+</header>
+
+<section aria-label="The legend" style="margin: 0 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(245,196,81,0.45)"><img src="guardians/crown_legend.webp?v=2" alt="The Roots of the Boreal Crown: all eight Ancient Guardians stand around the golden crown, each glowing in its own colour" style="display: block; width: 100%; aspect-ratio: 1842 / 854"><canvas ref="{{ banCv }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen"></canvas></div>
+<h2 style="margin: 6px 0 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Grow your <span style="color: #F5C451">Guardian</span></h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #D4D8DF">Deep within the ancient Boreal Forest lies the source of all growth: the Boreal Crown. It is a power older than the trees themselves, and it connects every root, every branch and every Guardian.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #D4D8DF">When you join Root Strength, a Guardian sprouts beside you. Through discipline, consistency and the pursuit of strength, the Crown's power awakens once more, guiding your Guardian through evolution, renewal and its true potential.</p>
+</section>
+
+<section aria-label="The story of your Guardian" style="margin: 26px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px">The story of your Guardian</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #A3A8B3">Four forms, one journey. Shown here as {{ spPlural }}; tap a species below to see its story.</p>
+<sc-for list="{{ chapters }}" as="ch" hint-placeholder-count="4">
+<div class="{{ inCls }}" style="display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: radial-gradient(ellipse 50% 90% at 0% 50%, {{ ch.glow }}, rgba(0,0,0,0) 70%), #121317; border: 1px solid {{ ch.border }}">
+<img src="{{ ch.src }}" alt="{{ ch.alt }}" style="width: 78px; height: 104px; object-fit: cover; object-position: 50% 18%; border-radius: 12px; flex-shrink: 0">
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: {{ ch.c }}">{{ ch.kick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 21px; line-height: 1">{{ ch.t }}</span><span style="font-size: 13px; line-height: 1.4; color: #C4C8D0">{{ ch.d }}</span></span>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="Choose your species" style="margin: 26px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px">Eight species</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #A3A8B3">When you create your account you pick one species. It's yours forever, like your own pet, and you earn bonus points for the training that matches its trait.</p>
+<div role="radiogroup" aria-label="Tree species" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ species }}" as="s" hint-placeholder-count="8">
+<button type="button" role="radio" aria-checked="{{ s.on }}" aria-label="{{ s.label }}" onClick="{{ s.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 8px; border-radius: 14px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: #F2F3F5; cursor: pointer; box-shadow: {{ s.shadow }}">
+<img src="{{ s.src }}" alt="" style="width: 100%; height: 70px; object-fit: cover; object-position: 50% 12%; border-radius: 10px">
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; line-height: 1">{{ s.name }}</span>
+<span style="font-size: 10px; font-weight: 700; color: {{ s.c }}; text-transform: uppercase">{{ s.trait }}</span>
+</button>
+</sc-for>
+</div>
+<div ref="{{ detailEl }}" class="{{ inCls }}" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid {{ ringSoft }}; background: radial-gradient(ellipse 60% 80% at 20% 30%, {{ glowSoft }}, rgba(0,0,0,0) 70%), #121317">
+<div style="display: flex; align-items: center; gap: 12px">
+<img src="{{ dSrc }}" alt="" style="width: 70px; height: 92px; object-fit: cover; object-position: 50% 15%; border-radius: 12px; flex-shrink: 0">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">{{ dName }}</span><span style="font-size: 13px; color: #C4C8D0">{{ dTitle }}</span><span style="align-self: flex-start; margin-top: 4px; padding: 2px 10px; border-radius: 12px; background: {{ ring }}; color: #0B0B0D; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase">{{ dTrait }}</span></span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D4D8DF"><b style="color: {{ ring }}">+{{ bonusPct }} points</b> on {{ dOn }}.</p>
+<div style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: #0A0B0E; font-size: 14px"><span>{{ exName }}</span><span><s style="color: #A3A8B3">{{ exBase }} pts</s> <b style="font-family: 'Saira Condensed', sans-serif; font-size: 18px">{{ exBonus }} pts</b></span></div>
+</div>
+</section>
+
+<section aria-label="How it works" style="margin: 26px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px">How it works</h2>
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #121317; border: 1px solid #2A2C33">
+<span style="width: 32px; height: 32px; border-radius: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{ st.c }}; color: #0B0B0D; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 18px">{{ st.n }}</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">{{ st.t }}</span><span style="font-size: 13px; line-height: 1.45; color: #C4C8D0">{{ st.d }}</span></span>
+</div>
+</sc-for>
+<div style="position: relative; height: 10px; margin: 10px 8px 26px; border-radius: 5px; background: linear-gradient(90deg, #3DDC84, #F5C451)">
+<sc-for list="{{ marks }}" as="m" hint-placeholder-count="4"><span style="position: absolute; top: 50%; left: {{ m.left }}; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 9px; background: #F5C451; box-shadow: 0 0 10px rgba(245,196,81,0.6)"></span><span style="position: absolute; top: 16px; left: {{ m.left }}; transform: translateX({{ m.tx }}); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #C4C8D0; white-space: nowrap; text-transform: uppercase">{{ m.label }}</span></sc-for>
+</div>
+</section>
+
+<section aria-label="All eight Guardians" style="margin: 26px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px">All eight Guardians</h2>
+<div role="group" aria-label="Stage" style="display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none">
+<sc-for list="{{ stages }}" as="sg" hint-placeholder-count="4"><button type="button" onClick="{{ sg.pick }}" aria-pressed="{{ sg.on }}" style="flex-shrink: 0; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid {{ sg.border }}; background: {{ sg.bg }}; color: {{ sg.fg }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer">{{ sg.label }}</button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ lineup }}" as="lu" hint-placeholder-count="8">
+<button type="button" onClick="{{ lu.pick }}" aria-label="{{ lu.label }}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 8px; border-radius: 14px; border: 1px solid #23252B; background: radial-gradient(ellipse 70% 50% at 50% 55%, {{ lu.glow }}, rgba(0,0,0,0) 75%), #0B0C0F; color: #F2F3F5; cursor: pointer">
+<img src="{{ lu.src }}" alt="" loading="lazy" style="width: 100%; height: 108px; object-fit: cover; object-position: 50% 15%; border-radius: 10px">
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 15px; line-height: 1">{{ lu.name }}</span>
+<span style="font-size: 9px; font-weight: 700; color: {{ lu.c }}; text-transform: uppercase">{{ lu.trait }}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<div style="margin: 26px 16px 28px; display: flex; flex-direction: column; gap: 8px">
+<a href="{{ ctaHref }}" style="height: 54px; border-radius: 27px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(255,45,31,0.4)">{{ ctaLabel }}</a>
+<p style="margin: 0; font-size: 12px; color: #A3A8B3; text-align: center">Bonus values are set at launch.</p>
+</div>
+</div>
+<dc-import name="TabBar" active="me" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var GS_CH = [
+  ['The Seedling', 'Your Guardian sprouts the day you join: small, curious and full of potential. It starts to grow with your very first visit.'],
+  ['The Sapling', 'Roots take hold. Your training becomes a habit and your Guardian grows taller, stronger and steadier.'],
+  ['The Ancient', 'Years of growth in every ring. Your Guardian becomes a towering protector of the forest, carved by discipline.'],
+  ['The Mystic', 'When you earn the Boreal Crown, it is placed on your Ancient\'s head and its power transforms your Guardian into a Mystic.']
+];
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const G = window.RS_G, mine = G && G.load();
+    this.state = { sp: mine ? mine.sp : 0, st: 0, anim: 0 };
+    this.banCv = (el) => { if (!el || el.__glow || !window.RS_G) return; el.__glow = true; this.stopBan = window.RS_G.legendGlow(el); };
+    this.detailEl = (el) => { this.detail = el; };
+  }
+  componentWillUnmount() { this.stopBan && this.stopBan(); }
+  pick(i, scroll) {
+    this.setState({ sp: i, anim: this.state.anim + 1 }, () => { if (scroll && this.detail) this.detail.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  }
+  renderVals() {
+    const G = window.RS_G, s = this.state;
+    if (!G) return { chapters: [], species: [], steps: [], marks: [], stages: [], lineup: [] };
+    const sp = G.SPECIES[s.sp], mine = G.load();
+    const steps = [
+      ['Choose your species', 'Pick one of eight tree species when you join. It stays with you forever.', sp.c],
+      ['Earn points, level up', 'Gym visits, sauna sessions, workouts and personal bests earn points. Your Guardian has 64 levels: 8 tree tiers across 8 prestige cycles.', '#3DDC84'],
+      ['Watch it evolve', 'Seedling at level 0, Sapling at 21, Ancient at 42. The aura around your Guardian grows stronger with every form.', '#6FCBFF'],
+      ['Earn the Boreal Crown', 'At level 64 the Boreal Crown is placed on your Ancient\'s head and it becomes a Mystic, glowing gold.', '#F5C451'],
+      ['Evolve or stay as you are', 'Love your Guardian\'s look? Choose "Stay as I am". Your levels and points keep climbing, and you can evolve whenever you\'re ready.', '#FF8A5C']
+    ];
+    return {
+      backHref: mine ? 'Guardian.dc.html' : 'Main.dc.html',
+      banCv: this.banCv, detailEl: this.detailEl, inCls: s.anim ? (s.anim % 2 ? 'gsA' : 'gsB') : '',
+      spPlural: (/^[AEIOU]/.test(sp.n) ? 'an ' : 'a ') + sp.n,
+      ring: sp.c, ringSoft: sp.c + '77', glowSoft: sp.c + '2A',
+      chapters: GS_CH.map(([t, d], i) => ({ t, d, kick: 'CHAPTER ' + ['I', 'II', 'III', 'IV'][i] + ' · LEVEL ' + G.AT[i], src: G.img(s.sp, i, 'front'), alt: sp.n + ' ' + G.STAGE_NAMES[i],
+        c: i === 3 ? '#F5C451' : sp.c, glow: (i === 3 ? '#F5C451' : sp.c) + Math.round(G.AURA[i] * 60).toString(16).padStart(2, '0'), border: i === 3 ? 'rgba(245,196,81,0.55)' : '#23252B' })),
+      species: G.SPECIES.map((x, i) => {
+        const on = i === s.sp;
+        return { name: x.n, trait: x.tr, c: x.c, src: G.img(i, 0, 'front'), on: on ? 'true' : 'false', label: x.n + ', ' + x.tr,
+          border: on ? x.c : '#23252B', bg: on ? x.c + '22' : '#0E0F12', shadow: on ? '0 0 16px ' + x.c + '55' : 'none', pick: () => this.pick(i, true) };
+      }),
+      dSrc: G.img(s.sp, s.st, 'front'), dName: sp.n, dTitle: sp.t + ' · The ' + sp.tr + ' ' + G.STAGE_NAMES[s.st], dTrait: sp.tr, dOn: sp.on,
+      bonusPct: Math.round(G.BONUS * 100) + '%', exName: sp.ex[0], exBase: sp.ex[1], exBonus: Math.round(sp.ex[1] * (1 + G.BONUS)),
+      steps: steps.map(([t, d, c], i) => ({ n: i + 1, t, d, c })),
+      marks: G.AT.map((a, i) => ({ left: (a / 64 * 100) + '%', label: G.STAGE_NAMES[i] + ' ' + a, tx: i === 0 ? '-6px' : i === 3 ? 'calc(-100% + 6px)' : '-50%' })),
+      stages: G.STAGE_NAMES.map((n, i) => ({ label: n, on: i === s.st ? 'true' : 'false', bg: i === s.st ? 'rgba(245,196,81,0.14)' : '#0E0F12', fg: i === s.st ? '#FFFFFF' : '#A3A8B3', border: i === s.st ? '#F5C451' : '#2A2C33', pick: () => this.setState({ st: i }) })),
+      lineup: G.SPECIES.map((x, i) => ({ name: x.n, trait: x.tr, c: x.c, src: G.img(i, s.st, 'front'), label: x.n + ' ' + G.STAGE_NAMES[s.st] + ', ' + x.tr, glow: x.c + Math.round(G.AURA[s.st] * 70).toString(16).padStart(2, '0'), pick: () => this.pick(i, true) })),
+      ctaHref: mine ? 'Guardian.dc.html' : 'Species.dc.html', ctaLabel: mine ? 'Meet my Guardian' : 'Choose my Guardian'
+    };
+  }
+}
+</script>
+</body>
+</html>

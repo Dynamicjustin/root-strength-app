@@ -117,6 +117,12 @@ input[type=range]{accent-color:#F5C451}
 .toastB{animation:gToastB 2.8s ease forwards}
 @media (prefers-reduced-motion: reduce){.gimg{transition:none}.popA,.popB,.flashA,.flashB,.crownA,.crownB,.toastA,.toastB{animation:none}}
 </style>
+<style data-screen="Guardians">
+@keyframes gsInA{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes gsInB{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gsA{animation:gsInA .4s ease}.gsB{animation:gsInB .4s ease}
+@media (prefers-reduced-motion: reduce){.gsA,.gsB{animation:none}}
+</style>
 <style data-screen="AvatarFigure" data-shared="1">
 .zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
 @media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
@@ -130,9 +136,9 @@ input[type=range]{accent-color:#F5C451}
 <button type="button" id="rs-install-go" hidden>Install</button>
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
-<script src="guardians.js?v=20261220115056"></script>
-<script src="screens.js?v=20261220115056"></script>
-<script src="engine.js?v=20261220115056"></script>
+<script src="guardians.js?v=20261220115802"></script>
+<script src="screens.js?v=20261220115802"></script>
+<script src="engine.js?v=20261220115802"></script>
 <script>
 (function () {
   var bar = document.getElementById('rs-install'), go = document.getElementById('rs-install-go'), x = document.getElementById('rs-install-x'), msg = document.getElementById('rs-install-msg'), deferred = null;
