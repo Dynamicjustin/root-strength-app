@@ -209,6 +209,7 @@
     setStyles(name);
     document.title = (SCREENS[name].title || name) + ' · Root Strength';
     app.scrollTop = 0;
+    app.textContent = '';
     renderNow();
     const sc = app.querySelector('[style*="overflow-y: auto"]');
     if (sc) sc.scrollTop = 0;

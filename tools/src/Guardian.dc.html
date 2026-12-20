@@ -42,7 +42,7 @@ input[type=range]{accent-color:#F5C451}
 </header>
 
 <section ref="{{ stageEl }}" tabindex="0" role="img" aria-roledescription="rotatable view" aria-label="{{ alt }}" onKeydown="{{ onKey }}" style="position: relative; margin: 0 16px; height: 430px; flex-shrink: 0; border-radius: 22px; border: 1px solid {{ ringSoft }}; background: radial-gradient(ellipse 60% 50% at 50% 62%, {{ glowSoft }}, rgba(0,0,0,0) 75%), radial-gradient(ellipse 120% 80% at 50% 100%, #0F1A12, #06070A 70%); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline-color: #1F8FFF">
-<img class="gimg {{ imgCls }}" src="{{ src }}" alt="" draggable="false" style="position: absolute; left: 9%; top: 4%; width: 82%; height: 88%; object-fit: contain; pointer-events: none; transform: {{ flip }}; -webkit-mask-image: radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%); mask-image: radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)">
+<img class="gimg {{ imgCls }}" src="{{ src }}" alt="" draggable="false" style="position: absolute; {{ imgBox }}; object-fit: {{ fit }}; pointer-events: none; transform: {{ flip }}; -webkit-mask-image: {{ mask }}; mask-image: {{ mask }}">
 <img class="{{ crownCls }}" src="guardians/crown_glow.webp" alt="" draggable="false" style="position: absolute; z-index: 3; left: 50%; top: -34%; width: 48%; opacity: 0; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen; filter: drop-shadow(0 0 18px #F5C451); -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%)">
 <canvas ref="{{ auraCv }}" aria-hidden="true" style="position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen"></canvas>
 <div class="{{ flashCls }}" style="position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(50% 50% at 50% 50%, #FFFFFF, {{ ring }} 40%, rgba(0,0,0,0) 75%)"></div>
@@ -55,8 +55,18 @@ input[type=range]{accent-color:#F5C451}
 <button type="button" onClick="{{ right }}" aria-label="Turn right" style="position: absolute; z-index: 5; right: 8px; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.65); color: #FFFFFF; font-size: 22px; cursor: pointer">›</button>
 <div style="position: absolute; z-index: 5; left: 0; right: 0; bottom: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none">
 <div style="display: flex; gap: 6px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ d.c }}"></span></sc-for></div>
-<span style="font-size: 12px; color: #C4C8D0; background: rgba(0,0,0,0.65); padding: 2px 10px; border-radius: 10px">Swipe to turn</span>
+<span style="font-size: 12px; color: #C4C8D0; background: rgba(0,0,0,0.65); padding: 2px 10px; border-radius: 10px">{{ hint }}</span>
 </div>
+</section>
+
+<section aria-label="Poses" style="margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px">
+<div role="group" aria-label="Pose type" style="display: flex; gap: 6px; padding: 0 16px; overflow-x: auto; scrollbar-width: none">
+<sc-for list="{{ sets }}" as="st" hint-placeholder-count="4"><button type="button" onClick="{{ st.pick }}" aria-pressed="{{ st.on }}" style="flex-shrink: 0; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid {{ st.border }}; background: {{ st.bg }}; color: {{ st.fg }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer">{{ st.label }}</button></sc-for>
+</div>
+<div role="group" aria-label="Poses" style="display: flex; gap: 8px; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none">
+<sc-for list="{{ thumbs }}" as="th" hint-placeholder-count="6"><button type="button" onClick="{{ th.pick }}" aria-pressed="{{ th.on }}" aria-label="{{ th.label }}" style="flex-shrink: 0; width: 76px; padding: 0 0 6px; border-radius: 14px; border: 2px solid {{ th.border }}; background: #0E0F12; color: #F2F3F5; cursor: pointer; box-shadow: {{ th.shadow }}; display: flex; flex-direction: column; align-items: center; gap: 4px; overflow: hidden"><img src="{{ th.src }}" alt="" loading="lazy" style="width: 100%; height: 86px; object-fit: {{ th.fit }}; object-position: 50% 25%; transform: {{ th.flip }}"><span style="font-size: 11px; font-weight: 700; line-height: 1.15; padding: 0 3px; text-align: center">{{ th.label }}</span></button></sc-for>
+</div>
+<button type="button" onClick="{{ setProfile }}" style="margin: 0 16px; min-height: 44px; border-radius: 22px; border: 1px solid {{ profBorder }}; background: {{ profBg }}; color: {{ profFg }}; font: 800 14px Inter, system-ui, sans-serif; cursor: pointer">{{ profLabel }}</button>
 </section>
 
 <section aria-label="Level" style="margin: 14px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px">
@@ -123,7 +133,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     const G = window.RS_G;
-    this.state = { g: G ? G.load() : null, view: 0, out: false, crown: 0, flash: 0, toast: 0, toastS: '', toastB: '', pop: 0, busy: false, playing: false };
+    this.state = { g: G ? G.load() : null, view: 0, mode: 'turn', saved: 0, out: false, crown: 0, flash: 0, toast: 0, toastS: '', toastB: '', pop: 0, busy: false, playing: false };
     this.fx = { burst: 0, timers: [] };
     this.auraCv = (el) => {
       if (!el || el.__aura || !window.RS_G) return;
@@ -151,9 +161,14 @@ class Component extends DCLogic {
   later(fn, ms) { this.fx.timers.push(setTimeout(fn, ms)); }
   store(g) { window.RS_G.save(g); this.setState({ g: g }); }
   turn(d) {
-    const V = window.RS_G.VIEWS;
+    const n = window.RS_G.poseList(this.state.g, this.state.mode).length || 1;
     this.setState({ out: true });
-    this.later(() => this.setState({ view: (this.state.view + d + V.length) % V.length, out: false }), 140);
+    this.later(() => this.setState({ view: (this.state.view + d + n) % n, out: false }), 140);
+  }
+  pickPose(t, i) {
+    if (t === this.state.mode && i === this.state.view) return;
+    this.setState({ out: true });
+    this.later(() => this.setState({ mode: t, view: i, out: false }), 140);
   }
   toast(a, b) { this.setState({ toast: this.state.toast + 1, toastS: a, toastB: b }); }
   evolveTo(n) {
@@ -189,19 +204,24 @@ class Component extends DCLogic {
   renderVals() {
     const G = window.RS_G, s = this.state, g = s.g;
     if (!G || !g) return { chapters: [], marks: [], dots: [], modes: [] };
-    const sp = G.SPECIES[g.sp], col = G.color(g), v = G.VIEWS[s.view], nx = G.next(g.lvl), u = G.unlocked(g.lvl);
+    const sp = G.SPECIES[g.sp], col = G.color(g), list = G.poseList(g, s.mode), cur = list[Math.min(s.view, list.length - 1)] || G.poseList(g, 'turn')[0], nx = G.next(g.lvl), u = G.unlocked(g.lvl);
+    const pp = g.pose || { t: 'turn', i: 0 }, onProfile = pp.t === cur.t && pp.i === cur.i;
     const nf = G.STAGE_NAMES[Math.min(3, g.form + 1)];
     return {
       banCv: this.banCv, wash: col + '2E', ring: col, ringSoft: col + '77', glowSoft: col + '26',
       spLine: (sp.n + ' · ' + G.title(g)).toUpperCase(), gName: g.name,
-      alt: g.name + ', your ' + sp.n + ' ' + G.STAGE_NAMES[g.form] + ', ' + v[2] + ' view',
-      src: G.img(g.sp, g.form, v[0]), flip: v[1] ? 'scaleX(-1)' : 'none',
+      alt: g.name + ', your ' + sp.n + ' ' + G.STAGE_NAMES[g.form] + ', ' + cur.label,
+      src: cur.src, flip: cur.flip ? 'scaleX(-1)' : 'none', fit: 'contain', mask: cur.t === 'turn' ? 'radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)' : 'none', imgBox: cur.t === 'a' ? 'left: 2%; top: 6%; width: 96%; height: 84%' : cur.t === 'e' ? 'left: 8%; top: 6%; width: 84%; height: 84%' : 'left: 9%; top: 4%; width: 82%; height: 88%',
       imgCls: s.out ? 'out' : (s.pop ? (s.pop % 2 ? 'popA' : 'popB') : ''),
       crownCls: s.crown ? (s.crown % 2 ? 'crownA' : 'crownB') : '',
       flashCls: s.flash ? (s.flash % 2 ? 'flashA' : 'flashB') : '',
       toastCls: s.toast ? (s.toast % 2 ? 'toastA' : 'toastB') : '', toastS: s.toastS, toastB: s.toastB,
-      formName: G.STAGE_NAMES[g.form], viewName: v[2] + (v[1] ? ' · far side' : ''),
-      dots: G.VIEWS.map((_, i) => ({ c: i === s.view ? col : 'rgba(255,255,255,0.22)' })),
+      formName: G.STAGE_NAMES[g.form], viewName: cur.label, hint: s.mode === 'turn' ? 'Swipe to turn' : 'Swipe for the next pose',
+      dots: list.map((_, i) => ({ c: i === s.view ? col : 'rgba(255,255,255,0.22)' })),
+      sets: G.POSE_SETS.map(([t, label]) => ({ label, on: t === s.mode ? 'true' : 'false', bg: t === s.mode ? col : '#16171B', fg: t === s.mode ? '#0B0B0D' : '#D4D8DF', border: t === s.mode ? col : '#2A2C33', pick: () => this.pickPose(t, 0) })),
+      thumbs: list.map((p, i) => ({ label: p.label, src: p.src, flip: p.flip ? 'scaleX(-1)' : 'none', on: i === s.view ? 'true' : 'false', border: i === s.view ? col : '#23252B', shadow: i === s.view ? '0 0 14px ' + col + '66' : 'none', fit: p.t === 'e' ? 'cover' : 'cover', pick: () => this.pickPose(s.mode, i) })),
+      profLabel: onProfile ? 'Shown on your profile ✓' : 'Show this on my profile', profBg: onProfile ? 'transparent' : col, profFg: onProfile ? col : '#0B0B0D', profBorder: col,
+      setProfile: () => { const ng = Object.assign({}, this.state.g, { pose: { t: cur.t, i: cur.i } }); this.store(ng); },
       left: () => this.turn(-1), right: () => this.turn(1),
       onKey: (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); this.turn(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); this.turn(1); } },
       lvl: g.lvl, where: G.where(g.lvl), pct: ((g.lvl - 1) / 63 * 100) + '%',
