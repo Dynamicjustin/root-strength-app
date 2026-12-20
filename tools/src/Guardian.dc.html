@@ -45,6 +45,7 @@ input[type=range]{accent-color:#F5C451}
 <section ref="{{ stageEl }}" tabindex="0" role="img" aria-roledescription="rotatable view" aria-label="{{ alt }}" onKeydown="{{ onKey }}" style="position: relative; margin: 0 16px; height: 430px; flex-shrink: 0; border-radius: 22px; border: 1px solid {{ ringSoft }}; background: radial-gradient(ellipse 60% 50% at 50% 62%, {{ glowSoft }}, rgba(0,0,0,0) 75%), radial-gradient(ellipse 120% 80% at 50% 100%, #0F1A12, #06070A 70%); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline-color: #1F8FFF">
 <img class="gimg {{ imgCls }}" src="{{ src }}" alt="" draggable="false" style="position: absolute; {{ imgBox }}; object-fit: {{ fit }}; pointer-events: none; transform: {{ flip }}; -webkit-mask-image: {{ mask }}; mask-image: {{ mask }}">
 <img class="{{ crownCls }}" src="guardians/crown_glow.webp" alt="" draggable="false" style="position: absolute; z-index: 3; left: 50%; top: -34%; width: 48%; opacity: 0; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen; filter: drop-shadow(0 0 18px #F5C451); -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%)">
+<canvas ref="{{ fxCv }}" aria-hidden="true" style="position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
 <canvas ref="{{ auraCv }}" aria-hidden="true" style="position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen"></canvas>
 <div class="{{ flashCls }}" style="position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(50% 50% at 50% 50%, #FFFFFF, {{ ring }} 40%, rgba(0,0,0,0) 75%)"></div>
 <div class="{{ toastCls }}" aria-hidden="true" style="position: absolute; z-index: 6; left: 50%; top: 44%; width: 92%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; opacity: 0"><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.36em; text-transform: uppercase">{{ toastS }}</span><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 54px; line-height: 1; text-transform: uppercase; text-shadow: 0 0 22px {{ ring }}, 0 0 44px {{ ring }}">{{ toastB }}</span></div>
@@ -68,6 +69,8 @@ input[type=range]{accent-color:#F5C451}
 <sc-for list="{{ thumbs }}" as="th" hint-placeholder-count="6"><button type="button" onClick="{{ th.pick }}" aria-pressed="{{ th.on }}" aria-label="{{ th.label }}" style="flex-shrink: 0; width: 76px; padding: 0 0 6px; border-radius: 14px; border: 2px solid {{ th.border }}; background: #0E0F12; color: #F2F3F5; cursor: pointer; box-shadow: {{ th.shadow }}; display: flex; flex-direction: column; align-items: center; gap: 4px; overflow: hidden"><img src="{{ th.src }}" alt="" loading="lazy" style="width: 100%; height: 86px; object-fit: {{ th.fit }}; object-position: 50% 25%; transform: {{ th.flip }}"><span style="font-size: 11px; font-weight: 700; line-height: 1.15; padding: 0 3px; text-align: center">{{ th.label }}</span></button></sc-for>
 </div>
 </section>
+
+<sc-if value="{{ isAction }}" hint-placeholder-val="{{ false }}"><div style="margin: 10px 16px 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #121317; border: 1px solid {{ ringSoft }}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: {{ ring }}">ACTION · {{ fxName }}</span><span style="font-size: 13px; line-height: 1.35; color: #C4C8D0">{{ fxTxt }}</span></span><button type="button" onClick="{{ setProfile }}" aria-pressed="{{ onProfileStr }}" style="flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 22px; border: {{ setBorder }}; background: {{ setBg }}; color: {{ setFg }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer">{{ setLabel }}</button></div></sc-if>
 
 <section aria-label="Level" style="margin: 14px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px">
@@ -124,6 +127,13 @@ input[type=range]{accent-color:#F5C451}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var RS_FX_TXT = [
+  'Calm and ready. A soft glow and a few drifting leaves.',
+  'Leaves flow around your Guardian while it focuses.',
+  'Rocks fly and light blasts from the top on every strike.',
+  'Light streaks rush past as your Guardian drives forward.',
+  'A storm of leaves and a blazing aura: full power.'
+];
 var RS_CH = [
   ['The Seedling', 'Your Guardian sprouts the day you join: small, curious and full of potential.'],
   ['The Sapling', 'Roots take hold. Training becomes a habit and your Guardian grows taller and steadier.'],
@@ -140,6 +150,11 @@ class Component extends DCLogic {
       if (!el || el.__aura || !window.RS_G) return;
       el.__aura = true;
       this.stopAura = window.RS_G.aura(el, () => { const g = this.state.g; this.fx.burst = Math.max(0, this.fx.burst - 0.016); return { form: g ? g.form : 0, color: window.RS_G.color(g), burst: this.fx.burst }; });
+    };
+    this.fxCv = (el) => {
+      if (!el || el.__fx || !window.RS_G) return;
+      el.__fx = true;
+      this.stopFx = window.RS_G.poseFx(el, el.parentNode.querySelector('img.gimg'), () => { const s = this.state; return { slot: s.mode === 'a' && !s.out ? s.view : -1, color: window.RS_G.color(s.g) }; });
     };
     this.banCv = (el) => { if (!el || el.__glow || !window.RS_G) return; el.__glow = true; this.stopBan = window.RS_G.legendGlow(el); };
     this.stageEl = (el) => {
@@ -158,7 +173,7 @@ class Component extends DCLogic {
     const g = this.state.g;
     if (g && g.auto && G.unlocked(g.lvl) > g.form) this.later(() => this.evolveTo(G.unlocked(g.lvl)), 700);
   }
-  componentWillUnmount() { this.stopAura && this.stopAura(); this.stopBan && this.stopBan(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
+  componentWillUnmount() { this.stopFx && this.stopFx(); this.stopAura && this.stopAura(); this.stopBan && this.stopBan(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
   later(fn, ms) { this.fx.timers.push(setTimeout(fn, ms)); }
   store(g) { if (!this.state.preview) window.RS_G.save(g); this.setState({ g: g }); }
   savePatch(patch) {
@@ -216,10 +231,10 @@ class Component extends DCLogic {
     const pp = g.pose || { t: 'turn', i: 0 }, onProfile = pp.t === cur.t && pp.i === cur.i;
     const nf = G.STAGE_NAMES[Math.min(3, g.form + 1)];
     return {
-      banCv: this.banCv, wash: col + '2E', ring: col, ringSoft: col + '77', glowSoft: col + '26',
+      banCv: this.banCv, auraCv: this.auraCv, fxCv: this.fxCv, stageEl: this.stageEl, wash: col + '2E', ring: col, ringSoft: col + '77', glowSoft: col + '26',
       spLine: (sp.n + ' · ' + G.title(g)).toUpperCase(), gName: g.name,
       alt: g.name + ', your ' + sp.n + ' ' + G.STAGE_NAMES[g.form] + ', ' + cur.label,
-      src: cur.src, flip: cur.flip ? 'scaleX(-1)' : 'none', fit: 'contain', mask: cur.t === 'turn' ? 'radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)' : 'none', imgBox: cur.t === 'a' ? 'left: 2%; top: 6%; width: 96%; height: 84%' : cur.t === 'e' ? 'left: 8%; top: 6%; width: 84%; height: 84%' : 'left: 9%; top: 4%; width: 82%; height: 88%',
+      src: cur.src, flip: cur.flip ? 'scaleX(-1)' : 'none', fit: 'contain', mask: cur.t === 'turn' ? 'radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)' : cur.t === 'a' ? 'radial-gradient(52% 54% at 50% 50%, #000 66%, transparent 100%)' : 'none', imgBox: cur.t === 'a' ? 'left: 2%; top: 6%; width: 96%; height: 84%' : cur.t === 'e' ? 'left: 8%; top: 6%; width: 84%; height: 84%' : 'left: 9%; top: 4%; width: 82%; height: 88%',
       imgCls: s.out ? 'out' : (s.pop ? (s.pop % 2 ? 'popA' : 'popB') : ''),
       crownCls: s.crown ? (s.crown % 2 ? 'crownA' : 'crownB') : '',
       flashCls: s.flash ? (s.flash % 2 ? 'flashA' : 'flashB') : '',
@@ -253,6 +268,11 @@ class Component extends DCLogic {
         this.setState({ playing: true });
         this.playT = setInterval(() => { if (this.state.busy) return; if (this.state.g.lvl >= 64) return this.stopPlay(); this.setLevel(this.state.g.lvl + 1); }, 300);
       },
+      isAction: s.mode === 'a', fxName: (G.FX_NAMES[cur.i] || '').toUpperCase() + ' · ' + cur.label.toUpperCase(), fxTxt: RS_FX_TXT[cur.i] || '',
+      onProfileStr: onProfile && cur.t === 'a' ? 'true' : 'false',
+      setLabel: onProfile && cur.t === 'a' ? '✓ On profile' : 'Set as profile',
+      setBg: onProfile && cur.t === 'a' ? 'transparent' : col, setFg: onProfile && cur.t === 'a' ? col : '#0B0B0D', setBorder: '1px solid ' + col,
+      setProfile: () => { if (cur.t !== 'a') return; if (onProfile) this.savePatch({ pose: null }); else this.savePatch({ pose: { t: 'a', i: cur.i } }); },
       chapters: RS_CH.map(([t, d], i) => ({ t, d, kick: 'CHAPTER ' + ['I', 'II', 'III', 'IV'][i] + ' · LEVEL ' + G.AT[i], src: G.img(g.sp, i, 'front'),
         c: i === 3 ? '#F5C451' : sp.c, border: g.form === i ? col : '#23252B', op: g.lvl >= G.AT[i] ? 1 : 0.45 }))
     };

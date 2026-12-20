@@ -36,9 +36,10 @@ input{font:600 17px Inter,system-ui,sans-serif}
 <span aria-hidden="true" style="position: absolute; left: 6%; right: 6%; bottom: 2px; height: 30px; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, {{ gFloor }}, rgba(0,0,0,0) 70%)"></span>
 <canvas ref="{{ auraCv }}" aria-hidden="true" style="position: absolute; left: -16%; top: -6%; width: 132%; height: 108%; pointer-events: none"></canvas>
 <span style="position: relative; display: block; width: 100%; aspect-ratio: {{ gAsp }}">
-<img src="{{ gSrc }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: radial-gradient(46% 48% at 50% 48%, #000 38%, rgba(0,0,0,.55) 66%, transparent 96%); mask-image: radial-gradient(46% 48% at 50% 48%, #000 38%, rgba(0,0,0,.55) 66%, transparent 96%)">
+<img src="{{ gSrc }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: {{ gFit }}; object-position: 50% 45%; -webkit-mask-image: {{ gMask }}; mask-image: {{ gMask }}">
 <sc-for list="{{ gEyes }}" as="e" hint-placeholder-count="0"><span class="gLid" style="left: {{ e.l }}; top: {{ e.t }}; width: {{ e.w }}; height: {{ e.h }}; background: {{ e.bg }}; animation-delay: {{ e.delay }}"></span></sc-for>
 </span>
+<canvas ref="{{ fxCv }}" aria-hidden="true" style="position: absolute; left: -18%; top: -14%; width: 136%; height: 122%; pointer-events: none"></canvas>
 </a>
 <div style="flex: 1; min-width: 0; padding-bottom: 14px; display: flex; flex-direction: column; gap: 10px">
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: {{ gCol }}">{{ gKick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">{{ gName }}</span><span style="font-size: 13px; color: #C4C8D0">{{ gTitle }}</span></span>
@@ -87,11 +88,11 @@ function rsMe() {
   return { first: 'Pam', full: 'Pam Wasilka', since: 'Oct 2026', sample: true };
 }
 class Component extends DCLogic {
-  constructor(p) { super(p); this.auraCv = (el) => { if (!el || el.__aura || !window.RS_G) return; el.__aura = true; this.stopAura = window.RS_G.aura(el, () => { const g = window.RS_G.load(); return { form: g ? g.form : 0, color: window.RS_G.color(g) }; }, { rx: 0.34, ry: 0.44, cy: 0.5, scale: 0.75, soft: true }); }; this.state = { showHi: true, zoomIn: false, pose: 'flex', spin: 0, h: 168, w: 72, g: 68, bf: 28, dev: { apple: true, fitbit: false, garmin: false } }; }
+  constructor(p) { super(p); this.auraCv = (el) => { if (!el || el.__aura || !window.RS_G) return; el.__aura = true; this.stopAura = window.RS_G.aura(el, () => { const g = window.RS_G.load(); return { form: g ? g.form : 0, color: window.RS_G.color(g) }; }, { rx: 0.34, ry: 0.44, cy: 0.5, scale: 0.75, soft: true }); }; this.fxCv = (el) => { if (!el || el.__fx || !window.RS_G) return; el.__fx = true; this.stopFx = window.RS_G.poseFx(el, el.parentNode.querySelector('img'), () => { const G = window.RS_G, g = G.load(), a = G.profileAction(g); return { slot: a ? a.slot : -1, color: G.color(g) }; }); }; this.state = { showHi: true, zoomIn: false, pose: 'flex', spin: 0, h: 168, w: 72, g: 68, bf: 28, dev: { apple: true, fitbit: false, garmin: false } }; }
   componentDidMount() {
     this.hiTimer = setTimeout(() => this.setState({ showHi: false }), 5000);
   }
-  componentWillUnmount() { clearTimeout(this.hiTimer); this.stopAura && this.stopAura(); }
+  componentWillUnmount() { clearTimeout(this.hiTimer); this.stopFx && this.stopFx(); this.stopAura && this.stopAura(); }
   renderVals() {
     const s = this.state;
     const m = Number(s.h) / 100, kg = Number(s.w);
@@ -107,12 +108,12 @@ class Component extends DCLogic {
       ['Flex', 'flex', 'M4 15c2-6 6-9 10-9 2 0 4 1 5 3-2 0-3 1-3 3 0 3-4 6-12 6z']
     ];
     const me = rsMe();
-    const GG = window.RS_G, gg = GG && GG.load(), gcol = gg ? GG.color(gg) : '#F5C451', gnx = gg && GG.next(gg.lvl);
-    const gv = gg ? { gCol: gcol, gGlow: gcol + '30', gRing: gcol + '66', gKick: GG.SPECIES[gg.sp].tr.toUpperCase(), gName: gg.name, gTitle: GG.title(gg), gLvl: gg.lvl, gPct: GG.pct(gg.lvl),
-        gNext: gnx ? gnx.left + ' level' + (gnx.left > 1 ? 's' : '') + ' to ' + GG.STAGE_NAMES[gnx.form] : 'Crowned · final form', gSrc: GG.img(gg.sp, gg.form, 'front'), gAsp: GG.aspect(gg), gFloor: gcol + '40', gEyes: GG.eyes(gg).map(e => ({ l: ((e[0] - e[2] / 2) * 100) + '%', t: ((e[1] - e[3] / 2) * 100) + '%', w: (e[2] * 100) + '%', h: (e[3] * 100) + '%', bg: 'radial-gradient(ellipse 110% 90% at 50% 15%, ' + e[4] + ', ' + e[4] + ' 55%, rgba(60,32,12,0.95) 100%)', delay: '1.2s' })),  gGlowSoft: gcol + '44', gAlt: 'My Guardian ' + gg.name + ', ' + GG.title(gg) + ', level ' + gg.lvl + '. Open Guardian', gShort: GG.STAGE_NAMES[gg.form] + ' · Level ' + gg.lvl }
-      : { gCol: gcol, gGlow: 'rgba(245,196,81,0.2)', gRing: '#2A2C33', gKick: 'NO GUARDIAN YET', gName: 'Choose one', gTitle: 'Pick your tree species', gLvl: 1, gPct: '0%', gNext: '', gSrc: 'guardians/g_oak_seedling_front.webp', gAsp: 0.68, gFloor: 'transparent', gEyes: [], gGlowSoft: 'transparent', gAlt: '', gShort: 'Tier V Ash' };
+    const GG = window.RS_G, gg = GG && GG.load(), gact = gg && GG.profileAction(gg), gcol = gg ? GG.color(gg) : '#F5C451', gnx = gg && GG.next(gg.lvl);
+    const gv = gg ? { gCol: gcol, gGlow: gcol + '30', gRing: gcol + '66', gKick: GG.SPECIES[gg.sp].tr.toUpperCase(), gName: gg.name, gTitle: GG.title(gg) + (gact ? ' · ' + gact.label : ''), gLvl: gg.lvl, gPct: GG.pct(gg.lvl),
+        gNext: gnx ? gnx.left + ' level' + (gnx.left > 1 ? 's' : '') + ' to ' + GG.STAGE_NAMES[gnx.form] : 'Crowned · final form', gSrc: gact ? gact.src : GG.img(gg.sp, gg.form, 'front'), gAsp: gact ? 0.86 : GG.aspect(gg), gFit: gact ? 'cover' : 'fill', gMask: gact ? 'radial-gradient(50% 50% at 50% 50%, #000 55%, rgba(0,0,0,.6) 75%, transparent 100%)' : 'radial-gradient(46% 48% at 50% 48%, #000 38%, rgba(0,0,0,.55) 66%, transparent 96%)', gFloor: gcol + '40', gEyes: (gact ? [] : GG.eyes(gg)).map(e => ({ l: ((e[0] - e[2] / 2) * 100) + '%', t: ((e[1] - e[3] / 2) * 100) + '%', w: (e[2] * 100) + '%', h: (e[3] * 100) + '%', bg: 'radial-gradient(ellipse 110% 90% at 50% 15%, ' + e[4] + ', ' + e[4] + ' 55%, rgba(60,32,12,0.95) 100%)', delay: '1.2s' })),  gGlowSoft: gcol + '44', gAlt: 'My Guardian ' + gg.name + ', ' + GG.title(gg) + ', level ' + gg.lvl + '. Open Guardian', gShort: GG.STAGE_NAMES[gg.form] + ' · Level ' + gg.lvl }
+      : { gCol: gcol, gGlow: 'rgba(245,196,81,0.2)', gRing: '#2A2C33', gKick: 'NO GUARDIAN YET', gName: 'Choose one', gTitle: 'Pick your tree species', gLvl: 1, gPct: '0%', gNext: '', gSrc: 'guardians/g_oak_seedling_front.webp', gAsp: 0.68, gFit: 'fill', gMask: 'none', gFloor: 'transparent', gEyes: [], gGlowSoft: 'transparent', gAlt: '', gShort: 'Tier V Ash' };
     return {
-      ...gv, auraCv: this.auraCv,
+      ...gv, auraCv: this.auraCv, fxCv: this.fxCv,
       myFirst: me.first, myName: me.full, mySince: me.since,
       switchMember: () => { try { window.localStorage.removeItem('rootStrength.profile'); window.localStorage.removeItem('rootStrength.avatar'); window.localStorage.removeItem('rootStrength.guardian'); } catch (e) {} if (window.RS_APP) window.location.hash = 'Welcome'; else this.forceUpdate(); },
       showHi: s.showHi, figZoom: s.zoomIn ? 'portrait' : 'full', zoomOn: s.zoomIn ? 'true' : 'false', zoomedOut: !s.zoomIn, zoomLabel: s.zoomIn ? 'Zoom out to full body' : 'Zoom in on avatar', toggleZoom: () => this.setState({ zoomIn: !s.zoomIn }),
