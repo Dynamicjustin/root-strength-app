@@ -66,7 +66,6 @@ input[type=range]{accent-color:#F5C451}
 <div role="group" aria-label="Poses" style="display: flex; gap: 8px; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none">
 <sc-for list="{{ thumbs }}" as="th" hint-placeholder-count="6"><button type="button" onClick="{{ th.pick }}" aria-pressed="{{ th.on }}" aria-label="{{ th.label }}" style="flex-shrink: 0; width: 76px; padding: 0 0 6px; border-radius: 14px; border: 2px solid {{ th.border }}; background: #0E0F12; color: #F2F3F5; cursor: pointer; box-shadow: {{ th.shadow }}; display: flex; flex-direction: column; align-items: center; gap: 4px; overflow: hidden"><img src="{{ th.src }}" alt="" loading="lazy" style="width: 100%; height: 86px; object-fit: {{ th.fit }}; object-position: 50% 25%; transform: {{ th.flip }}"><span style="font-size: 11px; font-weight: 700; line-height: 1.15; padding: 0 3px; text-align: center">{{ th.label }}</span></button></sc-for>
 </div>
-<button type="button" onClick="{{ setProfile }}" style="margin: 0 16px; min-height: 44px; border-radius: 22px; border: 1px solid {{ profBorder }}; background: {{ profBg }}; color: {{ profFg }}; font: 800 14px Inter, system-ui, sans-serif; cursor: pointer">{{ profLabel }}</button>
 </section>
 
 <section aria-label="Level" style="margin: 14px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px">
@@ -97,7 +96,8 @@ input[type=range]{accent-color:#F5C451}
 
 <section aria-label="Preview the journey" style="margin: 12px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px dashed #3A3C44; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Preview the journey</h2>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A3A8B3">Sample only: at launch your level comes from your real points. Drag to see your Guardian grow.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A3A8B3">Just a preview: nothing here changes your real Guardian. Drag to see how it will grow.</p>
+<sc-if value="{{ previewing }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(245,196,81,0.1); border: 1px solid rgba(245,196,81,0.45)"><span style="font-size: 13px; line-height: 1.4; color: #E9D7A6">Previewing level {{ lvl }}. Your Guardian is really level {{ realLvl }}.</span><button type="button" onClick="{{ backToMe }}" style="flex-shrink: 0; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #F5C451; color: #0B0B0D; font: 800 13px Inter, system-ui, sans-serif; cursor: pointer">Back to mine</button></div></sc-if>
 <input type="range" min="0" max="64" value="{{ lvl }}" onChange="{{ setLvl }}" aria-label="Preview level" style="width: 100%; height: 32px">
 <div style="display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px">
 <button type="button" onClick="{{ minus }}" style="min-height: 44px; border-radius: 22px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">−1 level</button>
@@ -133,7 +133,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     const G = window.RS_G;
-    this.state = { g: G ? G.load() : null, view: 0, mode: 'turn', saved: 0, out: false, crown: 0, flash: 0, toast: 0, toastS: '', toastB: '', pop: 0, busy: false, playing: false };
+    this.state = { g: G ? G.load() : null, preview: false, view: 0, mode: 'turn', saved: 0, out: false, crown: 0, flash: 0, toast: 0, toastS: '', toastB: '', pop: 0, busy: false, playing: false };
     this.fx = { burst: 0, timers: [] };
     this.auraCv = (el) => {
       if (!el || el.__aura || !window.RS_G) return;
@@ -159,7 +159,13 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { this.stopAura && this.stopAura(); this.stopBan && this.stopBan(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
   later(fn, ms) { this.fx.timers.push(setTimeout(fn, ms)); }
-  store(g) { window.RS_G.save(g); this.setState({ g: g }); }
+  store(g) { if (!this.state.preview) window.RS_G.save(g); this.setState({ g: g }); }
+  savePatch(patch) {
+    const G = window.RS_G, real = G.load();
+    if (real) G.save(Object.assign(real, patch));
+    this.setState({ g: Object.assign({}, this.state.g, patch) });
+  }
+  endPreview() { this.stopPlay(); this.fx.timers.forEach(clearTimeout); this.fx.timers = []; this.setState({ preview: false, busy: false, g: window.RS_G.load(), view: 0 }); }
   turn(d) {
     const n = window.RS_G.poseList(this.state.g, this.state.mode).length || 1;
     this.setState({ out: true });
@@ -193,6 +199,7 @@ class Component extends DCLogic {
     step();
   }
   setLevel(l) {
+    if (!this.state.preview) this.setState({ preview: true });
     const G = window.RS_G, g = Object.assign({}, this.state.g);
     g.lvl = Math.max(0, Math.min(64, l));
     const u = G.unlocked(g.lvl);
@@ -220,8 +227,7 @@ class Component extends DCLogic {
       dots: list.map((_, i) => ({ c: i === s.view ? col : 'rgba(255,255,255,0.22)' })),
       sets: G.POSE_SETS.map(([t, label]) => ({ label, on: t === s.mode ? 'true' : 'false', bg: t === s.mode ? col : '#16171B', fg: t === s.mode ? '#0B0B0D' : '#D4D8DF', border: t === s.mode ? col : '#2A2C33', pick: () => this.pickPose(t, 0) })),
       thumbs: list.map((p, i) => ({ label: p.label, src: p.src, flip: p.flip ? 'scaleX(-1)' : 'none', on: i === s.view ? 'true' : 'false', border: i === s.view ? col : '#23252B', shadow: i === s.view ? '0 0 14px ' + col + '66' : 'none', fit: p.t === 'e' ? 'cover' : 'cover', pick: () => this.pickPose(s.mode, i) })),
-      profLabel: onProfile ? 'Shown on your profile ✓' : 'Show this on my profile', profBg: onProfile ? 'transparent' : col, profFg: onProfile ? col : '#0B0B0D', profBorder: col,
-      setProfile: () => { const ng = Object.assign({}, this.state.g, { pose: { t: cur.t, i: cur.i } }); this.store(ng); },
+      previewing: s.preview, realLvl: (G.load() || g).lvl, backToMe: () => this.endPreview(),
       left: () => this.turn(-1), right: () => this.turn(1),
       onKey: (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); this.turn(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); this.turn(1); } },
       lvl: g.lvl, where: G.where(g.lvl), pct: G.pct(g.lvl),
@@ -230,7 +236,7 @@ class Component extends DCLogic {
       modes: [[1, 'Evolve', 'Grow when I level up'], [0, 'Stay as I am', 'Keep this form']].map(([a, label, sub]) => {
         const on = g.auto === a;
         return { label, sub, on: on ? 'true' : 'false', bg: on ? col + '33' : 'transparent', sh: on ? 'inset 0 0 0 1px ' + col : 'none', fg: on ? '#FFFFFF' : '#A3A8B3',
-          pick: () => { const ng = Object.assign({}, this.state.g, { auto: a }); this.store(ng); if (a && G.unlocked(ng.lvl) > ng.form) this.evolveTo(G.unlocked(ng.lvl)); } };
+          pick: () => { this.savePatch({ auto: a }); const ng = this.state.g; if (a && G.unlocked(ng.lvl) > ng.form) this.evolveTo(G.unlocked(ng.lvl)); } };
       }),
       ready: !g.auto && g.form < u && !s.busy, readyTxt: 'Ready to become ' + (nf === 'Ancient' ? 'an ' : 'a ') + nf,
       evolveNow: () => this.evolveTo(g.form + 1),

@@ -18,10 +18,9 @@ input{font:600 17px Inter,system-ui,sans-serif}
 .spinB{animation:rsSpinB 1.6s cubic-bezier(0.45,0,0.25,1) 1}
 @keyframes rsHi{0%{opacity:0;transform:translateY(-6px)}8%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
 .hiToast{animation:rsHi 5s ease forwards}
-@keyframes rsIdle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.025)}}
-.gIdle{animation:rsIdle 3.6s ease-in-out infinite;transform-origin:50% 100%}
-.gOut{opacity:0}
-@media (prefers-reduced-motion: reduce){.spinA,.spinB,.hiToast,.gIdle{animation:none}}
+.gLid{position:absolute;border-radius:50% 50% 46% 46% / 42% 42% 58% 58%;transform:scaleY(0);transform-origin:50% 0;box-shadow:inset 0 -3px 2px rgba(45,22,8,.85),inset 0 4px 6px rgba(255,255,255,.18);filter:blur(.3px);animation:rsBlink 5.6s infinite}
+@keyframes rsBlink{0%,91%{transform:scaleY(0)}93.5%{transform:scaleY(1)}96%{transform:scaleY(0)}100%{transform:scaleY(0)}}
+@media (prefers-reduced-motion: reduce){.spinA,.spinB,.hiToast{animation:none}.gLid{display:none}}
 </style>
 </helmet>
 <div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
@@ -32,15 +31,19 @@ input{font:600 17px Inter,system-ui,sans-serif}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">{{ myName }}</h1><span style="font-size: 14px; color: #C4C8D0">Member since {{ mySince }} · {{ gShort }}</span><button type="button" onClick="{{ switchMember }}" style="align-self: flex-start; margin-top: 2px; min-height: 32px; padding: 0; border: 0; background: transparent; color: #FF8A5C; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">Not you? Switch member</button></div>
 
 </header>
-<section aria-label="My Guardian" style="margin: 0 20px 18px; border-radius: 20px; background: radial-gradient(ellipse 55% 60% at 30% 58%, {{ gGlow }}, rgba(0,0,0,0) 72%), radial-gradient(ellipse 120% 80% at 50% 100%, #0F1A12, #06070A 70%); border: 1px solid {{ gRing }}; box-shadow: 0 0 26px {{ gGlowSoft }}; overflow: hidden; flex-shrink: 0; display: grid; grid-template-columns: 52% 1fr; align-items: stretch">
-<button type="button" onClick="{{ nextPose }}" aria-label="{{ gAlt }}. Tap for another pose" style="position: relative; height: 270px; display: block; padding: 0; border: 0; background: transparent; cursor: pointer">
-<span class="gIdle" style="position: absolute; inset: 6px 0 22px 6px; display: block"><img class="{{ gFade }}" src="{{ gSrc }}" alt="" style="width: 100%; height: 100%; object-fit: contain; transform: {{ gFlip }}; filter: drop-shadow(0 0 14px {{ gGlowSoft }}); -webkit-mask-image: {{ gMask }}; mask-image: {{ gMask }}; transition: opacity .35s"></span>
-<span style="position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: {{ gCol }}; text-transform: uppercase">{{ gPoseName }}</span>
-</button>
-<div style="padding: 16px 14px 16px 4px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: {{ gCol }}">{{ gKick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">{{ gName }}</span><span style="font-size: 13px; color: #C4C8D0">{{ gTitle }}</span></span>
-<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 36px; line-height: 1">Level {{ gLvl }}</span><span style="height: 6px; border-radius: 3px; background: #24262C; overflow: hidden"><span style="display: block; height: 100%; width: {{ gPct }}; background: {{ gCol }}"></span></span><span style="font-size: 12px; color: #C4C8D0">{{ gNext }}</span></span>
-<a href="Guardian.dc.html" style="height: 44px; border-radius: 22px; background: {{ gCol }}; color: #0B0B0D; font-weight: 800; font-size: 14px; text-decoration: none; display: flex; align-items: center; justify-content: center">Open Guardian</a>
+<section aria-label="My Guardian" style="position: relative; margin: 4px 20px 22px; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0">
+<a href="Guardian.dc.html" aria-label="{{ gAlt }}" style="position: relative; display: block; width: 186px; flex-shrink: 0">
+<span aria-hidden="true" style="position: absolute; left: 6%; right: 6%; bottom: 2px; height: 30px; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, {{ gFloor }}, rgba(0,0,0,0) 70%)"></span>
+<canvas ref="{{ auraCv }}" aria-hidden="true" style="position: absolute; left: -16%; top: -6%; width: 132%; height: 108%; pointer-events: none"></canvas>
+<span style="position: relative; display: block; width: 100%; aspect-ratio: {{ gAsp }}">
+<img src="{{ gSrc }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: radial-gradient(46% 48% at 50% 48%, #000 38%, rgba(0,0,0,.55) 66%, transparent 96%); mask-image: radial-gradient(46% 48% at 50% 48%, #000 38%, rgba(0,0,0,.55) 66%, transparent 96%)">
+<sc-for list="{{ gEyes }}" as="e" hint-placeholder-count="0"><span class="gLid" style="left: {{ e.l }}; top: {{ e.t }}; width: {{ e.w }}; height: {{ e.h }}; background: {{ e.bg }}; animation-delay: {{ e.delay }}"></span></sc-for>
+</span>
+</a>
+<div style="flex: 1; min-width: 0; padding-bottom: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: {{ gCol }}">{{ gKick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">{{ gName }}</span><span style="font-size: 13px; color: #C4C8D0">{{ gTitle }}</span></span>
+<span style="display: flex; flex-direction: column; gap: 5px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 38px; line-height: 1">Level {{ gLvl }}</span><span style="height: 6px; border-radius: 3px; background: #24262C; overflow: hidden"><span style="display: block; height: 100%; width: {{ gPct }}; background: {{ gCol }}"></span></span><span style="font-size: 12px; color: #C4C8D0">{{ gNext }}</span></span>
+<a href="Guardian.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; color: {{ gCol }}; font-weight: 800; font-size: 14px; text-decoration: none">Open Guardian ›</a>
 </div>
 </section>
 <section aria-label="Body stats" style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px">
@@ -84,24 +87,11 @@ function rsMe() {
   return { first: 'Pam', full: 'Pam Wasilka', since: 'Oct 2026', sample: true };
 }
 class Component extends DCLogic {
-  constructor(p) { super(p); this.auraCv = (el) => { if (!el || el.__aura || !window.RS_G) return; el.__aura = true; this.stopAura = window.RS_G.aura(el, () => { const g = window.RS_G.load(); return { form: g ? g.form : 0, color: window.RS_G.color(g) }; }, { rx: 0.4, ry: 0.44 }); }; this.state = { showHi: true, zoomIn: false, pose: 'flex', spin: 0, h: 168, w: 72, g: 68, bf: 28, dev: { apple: true, fitbit: false, garmin: false } }; }
+  constructor(p) { super(p); this.auraCv = (el) => { if (!el || el.__aura || !window.RS_G) return; el.__aura = true; this.stopAura = window.RS_G.aura(el, () => { const g = window.RS_G.load(); return { form: g ? g.form : 0, color: window.RS_G.color(g) }; }, { rx: 0.34, ry: 0.44, cy: 0.5, scale: 0.75, soft: true }); }; this.state = { showHi: true, zoomIn: false, pose: 'flex', spin: 0, h: 168, w: 72, g: 68, bf: 28, dev: { apple: true, fitbit: false, garmin: false } }; }
   componentDidMount() {
     this.hiTimer = setTimeout(() => this.setState({ showHi: false }), 5000);
-    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) this.poseTimer = setInterval(() => this.stepPose(), 4200);
   }
-  poses() {
-    const G = window.RS_G, g = G && G.load();
-    if (!g) return [];
-    const first = G.profilePose(g), all = [first].concat(G.poseList(g, 'turn').slice(0, 1), G.poseList(g, 'a'), G.poseList(g, 'v'));
-    return all.filter((p, i) => all.findIndex(q => q.src === p.src && q.flip === p.flip) === i);
-  }
-  stepPose() {
-    this.setState({ fade: true });
-    clearTimeout(this.fadeT);
-    this.fadeT = setTimeout(() => this.setState({ pi: (this.state.pi || 0) + 1, fade: false }), 350);
-  }
-  componentWillUnmount() { clearTimeout(this.hiTimer); clearInterval(this.poseTimer); clearTimeout(this.fadeT); this.stopAura && this.stopAura(); }
+  componentWillUnmount() { clearTimeout(this.hiTimer); this.stopAura && this.stopAura(); }
   renderVals() {
     const s = this.state;
     const m = Number(s.h) / 100, kg = Number(s.w);
@@ -118,12 +108,11 @@ class Component extends DCLogic {
     ];
     const me = rsMe();
     const GG = window.RS_G, gg = GG && GG.load(), gcol = gg ? GG.color(gg) : '#F5C451', gnx = gg && GG.next(gg.lvl);
-    const PL = this.poses(), cp = PL.length ? PL[(this.state.pi || 0) % PL.length] : null;
     const gv = gg ? { gCol: gcol, gGlow: gcol + '30', gRing: gcol + '66', gKick: GG.SPECIES[gg.sp].tr.toUpperCase(), gName: gg.name, gTitle: GG.title(gg), gLvl: gg.lvl, gPct: GG.pct(gg.lvl),
-        gNext: gnx ? gnx.left + ' level' + (gnx.left > 1 ? 's' : '') + ' to ' + GG.STAGE_NAMES[gnx.form] : 'Crowned · final form', gSrc: cp.src, gFlip: cp.flip ? 'scaleX(-1)' : 'none', gPoseName: cp.label, gFade: this.state.fade ? 'gOut' : '', gMask: cp.t === 'turn' ? 'radial-gradient(48% 52% at 50% 50%, #000 66%, transparent 100%)' : 'none', gGlowSoft: gcol + '44', gAlt: 'My Guardian ' + gg.name + ', ' + cp.label, gShort: GG.STAGE_NAMES[gg.form] + ' · Level ' + gg.lvl }
-      : { gCol: gcol, gGlow: 'rgba(245,196,81,0.2)', gRing: '#2A2C33', gKick: 'NO GUARDIAN YET', gName: 'Choose one', gTitle: 'Pick your tree species', gLvl: 1, gPct: '0%', gNext: '', gSrc: 'guardians/g_oak_seedling_front.webp', gFlip: 'none', gMask: 'none', gPoseName: '', gFade: '', gGlowSoft: 'transparent', gAlt: '', gShort: 'Tier V Ash' };
+        gNext: gnx ? gnx.left + ' level' + (gnx.left > 1 ? 's' : '') + ' to ' + GG.STAGE_NAMES[gnx.form] : 'Crowned · final form', gSrc: GG.img(gg.sp, gg.form, 'front'), gAsp: GG.aspect(gg), gFloor: gcol + '40', gEyes: GG.eyes(gg).map(e => ({ l: ((e[0] - e[2] / 2) * 100) + '%', t: ((e[1] - e[3] / 2) * 100) + '%', w: (e[2] * 100) + '%', h: (e[3] * 100) + '%', bg: 'radial-gradient(ellipse 110% 90% at 50% 15%, ' + e[4] + ', ' + e[4] + ' 55%, rgba(60,32,12,0.95) 100%)', delay: '1.2s' })),  gGlowSoft: gcol + '44', gAlt: 'My Guardian ' + gg.name + ', ' + GG.title(gg) + ', level ' + gg.lvl + '. Open Guardian', gShort: GG.STAGE_NAMES[gg.form] + ' · Level ' + gg.lvl }
+      : { gCol: gcol, gGlow: 'rgba(245,196,81,0.2)', gRing: '#2A2C33', gKick: 'NO GUARDIAN YET', gName: 'Choose one', gTitle: 'Pick your tree species', gLvl: 1, gPct: '0%', gNext: '', gSrc: 'guardians/g_oak_seedling_front.webp', gAsp: 0.68, gFloor: 'transparent', gEyes: [], gGlowSoft: 'transparent', gAlt: '', gShort: 'Tier V Ash' };
     return {
-      ...gv, auraCv: this.auraCv, nextPose: () => this.stepPose(),
+      ...gv, auraCv: this.auraCv,
       myFirst: me.first, myName: me.full, mySince: me.since,
       switchMember: () => { try { window.localStorage.removeItem('rootStrength.profile'); window.localStorage.removeItem('rootStrength.avatar'); window.localStorage.removeItem('rootStrength.guardian'); } catch (e) {} if (window.RS_APP) window.location.hash = 'Welcome'; else this.forceUpdate(); },
       showHi: s.showHi, figZoom: s.zoomIn ? 'portrait' : 'full', zoomOn: s.zoomIn ? 'true' : 'false', zoomedOut: !s.zoomIn, zoomLabel: s.zoomIn ? 'Zoom out to full body' : 'Zoom in on avatar', toggleZoom: () => this.setState({ zoomIn: !s.zoomIn }),

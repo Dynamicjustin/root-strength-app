@@ -75,10 +75,9 @@ input{font:600 17px Inter,system-ui,sans-serif}
 .spinB{animation:rsSpinB 1.6s cubic-bezier(0.45,0,0.25,1) 1}
 @keyframes rsHi{0%{opacity:0;transform:translateY(-6px)}8%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
 .hiToast{animation:rsHi 5s ease forwards}
-@keyframes rsIdle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.025)}}
-.gIdle{animation:rsIdle 3.6s ease-in-out infinite;transform-origin:50% 100%}
-.gOut{opacity:0}
-@media (prefers-reduced-motion: reduce){.spinA,.spinB,.hiToast,.gIdle{animation:none}}
+.gLid{position:absolute;border-radius:50% 50% 46% 46% / 42% 42% 58% 58%;transform:scaleY(0);transform-origin:50% 0;box-shadow:inset 0 -3px 2px rgba(45,22,8,.85),inset 0 4px 6px rgba(255,255,255,.18);filter:blur(.3px);animation:rsBlink 5.6s infinite}
+@keyframes rsBlink{0%,91%{transform:scaleY(0)}93.5%{transform:scaleY(1)}96%{transform:scaleY(0)}100%{transform:scaleY(0)}}
+@media (prefers-reduced-motion: reduce){.spinA,.spinB,.hiToast{animation:none}.gLid{display:none}}
 </style>
 <style data-screen="Avatar">
 .zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
@@ -131,9 +130,9 @@ input[type=range]{accent-color:#F5C451}
 <button type="button" id="rs-install-go" hidden>Install</button>
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
-<script src="guardians.js?v=20261220113954"></script>
-<script src="screens.js?v=20261220113954"></script>
-<script src="engine.js?v=20261220113954"></script>
+<script src="guardians.js?v=20261220115056"></script>
+<script src="screens.js?v=20261220115056"></script>
+<script src="engine.js?v=20261220115056"></script>
 <script>
 (function () {
   var bar = document.getElementById('rs-install'), go = document.getElementById('rs-install-go'), x = document.getElementById('rs-install-x'), msg = document.getElementById('rs-install-msg'), deferred = null;
