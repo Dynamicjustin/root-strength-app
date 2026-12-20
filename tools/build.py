@@ -5,8 +5,8 @@ from html import escape
 
 SRC = os.path.join(os.path.dirname(__file__), 'src')
 OUT = os.path.join(os.path.dirname(__file__), '..')
-SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome']
-COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin']
+SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Species', 'Guardian']
+COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge']
 EXT = {f.split('.')[0]: f for f in os.listdir(os.path.join(OUT, 'assets'))}
 
 
@@ -57,7 +57,7 @@ index = f'''<!doctype html>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Root Strength">
 <title>Root Strength</title>
-<meta name="claude:search" content="Installable phone app for Root Strength, a private gym and wellness studio. Members see their points and tree-tier rewards, start workouts, book the sauna, scan in at the door, play gym music and build an avatar. Dark design with a burning red and blue flame logo, an autumn tree backdrop and frost progress rings.">
+<meta name="claude:search" content="Installable phone app for Root Strength, a private gym and wellness studio. Members see their points and tree-tier rewards, start workouts, book the sauna, scan in at the door, play gym music and raise their own tree Guardian that evolves as they level up. Dark design with a burning red and blue flame logo, an autumn tree backdrop and frost progress rings.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -91,6 +91,7 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 <button type="button" id="rs-install-go" hidden>Install</button>
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
+<script src="guardians.js?v={stamp}"></script>
 <script src="screens.js?v={stamp}"></script>
 <script src="engine.js?v={stamp}"></script>
 <script>
@@ -124,7 +125,7 @@ if ('serviceWorker' in navigator) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'screens.js', 'engine.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+files = ['./', 'index.html', 'guardians.js', 'screens.js', 'engine.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
          'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())]
 sw = '''/* Root Strength service worker: always tries for the newest version first, falls back to the saved copy offline. */
 const CACHE = 'rs-''' + stamp + '''';

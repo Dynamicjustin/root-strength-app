@@ -28,7 +28,7 @@ a{color:#FF8A5C}
 </div>
 <div style="display: flex; gap: 8px">
 <a href="Music.dc.html" aria-label="Gym music" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; border: 1px solid #2A2C33; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></a>
-<a href="Avatar.dc.html" aria-label="Edit my avatar" style="width: 44px; height: 44px; border-radius: 22px; background: #E6D3B6; border: 2px solid #FF5A36; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; box-sizing: border-box"><dc-import name="AvatarFigure" zoom="avatar" uid="hm" width="{{ 44 }}" height="{{ 50 }}" label="My avatar" hint-size="44px,50px"></dc-import></a>
+<a href="Guardian.dc.html" aria-label="My Guardian" style="width: 44px; height: 44px; display: block; border-radius: 22px"><dc-import name="GuardianBadge" size="{{ 44 }}" hint-size="44px,44px"></dc-import></a>
 </div>
 </div>
 <div style="position: relative; width: 320px; align-self: center; margin: 4px 0 2px">
@@ -65,6 +65,15 @@ a{color:#FF8A5C}
 <a href="Run.dc.html" style="text-decoration: none; color: #F2F3F5; background: #16171B; border: 1px solid #2A2C33; border-radius: 16px; padding: 14px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between">
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4CB8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"></circle><path d="M6 21l3-6 3 2 1-5 4 3M9 9l3-2 3 2"></path></svg>
 <span style="display: flex; flex-direction: column"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">18.4 km</span><span style="font-size: 13px; color: #C4C8D0">This week · log a run</span></span>
+</a>
+</section>
+<section aria-label="My Guardian" style="padding: 18px 20px 0">
+<a href="Guardian.dc.html" style="text-decoration: none; color: #F2F3F5; background: radial-gradient(ellipse 60% 120% at 0% 50%, {{ gGlow }}, rgba(0,0,0,0) 70%), #121317; border: 1px solid {{ gRing }}; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 14px">
+<dc-import name="GuardianBadge" size="{{ 64 }}" hint-size="64px,64px"></dc-import>
+<div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: {{ gCol }}">{{ gKick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1">{{ gName }}</span>
+<span style="height: 6px; border-radius: 3px; background: #24262C; overflow: hidden; margin-top: 4px"><span style="display: block; height: 100%; width: {{ gPct }}; background: {{ gCol }}; border-radius: 3px"></span></span>
+<span style="font-size: 12px; color: #C4C8D0">{{ gNext }}</span></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A8B3" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"></path></svg>
 </a>
 </section>
 <section aria-label="Next booking" style="padding: 18px 20px 0">
@@ -193,6 +202,7 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     if (window.RS_APP && rsMe().sample) { window.location.hash = 'Welcome'; return; }
+    if (window.RS_APP && window.RS_G && !window.RS_G.load()) { window.location.hash = 'Species'; return; }
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.em.still = true; this.em.to = setTimeout(() => this.drawLeaves(0, 16), 400); return; }
     this.em.raf = requestAnimationFrame(this.frame);
   }
@@ -317,6 +327,9 @@ class Component extends DCLogic {
   }
   renderVals() {
     const me = rsMe(), hr = new Date().getHours();
+    const GG = window.RS_G, gg = GG && GG.load(), gsp = gg && GG.SPECIES[gg.sp], gcol = gg ? GG.color(gg) : '#F5C451', gnx = gg && GG.next(gg.lvl);
+    const gv = gg ? { gCol: gcol, gGlow: gcol + '33', gRing: gcol + '66', gKick: (gsp.n + ' · ' + GG.STAGE_NAMES[gg.form] + ' · Level ' + gg.lvl).toUpperCase(), gName: gg.name, gPct: ((gg.lvl - 1) / 63 * 100) + '%', gNext: gnx ? gnx.left + ' level' + (gnx.left > 1 ? 's' : '') + ' to ' + GG.STAGE_NAMES[gnx.form] : 'Crowned · final form' }
+      : { gCol: gcol, gGlow: 'rgba(245,196,81,0.2)', gRing: '#2A2C33', gKick: 'YOUR GUARDIAN', gName: 'Choose your Guardian', gPct: '0%', gNext: 'Pick a tree species to grow with you' };
     const rows = [
       ['Marcus T.', 'MT', 3120, '#B2361F'],
       ['Dana R.', 'DR', 2905, '#1C6FD1'],
@@ -325,6 +338,7 @@ class Component extends DCLogic {
       ['Sasha L.', 'SL', 1985, '#0E7C66']
     ];
     return {
+      ...gv,
       greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
       logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, logoOp: this.state.fire ? 0 : 1,
       board: rows.map((r, i) => ({

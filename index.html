@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Root Strength">
 <title>Root Strength</title>
-<meta name="claude:search" content="Installable phone app for Root Strength, a private gym and wellness studio. Members see their points and tree-tier rewards, start workouts, book the sauna, scan in at the door, play gym music and build an avatar. Dark design with a burning red and blue flame logo, an autumn tree backdrop and frost progress rings.">
+<meta name="claude:search" content="Installable phone app for Root Strength, a private gym and wellness studio. Members see their points and tree-tier rewards, start workouts, book the sauna, scan in at the door, play gym music and raise their own tree Guardian that evolves as they level up. Dark design with a burning red and blue flame logo, an autumn tree backdrop and frost progress rings.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -84,6 +84,37 @@ input{font:600 17px Inter,system-ui,sans-serif}
 <style data-screen="Welcome">
 .rs-field:focus{border-color:#FF5A36;outline:none;box-shadow:0 0 0 3px rgba(255,90,54,0.3)}
 </style>
+<style data-screen="Species">
+.rs-field:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
+@keyframes rsInA{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:none}}
+@keyframes rsInB{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:none}}
+.rs-in-a{animation:rsInA .45s cubic-bezier(.2,1.4,.4,1)}
+.rs-in-b{animation:rsInB .45s cubic-bezier(.2,1.4,.4,1)}
+@media (prefers-reduced-motion: reduce){.rs-in-a,.rs-in-b{animation:none}}
+</style>
+<style data-screen="Guardian">
+.rs-gname:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
+input[type=range]{accent-color:#F5C451}
+.gimg{transition:opacity .2s,transform .2s}
+.gimg.out{opacity:0;transform:scaleX(.82)}
+@keyframes gPopA{from{transform:scale(.7);opacity:0}}
+@keyframes gPopB{from{transform:scale(.7);opacity:0}}
+.popA{animation:gPopA .9s cubic-bezier(.2,1.5,.4,1)}
+.popB{animation:gPopB .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gFlashA{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes gFlashB{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.flashA{animation:gFlashA 1.1s ease-out}
+.flashB{animation:gFlashB 1.1s ease-out}
+@keyframes gCrownA{0%{top:-34%;opacity:0;transform:translateX(-50%) scale(1.4) rotate(-8deg)}20%{opacity:1}62%{top:1%;opacity:1;transform:translateX(-50%) scale(.82) rotate(0)}74%{top:2.5%;transform:translateX(-50%) scale(.86,.76)}84%{top:1%;opacity:1;transform:translateX(-50%) scale(.82)}100%{top:1%;opacity:0;transform:translateX(-50%) scale(1.1)}}
+@keyframes gCrownB{0%{top:-34%;opacity:0;transform:translateX(-50%) scale(1.4) rotate(-8deg)}20%{opacity:1}62%{top:1%;opacity:1;transform:translateX(-50%) scale(.82) rotate(0)}74%{top:2.5%;transform:translateX(-50%) scale(.86,.76)}84%{top:1%;opacity:1;transform:translateX(-50%) scale(.82)}100%{top:1%;opacity:0;transform:translateX(-50%) scale(1.1)}}
+.crownA{animation:gCrownA 3s cubic-bezier(.3,.7,.4,1) forwards}
+.crownB{animation:gCrownB 3s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes gToastA{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
+@keyframes gToastB{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
+.toastA{animation:gToastA 2.8s ease forwards}
+.toastB{animation:gToastB 2.8s ease forwards}
+@media (prefers-reduced-motion: reduce){.gimg{transition:none}.popA,.popB,.flashA,.flashB,.crownA,.crownB,.toastA,.toastB{animation:none}}
+</style>
 <style data-screen="AvatarFigure" data-shared="1">
 .zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
 @media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
@@ -97,8 +128,9 @@ input{font:600 17px Inter,system-ui,sans-serif}
 <button type="button" id="rs-install-go" hidden>Install</button>
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
-<script src="screens.js?v=20261219123612"></script>
-<script src="engine.js?v=20261219123612"></script>
+<script src="guardians.js?v=20261220111045"></script>
+<script src="screens.js?v=20261220111045"></script>
+<script src="engine.js?v=20261220111045"></script>
 <script>
 (function () {
   var bar = document.getElementById('rs-install'), go = document.getElementById('rs-install-go'), x = document.getElementById('rs-install-x'), msg = document.getElementById('rs-install-msg'), deferred = null;

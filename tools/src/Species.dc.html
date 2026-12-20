@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose your Guardian</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.rs-field:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
+@keyframes rsInA{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:none}}
+@keyframes rsInB{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:none}}
+.rs-in-a{animation:rsInA .45s cubic-bezier(.2,1.4,.4,1)}
+.rs-in-b{animation:rsInB .45s cubic-bezier(.2,1.4,.4,1)}
+@media (prefers-reduced-motion: reduce){.rs-in-a,.rs-in-b{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: radial-gradient(ellipse 90% 45% at 50% 22%, {{ wash }} 0%, rgba(0,0,0,0) 72%), #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 48px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{ chosen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; padding-top: 40px">
+<h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 34px; line-height: 1">Your Guardian is chosen</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C4C8D0">Your species stays with you for your whole journey.</p>
+<a href="Guardian.dc.html" style="height: 52px; padding: 0 28px; border-radius: 26px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center">See my Guardian</a>
+</div>
+</sc-if>
+<sc-if value="{{ choosing }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.28em; color: #F5C451">STEP 2 OF 2</span>
+<h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 36px; line-height: 1">Choose your Guardian</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C4C8D0">Deep in the Boreal Forest, a Guardian is waiting to grow with you. Pick its species: each one has a trait, and you earn bonus points for the training that matches it.</p>
+</div>
+<section aria-label="{{ prevLabel }}" style="position: relative; height: 330px; border-radius: 22px; border: 1px solid {{ ringSoft }}; background: radial-gradient(ellipse 60% 55% at 50% 60%, {{ glowSoft }}, rgba(0,0,0,0) 75%), radial-gradient(ellipse 120% 80% at 50% 100%, #0F1A12, #06070A 70%); overflow: hidden; flex-shrink: 0">
+<img class="{{ inCls }}" src="{{ prevSrc }}" alt="" style="position: absolute; left: 12%; top: 3%; width: 76%; height: 94%; object-fit: contain; -webkit-mask-image: radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%); mask-image: radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)">
+<canvas ref="{{ auraCv }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen"></canvas>
+<div style="position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px">
+<span style="display: flex; flex-direction: column"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1; text-shadow: 0 2px 10px #000">{{ spName }}</span><span style="font-size: 13px; color: #E6E8EC; text-shadow: 0 1px 6px #000">{{ spTitle }}</span></span>
+<span style="padding: 4px 12px; border-radius: 14px; background: {{ ring }}; color: #0B0B0D; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase">{{ spTrait }}</span>
+</div>
+</section>
+<p style="margin: -4px 0 0; font-size: 14px; line-height: 1.45; color: #D4D8DF"><b style="color: {{ ring }}">+{{ bonusPct }} points</b> on {{ spOn }}.</p>
+<div role="radiogroup" aria-label="Tree species" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ list }}" as="s" hint-placeholder-count="8">
+<button type="button" role="radio" aria-checked="{{ s.on }}" aria-label="{{ s.label }}" onClick="{{ s.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 8px; border-radius: 14px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: #F2F3F5; cursor: pointer; box-shadow: {{ s.shadow }}">
+<img src="{{ s.src }}" alt="" style="width: 100%; height: 70px; object-fit: cover; object-position: 50% 12%; border-radius: 10px">
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; line-height: 1">{{ s.name }}</span>
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: {{ s.c }}; text-transform: uppercase">{{ s.trait }}</span>
+</button>
+</sc-for>
+</div>
+<label for="rs-gname" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Name your Guardian
+<input id="rs-gname" class="rs-field" type="text" maxlength="18" autocomplete="off" autocapitalize="words" value="{{ gname }}" onChange="{{ setName }}" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 1px solid #2A2C33; background: #121317; color: #F2F3F5; font: 16px Inter, system-ui, sans-serif">
+</label>
+<p style="margin: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(245,196,81,0.4); background: rgba(245,196,81,0.08); font-size: 13px; line-height: 1.5; color: #E9D7A6">Choose carefully: your species is yours forever. Your Guardian starts as a Seedling and evolves as you level up, all the way to the Boreal Crown.</p>
+<a href="Guardian.dc.html" onClick="{{ plant }}" style="height: 54px; flex-shrink: 0; border-radius: 27px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(255,45,31,0.4)">{{ plantLabel }}</a>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const G = window.RS_G;
+    this.state = { sp: 0, name: '', named: false, anim: 0, chosen: !!(G && G.load()) };
+    this.auraCv = (el) => {
+      if (!el || el.__aura || !window.RS_G) return;
+      el.__aura = true;
+      this.stopAura = window.RS_G.aura(el, () => ({ form: 0, color: window.RS_G.SPECIES[this.state.sp].c }), { scale: 1.6 });
+    };
+  }
+  componentWillUnmount() { this.stopAura && this.stopAura(); }
+  renderVals() {
+    const G = window.RS_G, s = this.state;
+    if (!G) return { chosen: false, choosing: false };
+    const sp = G.SPECIES[s.sp], nm = s.named ? s.name : sp.nm;
+    return {
+      chosen: s.chosen, choosing: !s.chosen,
+      wash: sp.c + '33', ring: sp.c, ringSoft: sp.c + '77', glowSoft: sp.c + '30',
+      prevSrc: G.img(s.sp, 0, 'front'), prevLabel: sp.n + ' Seedling preview', inCls: s.anim ? (s.anim % 2 ? 'rs-in-a' : 'rs-in-b') : '',
+      spName: sp.n, spTitle: sp.t + ' · The ' + sp.tr + ' Seedling', spTrait: sp.tr, spOn: sp.on, bonusPct: Math.round(G.BONUS * 100) + '%',
+      list: G.SPECIES.map((x, i) => {
+        const on = i === s.sp;
+        return { name: x.n, trait: x.tr, c: x.c, src: G.img(i, 0, 'front'), on: on ? 'true' : 'false', label: x.n + ', ' + x.tr,
+          border: on ? x.c : '#23252B', bg: on ? x.c + '22' : '#0E0F12', shadow: on ? '0 0 16px ' + x.c + '55' : 'none',
+          pick: () => this.setState({ sp: i, anim: s.anim + 1 }) };
+      }),
+      gname: nm, setName: (e) => this.setState({ name: e.target.value, named: true }),
+      plantLabel: 'Plant my ' + sp.n,
+      plant: () => { G.create(s.sp, nm); }
+    };
+  }
+}
+</script>
+</body>
+</html>

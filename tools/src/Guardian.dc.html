@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Guardian</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.rs-gname:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
+input[type=range]{accent-color:#F5C451}
+.gimg{transition:opacity .2s,transform .2s}
+.gimg.out{opacity:0;transform:scaleX(.82)}
+@keyframes gPopA{from{transform:scale(.7);opacity:0}}
+@keyframes gPopB{from{transform:scale(.7);opacity:0}}
+.popA{animation:gPopA .9s cubic-bezier(.2,1.5,.4,1)}
+.popB{animation:gPopB .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gFlashA{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes gFlashB{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.flashA{animation:gFlashA 1.1s ease-out}
+.flashB{animation:gFlashB 1.1s ease-out}
+@keyframes gCrownA{0%{top:-34%;opacity:0;transform:translateX(-50%) scale(1.4) rotate(-8deg)}20%{opacity:1}62%{top:1%;opacity:1;transform:translateX(-50%) scale(.82) rotate(0)}74%{top:2.5%;transform:translateX(-50%) scale(.86,.76)}84%{top:1%;opacity:1;transform:translateX(-50%) scale(.82)}100%{top:1%;opacity:0;transform:translateX(-50%) scale(1.1)}}
+@keyframes gCrownB{0%{top:-34%;opacity:0;transform:translateX(-50%) scale(1.4) rotate(-8deg)}20%{opacity:1}62%{top:1%;opacity:1;transform:translateX(-50%) scale(.82) rotate(0)}74%{top:2.5%;transform:translateX(-50%) scale(.86,.76)}84%{top:1%;opacity:1;transform:translateX(-50%) scale(.82)}100%{top:1%;opacity:0;transform:translateX(-50%) scale(1.1)}}
+.crownA{animation:gCrownA 3s cubic-bezier(.3,.7,.4,1) forwards}
+.crownB{animation:gCrownB 3s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes gToastA{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
+@keyframes gToastB{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
+.toastA{animation:gToastA 2.8s ease forwards}
+.toastB{animation:gToastB 2.8s ease forwards}
+@media (prefers-reduced-motion: reduce){.gimg{transition:none}.popA,.popB,.flashA,.flashB,.crownA,.crownB,.toastA,.toastB{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: radial-gradient(ellipse 100% 40% at 50% 18%, {{ wash }}, rgba(0,0,0,0) 72%), #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
+<header style="padding: 52px 20px 12px; display: flex; align-items: center; gap: 12px">
+<a href="Stats.dc.html" aria-label="Back to Me" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a>
+<div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: {{ ring }}">{{ spLine }}</span><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">{{ gName }}</h1></div>
+</header>
+
+<section ref="{{ stageEl }}" tabindex="0" role="img" aria-roledescription="rotatable view" aria-label="{{ alt }}" onKeydown="{{ onKey }}" style="position: relative; margin: 0 16px; height: 430px; flex-shrink: 0; border-radius: 22px; border: 1px solid {{ ringSoft }}; background: radial-gradient(ellipse 60% 50% at 50% 62%, {{ glowSoft }}, rgba(0,0,0,0) 75%), radial-gradient(ellipse 120% 80% at 50% 100%, #0F1A12, #06070A 70%); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline-color: #1F8FFF">
+<img class="gimg {{ imgCls }}" src="{{ src }}" alt="" draggable="false" style="position: absolute; left: 9%; top: 4%; width: 82%; height: 88%; object-fit: contain; pointer-events: none; transform: {{ flip }}; -webkit-mask-image: radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%); mask-image: radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)">
+<img class="{{ crownCls }}" src="guardians/crown_glow.webp" alt="" draggable="false" style="position: absolute; z-index: 3; left: 50%; top: -34%; width: 48%; opacity: 0; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen; filter: drop-shadow(0 0 18px #F5C451); -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%)">
+<canvas ref="{{ auraCv }}" aria-hidden="true" style="position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen"></canvas>
+<div class="{{ flashCls }}" style="position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(50% 50% at 50% 50%, #FFFFFF, {{ ring }} 40%, rgba(0,0,0,0) 75%)"></div>
+<div class="{{ toastCls }}" aria-hidden="true" style="position: absolute; z-index: 6; left: 50%; top: 44%; width: 92%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; opacity: 0"><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.36em; text-transform: uppercase">{{ toastS }}</span><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 54px; line-height: 1; text-transform: uppercase; text-shadow: 0 0 22px {{ ring }}, 0 0 44px {{ ring }}">{{ toastB }}</span></div>
+<div style="position: absolute; z-index: 5; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none">
+<span style="padding: 4px 10px; border-radius: 14px; background: rgba(0,0,0,0.7); border: 1px solid {{ ringSoft }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">{{ formName }}</span>
+<span style="padding: 4px 10px; border-radius: 14px; background: rgba(0,0,0,0.7); border: 1px solid {{ ringSoft }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">{{ viewName }}</span>
+</div>
+<button type="button" onClick="{{ left }}" aria-label="Turn left" style="position: absolute; z-index: 5; left: 8px; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.65); color: #FFFFFF; font-size: 22px; cursor: pointer">‹</button>
+<button type="button" onClick="{{ right }}" aria-label="Turn right" style="position: absolute; z-index: 5; right: 8px; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.65); color: #FFFFFF; font-size: 22px; cursor: pointer">›</button>
+<div style="position: absolute; z-index: 5; left: 0; right: 0; bottom: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none">
+<div style="display: flex; gap: 6px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ d.c }}"></span></sc-for></div>
+<span style="font-size: 12px; color: #C4C8D0; background: rgba(0,0,0,0.65); padding: 2px 10px; border-radius: 10px">Swipe to turn</span>
+</div>
+</section>
+
+<section aria-label="Level" style="margin: 14px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px">
+<span style="display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #A3A8B3">LEVEL</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 52px; line-height: 0.9">{{ lvl }}<span style="font-size: 20px; color: #A3A8B3"> / 64</span></span></span>
+<span style="font-size: 13px; color: #C4C8D0; text-align: right">{{ where }}</span>
+</div>
+<div style="position: relative; height: 10px; margin: 6px 4px 20px; border-radius: 5px; background: #24262C">
+<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ pct }}; border-radius: 5px; background: linear-gradient(90deg, #3DDC84, {{ ring }}); box-shadow: 0 0 10px {{ ringSoft }}"></span>
+<sc-for list="{{ marks }}" as="m" hint-placeholder-count="4"><span style="position: absolute; top: 50%; left: {{ m.left }}; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 9px; box-sizing: border-box; border: 2px solid {{ m.b }}; background: {{ m.bg }}"></span><span style="position: absolute; top: 16px; left: {{ m.left }}; transform: translateX({{ m.tx }}); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #A3A8B3; white-space: nowrap; text-transform: uppercase">{{ m.label }}</span></sc-for>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #D4D8DF">{{ nextTxt }}</p>
+</section>
+
+<section aria-label="Evolution" style="margin: 12px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Evolution</h2>
+<div role="group" aria-label="Evolution setting" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: #0A0B0E; border: 1px solid #2A2C33">
+<sc-for list="{{ modes }}" as="md" hint-placeholder-count="2"><button type="button" onClick="{{ md.pick }}" aria-pressed="{{ md.on }}" style="min-height: 54px; border: 0; border-radius: 10px; background: {{ md.bg }}; box-shadow: {{ md.sh }}; color: {{ md.fg }}; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase">{{ md.label }}</span><span style="font-size: 11px">{{ md.sub }}</span></button></sc-for>
+</div>
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px dashed {{ ring }}; background: {{ glowSoft }}"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 17px; text-transform: uppercase">{{ readyTxt }}</span><button type="button" onClick="{{ evolveNow }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer">Evolve now</button></div></sc-if>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A3A8B3">Love this form? Choose "Stay as I am". Your levels keep climbing and your points keep counting; your Guardian just keeps its look until you're ready to evolve.</p>
+</section>
+
+<section aria-label="Species bonus" style="margin: 12px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; color: {{ ring }}; text-shadow: 0 0 16px {{ ringSoft }}">+{{ bonusPct }}</span><span style="font-size: 14px; line-height: 1.45; color: #D4D8DF"><b>{{ spTrait }} bonus.</b> Your {{ spN }} earns {{ bonusPct }} more points for {{ spOn }}.</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: #0A0B0E; font-size: 14px"><span>{{ exName }}</span><span><s style="color: #A3A8B3">{{ exBase }} pts</s> <b style="font-family: 'Saira Condensed', sans-serif; font-size: 18px">{{ exBonus }} pts</b></span></div>
+</section>
+
+<section aria-label="Preview the journey" style="margin: 12px 16px 0; padding: 16px; border-radius: 18px; background: #121317; border: 1px dashed #3A3C44; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Preview the journey</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A3A8B3">Sample only: at launch your level comes from your real points. Drag to see your Guardian grow.</p>
+<input type="range" min="1" max="64" value="{{ lvl }}" onChange="{{ setLvl }}" aria-label="Preview level" style="width: 100%; height: 32px">
+<div style="display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px">
+<button type="button" onClick="{{ minus }}" style="min-height: 44px; border-radius: 22px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">−1 level</button>
+<button type="button" onClick="{{ plus }}" style="min-height: 44px; border-radius: 22px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">+1 level</button>
+<button type="button" onClick="{{ play }}" style="min-height: 44px; border-radius: 22px; border: 0; background: #E0361C; color: #FFFFFF; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">{{ playLabel }}</button>
+</div>
+</section>
+
+<section aria-label="The legend of the Boreal Crown" style="margin: 18px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<img src="guardians/crown_legend.webp" alt="The Roots of the Boreal Crown: a golden crown rests on an ancient glowing tree beneath the northern lights" style="width: 100%; border-radius: 16px; border: 1px solid rgba(245,196,81,0.4)">
+<h2 style="margin: 4px 0 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px">The legend</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #D4D8DF">Deep within the ancient Boreal Forest lies the source of all growth: the Boreal Crown. Through discipline, consistency and the pursuit of strength, its power awakens once more, guiding your Guardian through evolution, renewal and its true potential.</p>
+<sc-for list="{{ chapters }}" as="ch" hint-placeholder-count="4">
+<div style="display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: #121317; border: 1px solid {{ ch.border }}">
+<img src="{{ ch.src }}" alt="" style="width: 64px; height: 80px; object-fit: cover; object-position: 50% 15%; border-radius: 10px; flex-shrink: 0; opacity: {{ ch.op }}">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: {{ ch.c }}">{{ ch.kick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 19px; line-height: 1">{{ ch.t }}</span><span style="font-size: 13px; line-height: 1.4; color: #C4C8D0">{{ ch.d }}</span></span>
+</div>
+</sc-for>
+</section>
+<div style="height: 24px; flex-shrink: 0"></div>
+</div>
+<dc-import name="TabBar" active="me" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var RS_CH = [
+  ['The Seedling', 'Your Guardian sprouts the day you join: small, curious and full of potential.'],
+  ['The Sapling', 'Roots take hold. Training becomes a habit and your Guardian grows taller and steadier.'],
+  ['The Ancient', 'Years of growth in every ring. Your Guardian becomes a towering protector of the forest.'],
+  ['The Mystic', 'When you earn the Boreal Crown, it is placed on your Ancient\'s head and transforms it into a Mystic.']
+];
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const G = window.RS_G;
+    this.state = { g: G ? G.load() : null, view: 0, out: false, crown: 0, flash: 0, toast: 0, toastS: '', toastB: '', pop: 0, busy: false, playing: false };
+    this.fx = { burst: 0, timers: [] };
+    this.auraCv = (el) => {
+      if (!el || el.__aura || !window.RS_G) return;
+      el.__aura = true;
+      this.stopAura = window.RS_G.aura(el, () => { const g = this.state.g; this.fx.burst = Math.max(0, this.fx.burst - 0.016); return { form: g ? g.form : 0, color: window.RS_G.color(g), burst: this.fx.burst }; });
+    };
+    this.stageEl = (el) => {
+      if (!el || el.__drag) return;
+      el.__drag = true;
+      let x0 = null, acc = 0;
+      el.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; x0 = e.clientX; acc = 0; try { el.setPointerCapture(e.pointerId); } catch (er) {} });
+      el.addEventListener('pointermove', (e) => { if (x0 == null) return; acc += e.clientX - x0; x0 = e.clientX; while (Math.abs(acc) > 50) { this.turn(acc > 0 ? -1 : 1); acc -= Math.sign(acc) * 50; } });
+      const up = () => { x0 = null; };
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    };
+  }
+  componentDidMount() {
+    const G = window.RS_G;
+    if (window.RS_APP && !this.state.g) { let prof = null; try { prof = JSON.parse(window.localStorage.getItem('rootStrength.profile') || 'null'); } catch (e) {} window.location.hash = prof && prof.first ? 'Species' : 'Welcome'; return; }
+    const g = this.state.g;
+    if (g && g.auto && G.unlocked(g.lvl) > g.form) this.later(() => this.evolveTo(G.unlocked(g.lvl)), 700);
+  }
+  componentWillUnmount() { this.stopAura && this.stopAura(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
+  later(fn, ms) { this.fx.timers.push(setTimeout(fn, ms)); }
+  store(g) { window.RS_G.save(g); this.setState({ g: g }); }
+  turn(d) {
+    const V = window.RS_G.VIEWS;
+    this.setState({ out: true });
+    this.later(() => this.setState({ view: (this.state.view + d + V.length) % V.length, out: false }), 140);
+  }
+  toast(a, b) { this.setState({ toast: this.state.toast + 1, toastS: a, toastB: b }); }
+  evolveTo(n) {
+    const G = window.RS_G, g = Object.assign({}, this.state.g);
+    if (n === g.form) return;
+    if (n < g.form) { g.form = n; this.store(g); return; }
+    if (this.state.busy) return;
+    this.setState({ busy: true });
+    const step = () => {
+      const cur = Object.assign({}, this.state.g), to = cur.form + 1;
+      const done = (wait) => this.later(() => { this.setState({ busy: false }); if (this.state.g.form < n) step(); }, wait);
+      if (to === 3) {
+        this.setState({ crown: this.state.crown + 1 });
+        this.toast('The Boreal Crown', 'descends');
+        this.later(() => { this.fx.burst = 1; cur.form = 3; this.setState({ flash: this.state.flash + 1, view: 0, pop: this.state.pop + 1, busy: true }); this.store(cur); this.toast('Your ' + G.SPECIES[cur.sp].n + ' is now', 'Mystic'); done(2400); }, 2300);
+      } else {
+        this.fx.burst = 1;
+        this.setState({ flash: this.state.flash + 1 });
+        this.later(() => { cur.form = to; this.setState({ view: 0, pop: this.state.pop + 1 }); this.store(cur); this.toast('Evolution', G.STAGE_NAMES[to]); done(1500); }, 280);
+      }
+    };
+    step();
+  }
+  setLevel(l) {
+    const G = window.RS_G, g = Object.assign({}, this.state.g);
+    g.lvl = Math.max(1, Math.min(64, l));
+    const u = G.unlocked(g.lvl);
+    if (g.form > u) g.form = u;
+    this.store(g);
+    if (g.auto && u > g.form) this.evolveTo(u);
+  }
+  stopPlay() { clearInterval(this.playT); this.playT = 0; this.setState({ playing: false }); }
+  renderVals() {
+    const G = window.RS_G, s = this.state, g = s.g;
+    if (!G || !g) return { chapters: [], marks: [], dots: [], modes: [] };
+    const sp = G.SPECIES[g.sp], col = G.color(g), v = G.VIEWS[s.view], nx = G.next(g.lvl), u = G.unlocked(g.lvl);
+    const nf = G.STAGE_NAMES[Math.min(3, g.form + 1)];
+    return {
+      wash: col + '2E', ring: col, ringSoft: col + '77', glowSoft: col + '26',
+      spLine: (sp.n + ' · ' + G.title(g)).toUpperCase(), gName: g.name,
+      alt: g.name + ', your ' + sp.n + ' ' + G.STAGE_NAMES[g.form] + ', ' + v[2] + ' view',
+      src: G.img(g.sp, g.form, v[0]), flip: v[1] ? 'scaleX(-1)' : 'none',
+      imgCls: s.out ? 'out' : (s.pop ? (s.pop % 2 ? 'popA' : 'popB') : ''),
+      crownCls: s.crown ? (s.crown % 2 ? 'crownA' : 'crownB') : '',
+      flashCls: s.flash ? (s.flash % 2 ? 'flashA' : 'flashB') : '',
+      toastCls: s.toast ? (s.toast % 2 ? 'toastA' : 'toastB') : '', toastS: s.toastS, toastB: s.toastB,
+      formName: G.STAGE_NAMES[g.form], viewName: v[2] + (v[1] ? ' · far side' : ''),
+      dots: G.VIEWS.map((_, i) => ({ c: i === s.view ? col : 'rgba(255,255,255,0.22)' })),
+      left: () => this.turn(-1), right: () => this.turn(1),
+      onKey: (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); this.turn(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); this.turn(1); } },
+      lvl: g.lvl, where: G.where(g.lvl), pct: ((g.lvl - 1) / 63 * 100) + '%',
+      marks: G.AT.map((a, i) => ({ left: ((a - 1) / 63 * 100) + '%', b: g.lvl >= a ? col : '#3A3C44', bg: g.lvl >= a ? col : '#0B0C0F', label: G.STAGE_NAMES[i] + ' ' + a, tx: i === 0 ? '-6px' : i === 3 ? 'calc(-100% + 6px)' : '-50%' })),
+      nextTxt: nx ? nx.left + ' level' + (nx.left > 1 ? 's' : '') + ' until the ' + G.STAGE_NAMES[nx.form] + (nx.at === 64 ? ', when the Boreal Crown is placed on your Ancient.' : '.') : 'Your Guardian has reached its final form.',
+      modes: [[1, 'Evolve', 'Grow when I level up'], [0, 'Stay as I am', 'Keep this form']].map(([a, label, sub]) => {
+        const on = g.auto === a;
+        return { label, sub, on: on ? 'true' : 'false', bg: on ? col + '33' : 'transparent', sh: on ? 'inset 0 0 0 1px ' + col : 'none', fg: on ? '#FFFFFF' : '#A3A8B3',
+          pick: () => { const ng = Object.assign({}, this.state.g, { auto: a }); this.store(ng); if (a && G.unlocked(ng.lvl) > ng.form) this.evolveTo(G.unlocked(ng.lvl)); } };
+      }),
+      ready: !g.auto && g.form < u && !s.busy, readyTxt: 'Ready to become ' + (nf === 'Ancient' ? 'an ' : 'a ') + nf,
+      evolveNow: () => this.evolveTo(g.form + 1),
+      bonusPct: Math.round(G.BONUS * 100) + '%', spTrait: sp.tr, spN: sp.n, spOn: sp.on,
+      exName: sp.ex[0], exBase: sp.ex[1], exBonus: Math.round(sp.ex[1] * (1 + G.BONUS)),
+      setLvl: (e) => { this.stopPlay(); this.setLevel(+e.target.value); },
+      minus: () => { this.stopPlay(); this.setLevel(g.lvl - 1); },
+      plus: () => { this.stopPlay(); this.setLevel(g.lvl + 1); },
+      playLabel: s.playing ? 'Pause' : 'Play journey',
+      play: () => {
+        if (this.playT) return this.stopPlay();
+        if (this.state.g.lvl >= 64) this.setLevel(1);
+        this.setState({ playing: true });
+        this.playT = setInterval(() => { if (this.state.busy) return; if (this.state.g.lvl >= 64) return this.stopPlay(); this.setLevel(this.state.g.lvl + 1); }, 300);
+      },
+      chapters: RS_CH.map(([t, d], i) => ({ t, d, kick: 'CHAPTER ' + ['I', 'II', 'III', 'IV'][i] + ' · LEVEL ' + G.AT[i], src: G.img(g.sp, i, 'front'),
+        c: i === 3 ? '#F5C451' : sp.c, border: g.form === i ? col : '#23252B', op: g.lvl >= G.AT[i] ? 1 : 0.45 }))
+    };
+  }
+}
+</script>
+</body>
+</html>
