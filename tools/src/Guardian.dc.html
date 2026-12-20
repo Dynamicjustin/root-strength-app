@@ -97,7 +97,7 @@ input[type=range]{accent-color:#F5C451}
 </section>
 
 <section aria-label="The legend of the Boreal Crown" style="margin: 18px 16px 0; display: flex; flex-direction: column; gap: 10px">
-<img src="guardians/crown_legend.webp" alt="The Roots of the Boreal Crown: a golden crown rests on an ancient glowing tree beneath the northern lights" style="width: 100%; border-radius: 16px; border: 1px solid rgba(245,196,81,0.4)">
+<div style="position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(245,196,81,0.4)"><img src="guardians/crown_legend.webp?v=2" alt="The Roots of the Boreal Crown: all eight Ancient Guardians stand around the golden crown, each glowing in its own colour" style="display: block; width: 100%; aspect-ratio: 1842 / 854"><canvas ref="{{ banCv }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen"></canvas></div>
 <h2 style="margin: 4px 0 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px">The legend</h2>
 <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #D4D8DF">Deep within the ancient Boreal Forest lies the source of all growth: the Boreal Crown. Through discipline, consistency and the pursuit of strength, its power awakens once more, guiding your Guardian through evolution, renewal and its true potential.</p>
 <sc-for list="{{ chapters }}" as="ch" hint-placeholder-count="4">
@@ -130,6 +130,7 @@ class Component extends DCLogic {
       el.__aura = true;
       this.stopAura = window.RS_G.aura(el, () => { const g = this.state.g; this.fx.burst = Math.max(0, this.fx.burst - 0.016); return { form: g ? g.form : 0, color: window.RS_G.color(g), burst: this.fx.burst }; });
     };
+    this.banCv = (el) => { if (!el || el.__glow || !window.RS_G) return; el.__glow = true; this.stopBan = window.RS_G.legendGlow(el); };
     this.stageEl = (el) => {
       if (!el || el.__drag) return;
       el.__drag = true;
@@ -146,7 +147,7 @@ class Component extends DCLogic {
     const g = this.state.g;
     if (g && g.auto && G.unlocked(g.lvl) > g.form) this.later(() => this.evolveTo(G.unlocked(g.lvl)), 700);
   }
-  componentWillUnmount() { this.stopAura && this.stopAura(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
+  componentWillUnmount() { this.stopAura && this.stopAura(); this.stopBan && this.stopBan(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
   later(fn, ms) { this.fx.timers.push(setTimeout(fn, ms)); }
   store(g) { window.RS_G.save(g); this.setState({ g: g }); }
   turn(d) {
@@ -191,7 +192,7 @@ class Component extends DCLogic {
     const sp = G.SPECIES[g.sp], col = G.color(g), v = G.VIEWS[s.view], nx = G.next(g.lvl), u = G.unlocked(g.lvl);
     const nf = G.STAGE_NAMES[Math.min(3, g.form + 1)];
     return {
-      wash: col + '2E', ring: col, ringSoft: col + '77', glowSoft: col + '26',
+      banCv: this.banCv, wash: col + '2E', ring: col, ringSoft: col + '77', glowSoft: col + '26',
       spLine: (sp.n + ' · ' + G.title(g)).toUpperCase(), gName: g.name,
       alt: g.name + ', your ' + sp.n + ' ' + G.STAGE_NAMES[g.form] + ', ' + v[2] + ' view',
       src: G.img(g.sp, g.form, v[0]), flip: v[1] ? 'scaleX(-1)' : 'none',
