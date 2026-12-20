@@ -1,5 +1,5 @@
 /* Root Strength service worker: always tries for the newest version first, falls back to the saved copy offline. */
-const CACHE = 'rs-20261220115802';
+const CACHE = 'rs-20261220120729';
 const CORE = ["./", "index.html", "guardians.js", "screens.js", "engine.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "assets/0fb1c5f840b3bd7a58cd55229226851a.webp", "assets/1136786e99955c21362c02776992450b.webp", "assets/351aec00c050f8ee0fbaab49bca1d42d.webp", "assets/5c6cce4ba4fdcca7b00ea4a0ff109b10.webp", "assets/7aca924c3b0ca9e3963071843a53cc46.webp", "assets/81ba67ae6c69c9cb5b2f3f4f6b5b2c8e.webp", "assets/92f57202e879caad7db2e852a98bcdf1.webp", "assets/b6564c45b11472415c670d36986e5938.png", "assets/d664a9e6ef0dae024e6b87be4638ab31.webp", "assets/f6312ae7b4127af3660b9bbe4b014b62.webp", "assets/fa84c33879bde65c6a029dc8d9857b0a.webp"];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
