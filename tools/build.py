@@ -143,7 +143,7 @@ if ('serviceWorker' in navigator) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'victory.js', 'form3d.js', 'body3d.bin', 'screens.js', 'engine.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'victory.js', 'form3d.js', 'screens.js', 'engine.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
          'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('.webp')]
 sw = '''/* Root Strength service worker: always tries for the newest version first, falls back to the saved copy offline. */
 const CACHE = 'rs-''' + stamp + '''';

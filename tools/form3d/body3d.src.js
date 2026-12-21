@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import BODY from './body3d.bin';
 import { buildBar, textSprite, glowTube, paint } from './form3d.src.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), UP = V(0, 1, 0), AX = V(1, 0, 0), AZ = V(0, 0, 1);
@@ -11,8 +12,8 @@ const ease = (t) => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t)), lerp
 const GREEN = 0x2ee66f, HOT = 0xff3355, BLUE = 0x3fa9ff, RED = 0xff3b22;
 const MUS = ['pecs', 'delts', 'triceps', 'biceps', 'lats', 'traps', 'blades', 'abs', 'lowback', 'glutes', 'quads', 'hams', 'calves', 'forearms', 'feet', 'shorts'];
 let dataP = null;
-function loadBody(url) {
-  return dataP || (dataP = fetch(url).then((r) => { if (!r.ok) throw new Error('body ' + r.status); return r.arrayBuffer(); }).then((ab) => {
+function loadBody() {
+  return dataP || (dataP = new Promise((r) => setTimeout(r, 0)).then(() => { const ab = BODY.slice().buffer;
     const n = new DataView(ab).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))), g = new THREE.BufferGeometry(); let o = 4 + n; const pad = (b) => (b + 3) & ~3;
     const p = new Int16Array(ab, o, m.n * 3), P = new Float32Array(m.n * 3); for (let i = 0; i < P.length; i++) P[i] = p[i] / 32767 * m.s; o += pad(m.n * 6);
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(ab, o, m.t * 3), 1)); o += pad(m.t * 6); g.setAttribute('position', new THREE.BufferAttribute(P, 3));
@@ -151,7 +152,7 @@ export function mountBody(host, cfg, onStep) {
   const tags = {}; const tag = (txt, col, pos, size) => { const k = txt + col; if (!tags[k]) { tags[k] = textSprite(txt, col, size || 0.075); ov.add(tags[k]); } const t = tags[k]; t.visible = true; t.position.copy(pos); return t; };
   let F = null;
   function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } const ro = new ResizeObserver(size); ro.observe(host); size();
-  loadBody(cfg.data || 'body3d.bin').then((d) => { if (S.dead) return; F = new Figure(d); sc.add(F.mesh, F.pre); S.ready = true; host.setAttribute('data-ready', '1'); }).catch((e) => { console.error(e); host.setAttribute('data-failed', '1'); });
+  loadBody().then((d) => { if (S.dead) return; F = new Figure(d); sc.add(F.mesh, F.pre); S.ready = true; host.setAttribute('data-ready', '1'); }).catch((e) => { console.error(e); host.setAttribute('data-failed', '1'); });
 
   /* ---- poses. r = 0 at the top of the rep, 1 at the bottom. m = modifiers for the lesson being shown ---- */
   const kx = (s) => cfg.bar === 'hex' ? V(0, 0, 1) : V(1, 0, 0).multiplyScalar((s === '.L' ? 1 : -1) * (cfg.grip === 'under' ? -1 : 1)); // index to little finger (thumbs forward on a hex bar)

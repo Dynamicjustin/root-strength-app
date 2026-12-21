@@ -170,7 +170,7 @@ page('Form', 'Form and hand placement', '@keyframes fmIn{from{opacity:0;transfor
   }
   start(mode) { // show the full body guide or the close-up of the hands
     const el = this.el, F = () => window.RS_FORM, x = this.x; clearInterval(this.t); this.f && this.f.end(); this.f = null; el.removeAttribute('data-ready'); el.removeAttribute('data-failed');
-    this.load(() => { if (this.dead || mode !== this.state.mode) return; const cb = (i) => this.setState({ step: i, n: this.state.n + 1 }); this.f = F() && (mode === 'body' ? F().mountBody(el, { ...x.f, ...this.b.cfg, data: 'body3d.bin?v=' + (window.RS_VERSION || '') }, cb) : F().mount(el, x.f, cb)); if (!this.f) { this.setState({ fail: true }); return; }
+    this.load(() => { if (this.dead || mode !== this.state.mode) return; const cb = (i) => this.setState({ step: i, n: this.state.n + 1 }); this.f = F() && (mode === 'body' ? F().mountBody(el, { ...x.f, ...this.b.cfg }, cb) : F().mount(el, x.f, cb)); if (!this.f) { this.setState({ fail: true }); return; }
       this.t = setInterval(() => { if (el.hasAttribute('data-ready')) { clearInterval(this.t); this.setState({ loading: false, play: this.f.playing }); } else if (el.hasAttribute('data-failed')) { clearInterval(this.t); this.setState({ fail: true }); } }, 80); });
   }
   load(cb) { if (window.RS_FORM) return cb(); const s = document.createElement('script'); s.src = 'form3d.js?v=' + (window.RS_VERSION || ''); s.onload = cb; s.onerror = () => this.setState({ fail: true }); document.head.appendChild(s); }
