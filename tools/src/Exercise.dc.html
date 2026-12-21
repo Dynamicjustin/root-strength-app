@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Back squat</title>
+<title>Exercise</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,102 +11,52 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-input{font:600 16px Inter,system-ui,sans-serif}
-input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
-<div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
-<header style="padding: 48px 16px 8px; display: flex; align-items: center; justify-content: space-between">
-<a href="Library.dc.html" aria-label="Back to library" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a>
-<span style="display: flex; align-items: center; gap: 8px; background: #0F2418; border: 1px solid #1F4A31; color: #9BF0BF; font-size: 13px; font-weight: 600; border-radius: 18px; padding: 0 12px; height: 36px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #3DDC84"></span>Live on 2 devices</span>
-<a href="Main.dc.html" style="height: 44px; padding: 0 16px; border-radius: 22px; background: #E0361C; color: #FFFFFF; font-weight: 700; font-size: 14px; text-decoration: none; display: flex; align-items: center">Finish</a>
-</header>
-<section aria-label="How to do it" style="margin: 4px 16px 0; border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse 70% 80% at 50% 60%, rgba(255,60,20,0.35), rgba(0,0,0,0) 70%), #111216; border: 1px solid #23252B">
-<svg id="squat-anim" role="img" aria-label="Animated back squat: sit hips back and down, knees over toes, then stand up" width="358" height="190" viewBox="0 0 200 160" style="display: block">
-<line x1="40" y1="146" x2="160" y2="146" stroke="#2C2E35" stroke-width="2"></line>
-<line x1="100" y1="48" x2="100" y2="92" stroke="#F2F3F5" stroke-width="6" stroke-linecap="round"><animate attributeName="x1" values="100;114;100" dur="2.6s" repeatCount="indefinite"></animate><animate attributeName="y1" values="48;80;48" dur="2.6s" repeatCount="indefinite"></animate><animate attributeName="x2" values="100;82;100" dur="2.6s" repeatCount="indefinite"></animate><animate attributeName="y2" values="92;110;92" dur="2.6s" repeatCount="indefinite"></animate></line>
-<line x1="100" y1="92" x2="100" y2="119" stroke="#FF6A45" stroke-width="6" stroke-linecap="round"><animate attributeName="x1" values="100;82;100" dur="2.6s" repeatCount="indefinite"></animate><animate attributeName="y1" values="92;110;92" dur="2.6s" repeatCount="indefinite"></animate><animate attributeName="x2" values="100;117;100" dur="2.6s" repeatCount="indefinite"></animate><animate attributeName="y2" values="119;114;119" dur="2.6s" repeatCount="indefinite"></animate></line>
-<line x1="100" y1="119" x2="100" y2="146" stroke="#FF6A45" stroke-width="6" stroke-linecap="round"><animate attributeName="x1" values="100;117;100" dur="2.6s" repeatCount="indefinite"></animate><animate attributeName="y1" values="119;114;119" dur="2.6s" repeatCount="indefinite"></animate></line>
-<line x1="100" y1="146" x2="110" y2="146" stroke="#F2F3F5" stroke-width="5" stroke-linecap="round"></line>
-<circle cx="100" cy="33" r="9" fill="#F2F3F5"><animate attributeName="cx" values="100;121;100" dur="2.6s" repeatCount="indefinite"></animate><animate attributeName="cy" values="33;66;33" dur="2.6s" repeatCount="indefinite"></animate></circle>
-<g><animateTransform attributeName="transform" type="translate" values="0 0;14 32;0 0" dur="2.6s" repeatCount="indefinite"></animateTransform>
-<line x1="62" y1="47" x2="138" y2="47" stroke="#C9CDD4" stroke-width="3" stroke-linecap="round"></line>
-<rect x="64" y="35" width="7" height="24" rx="2" fill="#4CB8FF"></rect><rect x="129" y="35" width="7" height="24" rx="2" fill="#4CB8FF"></rect>
-</g>
-</svg>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
+<header style="padding: 48px 16px 10px; display: flex; align-items: center; gap: 12px"><button type="button" onClick="{{ back }}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; border: 1px solid #2A2C33; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></button><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">{{ x.name }}</h1></header>
+<section aria-label="Demo" style="padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; align-items: stretch">
+<sc-if value="{{ x.hasClip }}"><button type="button" onClick="{{ zoom }}" aria-label="Expand the animation" style="position: relative; padding: 0; border: 1px solid #2A2C33; border-radius: 18px; overflow: hidden; background: #000; cursor: pointer; aspect-ratio: 4 / 3.4"><video ref="{{ x.vid }}" src="{{ x.big }}" poster="{{ x.poster }}" muted loop playsinline tabindex="-1" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none"></video><span style="position: absolute; left: 8px; bottom: 8px; padding: 5px 10px; border-radius: 13px; background: rgba(8,9,11,0.8); color: #fff; font: 600 12px Inter, system-ui, sans-serif">Tap to expand</span></button></sc-if>
+<sc-if value="{{ x.noClip }}"><div style="border: 1px solid #2A2C33; border-radius: 18px; background: #121317; aspect-ratio: 4 / 3.4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #C4C8D0; font-size: 13px; text-align: center; padding: 10px; box-sizing: border-box"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 40 40" fill="none" stroke="{{ x.tone }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ x.icon }}"></path></svg>{{ noClipText }}</div></sc-if>
+<dl style="margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px"><sc-for list="{{ facts }}" as="f"><div style="display: flex; flex-direction: column; gap: 1px"><dt style="font-size: 12px; color: #A3A8B3">{{ f.k }}</dt><dd style="margin: 0; font-size: 14px; font-weight: 700; line-height: 1.3">{{ f.v }}</dd></div></sc-for></dl>
 </section>
-<section style="padding: 14px 20px 0; display: flex; flex-direction: column; gap: 6px">
-<h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Back Squat</h1>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C4C8D0">Bar on upper back, feet shoulder-width. Sit hips back and down until thighs are level, knees track over toes, drive up through mid-foot.</p>
-</section>
-<section aria-label="Sets" style="padding: 14px 20px 0; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; justify-content: space-between">
-<div role="group" aria-label="Track by" style="display: flex; background: #16171B; border-radius: 12px; padding: 3px">
-<button type="button" onClick="{{ useReps }}" aria-pressed="{{ repsOn }}" style="height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: {{ repsBg }}; color: {{ repsFg }}; font: 700 13px Inter, system-ui, sans-serif; cursor: pointer">Weight × reps</button>
-<button type="button" onClick="{{ useTime }}" aria-pressed="{{ timeOn }}" style="height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: {{ timeBg }}; color: {{ timeFg }}; font: 700 13px Inter, system-ui, sans-serif; cursor: pointer">Time</button>
-</div>
-<span style="font-size: 13px; color: #C4C8D0">Rest 90 s</span>
-</div>
-<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) 72px 72px 44px; gap: 8px; align-items: center; font-size: 12px; font-weight: 700; color: #A3A8B3; letter-spacing: 0.04em">
-<span>SET</span><span>PREVIOUS</span><span style="text-align: center">{{ colA }}</span><span style="text-align: center">{{ colB }}</span><span></span>
-</div>
-<sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
-<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) 72px 72px 44px; gap: 8px; align-items: center; background: {{ r.bg }}; border-radius: 12px; padding: 4px 0">
-<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; text-align: center">{{ r.n }}</span>
-<span style="font-size: 13px; color: #A3A8B3">{{ r.prev }}</span>
-<input type="number" aria-label="{{ r.labelA }}" value="{{ r.a }}" onChange="{{ r.onA }}" style="width: 72px; height: 44px; box-sizing: border-box; text-align: center; background: #1C1D22; border: 1px solid #2E3037; border-radius: 10px; color: #F2F3F5">
-<input type="number" aria-label="{{ r.labelB }}" value="{{ r.b }}" onChange="{{ r.onB }}" style="width: 72px; height: 44px; box-sizing: border-box; text-align: center; background: #1C1D22; border: 1px solid #2E3037; border-radius: 10px; color: #F2F3F5">
-<button type="button" onClick="{{ r.toggle }}" aria-label="{{ r.doneLabel }}" aria-pressed="{{ r.pressed }}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: {{ r.checkBg }}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ r.checkFg }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></button>
-</div>
-</sc-for>
-<button type="button" onClick="{{ addSet }}" style="height: 48px; border-radius: 12px; border: 1px dashed #3A3C44; background: transparent; color: #F2F3F5; font: 700 15px Inter, system-ui, sans-serif; cursor: pointer">+ Add set</button>
-<p style="margin: 0 0 24px; font-size: 13px; color: #A3A8B3">Every change saves instantly and shows on any other phone or iPad signed in to this workout.</p>
-</section>
+<div style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{ x.hasForm }}"><button type="button" onClick="{{ form }}" style="min-height: 54px; box-sizing: border-box; border-radius: 27px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding: 0 20px; background: linear-gradient(180deg, #2E96FF, #0B57B8); color: #fff; border: 0; box-shadow: 0 0 22px rgba(31,143,255,0.4)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12h22"></path><path d="M6 9v6M8 8.5v7M10 9v6M14 9v6M16 8.5v7M18 9v6"></path></svg>Form &amp; Hand Placement</button></sc-if>
+<button type="button" onClick="{{ add }}" style="min-height: 54px; box-sizing: border-box; border-radius: 27px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding: 0 20px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; border: 0; box-shadow: 0 0 22px rgba(255,45,31,0.35)">{{ addLabel }}</button></div>
+<section style="padding: 22px 20px 0"><h2 style="margin: 0 0 10px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">How to do it</h2><ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px"><sc-for list="{{ how }}" as="h"><li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.45; color: #E4E6EA"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1; color: #FF8A5C; width: 14px; flex-shrink: 0">{{ h.n }}</span>{{ h.t }}</li></sc-for></ol></section>
+<section style="padding: 22px 20px 28px"><h2 style="margin: 0 0 10px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Your history</h2><sc-if value="{{ noHist }}"><p style="margin: 0; font-size: 14px; color: #C4C8D0">Nothing logged yet. Your first workout sets the numbers to beat.</p></sc-if><sc-for list="{{ hist }}" as="h"><div style="display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid #1E2025; font-size: 14px"><span style="color: #A3A8B3; flex-shrink: 0">{{ h.d }}</span><span style="text-align: right; font-weight: 600">{{ h.s }}</span></div></sc-for></section>
 </div>
 <dc-import name="TabBar" active="train" hint-size="390px,84px"></dc-import>
+<sc-if value="{{ big.on }}"><div role="dialog" aria-label="{{ big.name }}" style="position: absolute; inset: 0; z-index: 30; background: rgba(4,5,7,0.97); display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 20px 0">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">{{ big.name }}</h2><button type="button" onClick="{{ big.close }}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #3A3C44; background: rgba(8,9,11,0.8); color: #F2F3F5; font: 400 26px/1 Inter, system-ui, sans-serif; cursor: pointer; flex-shrink: 0">×</button></div>
+<video ref="{{ big.vid }}" src="{{ big.src }}" poster="{{ big.poster }}" muted loop playsinline controls style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #000; box-shadow: -20px 0 60px rgba(255,45,31,0.25), 20px 0 60px rgba(31,143,255,0.25)"></video>
+<sc-if value="{{ big.two }}"><div role="group" aria-label="Camera angle" style="display: flex; gap: 8px; padding: 0 20px"><sc-for list="{{ big.angles }}" as="a"><button type="button" onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1px solid {{ a.bd }}; background: {{ a.bg }}; color: {{ a.fg }}; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">{{ a.label }}</button></sc-for></div></sc-if>
+<div style="padding: 0 20px"><button type="button" onClick="{{ big.form }}" style="min-height: 54px; box-sizing: border-box; border-radius: 27px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding: 0 20px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; border: 0; box-shadow: 0 0 22px rgba(255,45,31,0.35); width: 100%"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12h22"></path><path d="M6 9v6M8 8.5v7M10 9v6M14 9v6M16 8.5v7M18 9v6"></path></svg>Form &amp; Hand Placement</button></div>
+</div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function rsV(x) { const c = !!x.clip, X = window.RS_X, bar = 'M4 20h32M9 13v14M13 10v20M31 13v14M27 10v20'; return { id: x.id, name: x.name, meta: x.m, group: x.g, lvl: x.lvl, hasClip: c, noClip: !c, small: c ? X.small(x.clip) : '', big: c ? X.clip(x.clip) : '', poster: c ? X.poster(x.clip) : '', vid: X.play, tone: x.ic ? x.ic[3] : '#FF6A45', icon: x.ic ? 'M' + (x.ic[0] - 3.6) + ' ' + x.ic[1] + 'a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0' + x.ic[2] : bar, hasForm: !!x.f }; }
+function rsBig(c) { const X = window.RS_X, b = c.state.big, x = b && X.get(b); if (!x || !x.clip) return { on: false }; const n = c.state.ang && x.clip2 ? x.clip2 : x.clip;
+  return { on: true, name: x.name, src: X.clip(n), poster: X.poster(n), vid: X.play, two: !!x.clip2, angles: ['Side view', 'Front view'].map((l, i) => { const on = (c.state.ang ? 1 : 0) === i; return { label: l, on: String(on), bd: on ? '#F2F3F5' : '#3A3C44', bg: on ? '#F2F3F5' : 'transparent', fg: on ? '#0B0B0D' : '#F2F3F5', pick: () => c.setState({ ang: i }) }; }),
+    close: () => c.setState({ big: null, ang: 0 }), form: () => rsForm(x.id) }; }
+function rsForm(id) { window.RS_S.nav('ex', id); window.RS_S.nav('formBack', window.location.hash.slice(1) || 'Library'); window.location.hash = 'Form'; }
+function rsOpen(id) { window.RS_S.nav('ex', id); window.RS_S.nav('exBack', window.location.hash.slice(1) || 'Library'); window.location.hash = 'Exercise'; }
 class Component extends DCLogic {
-  constructor(p) {
-    super(p);
-    this.state = { mode: 'reps', sets: [ { a: 60, b: 5, done: true }, { a: 60, b: 5, done: true }, { a: 60, b: 5, done: false } ] };
-  }
-  componentDidMount() {
-    try {
-      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const apply = () => { const s = document.getElementById('squat-anim'); if (!s) return; mq.matches ? s.pauseAnimations() : s.unpauseAnimations(); };
-      apply(); mq.addEventListener('change', apply); this._mq = [mq, apply];
-    } catch (e) {}
-  }
-  componentWillUnmount() { if (this._mq) this._mq[0].removeEventListener('change', this._mq[1]); }
-  edit(i, key, v) { const sets = this.state.sets.slice(); sets[i] = { ...sets[i], [key]: v }; this.setState({ sets }); }
+  constructor(p) { super(p); this.state = { big: null, ang: 0 }; }
   renderVals() {
-    const time = this.state.mode === 'time';
-    const on = { bg: '#F2F3F5', fg: '#0B0B0D' }, off = { bg: 'transparent', fg: '#C4C8D0' };
+    const S = window.RS_S, X = window.RS_X, x = X.get(S.nav('ex')) || X.list[0], u = S.unit(), live = S.read('session', null), me = S.me(), h = ((me && me.hist[x.id]) || []).slice(-6).reverse(), b = S.best(x.id);
+    const one = (q) => x.t ? q.r + ' ' + x.t : S.show(q.w, u) + ' × ' + q.r;
     return {
-      repsOn: time ? 'false' : 'true', timeOn: time ? 'true' : 'false',
-      repsBg: time ? off.bg : on.bg, repsFg: time ? off.fg : on.fg,
-      timeBg: time ? on.bg : off.bg, timeFg: time ? on.fg : off.fg,
-      useReps: () => this.setState({ mode: 'reps' }),
-      useTime: () => this.setState({ mode: 'time' }),
-      colA: time ? 'KG' : 'KG', colB: time ? 'SECS' : 'REPS',
-      addSet: () => { const l = this.state.sets[this.state.sets.length - 1] || { a: 60, b: 5 }; this.setState({ sets: [...this.state.sets, { a: l.a, b: l.b, done: false }] }); },
-      rows: this.state.sets.map((s, i) => ({
-        n: i + 1, a: s.a, b: s.b,
-        prev: time ? '60 kg × 40 s' : '57.5 kg × 5',
-        labelA: 'Set ' + (i + 1) + ' weight in kg',
-        labelB: 'Set ' + (i + 1) + (time ? ' seconds' : ' reps'),
-        onA: (e) => this.edit(i, 'a', e.target.value),
-        onB: (e) => this.edit(i, 'b', e.target.value),
-        toggle: () => this.edit(i, 'done', !s.done),
-        doneLabel: 'Mark set ' + (i + 1) + ' done',
-        pressed: s.done ? 'true' : 'false',
-        bg: s.done ? '#122A1C' : 'transparent',
-        checkBg: s.done ? '#3DDC84' : '#1C1D22',
-        checkFg: s.done ? '#06210F' : '#6B7079'
-      }))
+      x: rsV(x), back: () => { window.location.hash = S.nav('exBack') === 'Workout' ? 'Workout' : S.nav('exBack') === 'Program' ? 'Program' : 'Library'; }, zoom: () => this.setState({ big: x.id, ang: 0 }), form: () => rsForm(x.id),
+      noClipText: x.f ? 'Demo clip coming soon. The 3D form guide is ready.' : x.g,
+      facts: [['Works', x.m], ['Level', x.lvl], ['Best', b && !x.t ? S.show(b, u) + ' ' + u : 'Not set yet']].map(([k, v]) => ({ k, v })),
+      how: x.how.map((t, i) => ({ n: i + 1, t })), noHist: !h.length, hist: h.map(e => ({ d: new Date(e.d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), s: e.sets.map(one).join(',  ') })),
+      addLabel: live ? 'Add to my workout' : 'Start with this',
+      add: () => { S.sound.wake(); const it = { id: x.id, sets: 3, reps: x.t ? 1 : 8, rest: 90 }; if (live) { live.ex.push({ id: x.id, rest: 90, goal: it.reps, sets: [0, 1, 2].map(() => ({ w: '', r: '', done: false })) }); S.write('session', live); } else S.start(x.name, [it], null); window.location.hash = 'Workout'; },
+      big: rsBig(this)
     };
   }
 }

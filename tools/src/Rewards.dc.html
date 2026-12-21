@@ -26,7 +26,7 @@ body{margin:0}
 <section aria-label="Your tier" style="padding: 52px 20px 18px; background: radial-gradient(ellipse 85% 55% at 50% 36%, {{ sel.glow }} 0%, rgba(0,0,0,0) 72%); display: flex; flex-direction: column; align-items: center; gap: 8px">
 <div style="align-self: stretch; display: flex; align-items: center; justify-content: space-between">
 <h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Rewards</h1>
-<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #F5C451; border: 1px solid #5A4415; background: #1A140A; border-radius: 14px; padding: 6px 10px">CYCLE 1 · PRESTIGE 0</span>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #F5C451; border: 1px solid #5A4415; background: #1A140A; border-radius: 14px; padding: 6px 10px">CYCLE {{ cyc }} · PRESTIGE {{ prest }}</span>
 </div>
 <div style="position: relative; width: 230px; height: 230px; display: flex; align-items: center; justify-content: center; margin-top: 4px">
 <span aria-hidden="true" class="rs-pulse" style="position: absolute; inset: 0; border-radius: 115px; background: radial-gradient(circle, {{ sel.glow }} 0%, rgba(0,0,0,0) 68%)"></span>
@@ -34,16 +34,16 @@ body{margin:0}
 <canvas ref="{{ heroCv }}" aria-hidden="true" style="position: absolute; left: -20px; top: -20px; width: 270px; height: 270px; pointer-events: none"></canvas>
 </div>
 <span style="font-family: Cinzel, Georgia, serif; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: {{ sel.tone }}">{{ sel.caption }}</span>
-<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">2,480 pts</span>
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">{{ ptsTxt }} pts</span>
 <span style="font-size: 14px; color: #E4E6EA">{{ sel.note }}</span>
 <div style="width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
-<div style="height: 10px; border-radius: 5px; background: #24262C; overflow: hidden"><div style="width: 48%; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #A6E34A, #FF5A36)"></div></div>
-<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #C4C8D0"><span>V Ash · 2,000</span><span>VI Maple · 3,000</span></div>
+<div style="height: 10px; border-radius: 5px; background: #24262C; overflow: hidden"><div style="width: {{ barW }}; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #A6E34A, #FF5A36)"></div></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #C4C8D0"><span>{{ barA }}</span><span>{{ barB }}</span></div>
 </div>
 </section>
 
 <section aria-label="The 8 tree tiers" style="padding: 8px 0 4px; display: flex; flex-direction: column; gap: 10px">
-<div style="padding: 0 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 19px; letter-spacing: 0.04em; color: #F5C451">The 8 Tree Tiers</h2><span style="font-size: 13px; color: #A3A8B3">5 of 8 · tap a coin</span></div>
+<div style="padding: 0 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 19px; letter-spacing: 0.04em; color: #F5C451">The 8 Tree Tiers</h2><span style="font-size: 13px; color: #A3A8B3">{{ ofEight }} of 8 · tap a coin</span></div>
 <div ref="{{ gridRef }}" style="position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 8px; padding: 2px 20px 8px">
 <sc-for list="{{ tiers }}" as="t" hint-placeholder-count="8">
 <button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" aria-label="{{ t.label }}" style="min-width: 0; padding: 8px 2px 10px; border-radius: 18px; border: 2px solid {{ t.border }}; background: {{ t.bg }}; color: #F2F3F5; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; font-family: Inter, system-ui, sans-serif">
@@ -58,7 +58,7 @@ body{margin:0}
 </section>
 
 <section aria-label="Prestige" style="margin: 10px 20px 0; padding: 16px; border-radius: 18px; background: linear-gradient(160deg, #1A140A, #0D0E11 60%); border: 1px solid #4A3912; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 18px; color: #F5C451">Prestige</h2><span style="font-size: 13px; font-weight: 700; color: #E9D7A6">0 of 8 tokens</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 18px; color: #F5C451">Prestige</h2><span style="font-size: 13px; font-weight: 700; color: #E9D7A6">{{ prest }} of 8 tokens</span></div>
 <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{ tokens }}" as="k" hint-placeholder-count="8">
 <span aria-label="{{ k.label }}" style="height: 40px; display: flex; align-items: center; justify-content: center; clip-path: polygon(50% 0, 100% 18%, 100% 62%, 50% 100%, 0 62%, 0 18%); background: {{ k.bg }}; color: {{ k.fg }}; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 12px">{{ k.roman }}</span>
@@ -80,8 +80,8 @@ body{margin:0}
 <div style="background: #15161A; border-radius: 12px; padding: 8px 4px"><div style="font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 20px; color: #F5C451">64</div><div style="font-size: 11px; color: #A3A8B3; font-weight: 600">TOTAL LEVELS</div></div>
 </div>
 <div style="width: 100%; display: flex; flex-direction: column; gap: 6px">
-<div style="height: 8px; border-radius: 4px; background: #24262C; overflow: hidden"><div style="width: 8%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #E9A84A, #F5C451)"></div></div>
-<span style="font-size: 12px; font-weight: 600; color: #C4C8D0">Level 5 of 64</span>
+<div style="height: 8px; border-radius: 4px; background: #24262C; overflow: hidden"><div style="width: {{ lvlW }}; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #E9A84A, #F5C451)"></div></div>
+<span style="font-size: 12px; font-weight: 600; color: #C4C8D0">Level {{ lvl }} of 64</span>
 </div>
 </section>
 
@@ -179,7 +179,7 @@ function rsFit(cv, w, h) { const d = 2, W = Math.round(w * d), H = Math.round(h 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { pub: true, sel: 'ash' };
+    this.state = { pub: true, sel: null };
     this.fx = { gPS: [], hPS: [], hKey: '', hT0: 0, raf: 0, t0: 0, last: 0 };
     this.gridRef = (el) => { this.fx.grid = el; };
     this.gridCv = (el) => { this.fx.gcv = el; };
@@ -246,17 +246,17 @@ class Component extends DCLogic {
     x.globalCompositeOperation = 'source-over';
   }
   renderVals() {
-    const PTS = 2480;
+    const S = window.RS_S, M = S && S.me(), I = S ? S.info(M ? M.points : 0) : { inCycle: 0, prestige: 0, cycle: 1, lvl: 0 }, PTS = I.inCycle;
     const B = '/_blob/';
     const T = [
       { id: 'elm', name: 'Birch', tier: 'Foundation', r: 'I', min: 0, src: B + '92f57202e879caad7db2e852a98bcdf1', tone: '#E8E2B0', glow: 'rgba(232,226,176,0.45)' },
-      { id: 'poplar', name: 'Poplar', tier: 'Growth', r: 'II', min: 500, src: B + 'fa84c33879bde65c6a029dc8d9857b0a', tone: '#F2C14E', glow: 'rgba(242,193,78,0.45)' },
-      { id: 'pine', name: 'Willow', tier: 'Discipline', r: 'III', min: 1000, src: B + '81ba67ae6c69c9cb5b2f3f4f6b5b2c8e', tone: '#9BE04A', glow: 'rgba(150,224,74,0.45)' },
-      { id: 'spruce', name: 'Spruce', tier: 'Consistency', r: 'IV', min: 1500, src: B + '1136786e99955c21362c02776992450b', tone: '#6FCBFF', glow: 'rgba(46,168,255,0.5)' },
+      { id: 'poplar', name: 'Poplar', tier: 'Growth', r: 'II', min: 250, src: B + 'fa84c33879bde65c6a029dc8d9857b0a', tone: '#F2C14E', glow: 'rgba(242,193,78,0.45)' },
+      { id: 'pine', name: 'Willow', tier: 'Discipline', r: 'III', min: 650, src: B + '81ba67ae6c69c9cb5b2f3f4f6b5b2c8e', tone: '#9BE04A', glow: 'rgba(150,224,74,0.45)' },
+      { id: 'spruce', name: 'Spruce', tier: 'Consistency', r: 'IV', min: 1200, src: B + '1136786e99955c21362c02776992450b', tone: '#6FCBFF', glow: 'rgba(46,168,255,0.5)' },
       { id: 'ash', name: 'Ash', tier: 'Performance', r: 'V', min: 2000, src: B + '0fb1c5f840b3bd7a58cd55229226851a', tone: '#B6EA5A', glow: 'rgba(160,226,60,0.5)' },
       { id: 'maple', name: 'Maple', tier: 'Resilience', r: 'VI', min: 3000, src: B + '351aec00c050f8ee0fbaab49bca1d42d', tone: '#FF6A45', glow: 'rgba(255,80,30,0.55)' },
-      { id: 'oak', name: 'Oak', tier: 'Mastery', r: 'VII', min: 4500, src: B + '7aca924c3b0ca9e3963071843a53cc46', tone: '#E9A84A', glow: 'rgba(233,168,74,0.5)' },
-      { id: 'cedar', name: 'Cedar', tier: 'Elite', r: 'VIII', min: 6500, src: B + 'd664a9e6ef0dae024e6b87be4638ab31', tone: '#B38CFF', glow: 'rgba(150,100,255,0.55)' }
+      { id: 'oak', name: 'Oak', tier: 'Mastery', r: 'VII', min: 4300, src: B + '7aca924c3b0ca9e3963071843a53cc46', tone: '#E9A84A', glow: 'rgba(233,168,74,0.5)' },
+      { id: 'cedar', name: 'Cedar', tier: 'Elite', r: 'VIII', min: 5900, src: B + 'd664a9e6ef0dae024e6b87be4638ab31', tone: '#B38CFF', glow: 'rgba(150,100,255,0.55)' }
     ];
     const fmt = (n) => n.toLocaleString('en-US');
     const tierOf = (p) => T.filter(t => p >= t.min).pop();
@@ -265,9 +265,9 @@ class Component extends DCLogic {
     const sLocked = PTS < s.min;
     const pub = this.state.pub;
     const nxt = T[T.indexOf(s) + 1];
-    const p = sLocked ? 0 : (s.id === cur.id && nxt) ? Math.min(1, (PTS - s.min) / (nxt.min - s.min)) : 1;
+    const p = sLocked ? 0 : s.id === cur.id ? Math.min(1, (PTS - s.min) / ((nxt ? nxt.min : 7800) - s.min)) : 1;
     const ci = T.indexOf(cur), cn = T[ci + 1];
-    this.curIdx = ci; this.curP = cn ? Math.min(1, (PTS - cur.min) / (cn.min - cur.min)) : 1;
+    this.curIdx = ci; this.curP = Math.min(1, (PTS - cur.min) / ((cn ? cn.min : 7800) - cur.min));
     this.heroP = p; this.heroKey = s.id;
     const goals = [
       { name: '30 sauna visits', pts: 500, done: 23, of: 30, note: '23 of 30 visits · 10 and 20 already earned', c: '#FF8A2A' },
@@ -275,9 +275,11 @@ class Component extends DCLogic {
       { name: 'Lose 5 kg', pts: 400, done: 3.2, of: 5, note: '3.2 kg down since October', c: '#4CB8FF' },
       { name: 'Run 25 km this week', pts: 120, done: 18.4, of: 25, note: '18.4 of 25 km', c: '#7EE2A8' }
     ];
-    const people = [['Marcus T.', 3120, 1], ['Dana R.', 2905, 0], [rsMe().short + ' (you)', 2480, 0], ['Kyle B.', 2210, 0], ['Sasha L.', 1985, 2], ['Jordan K.', 1540, 0]];
+    const people = [['Marcus T.', 3120, 1], ['Dana R.', 2905, 0], [rsMe().short + ' (you)', PTS, I.prestige], ['Kyle B.', 2210, 0], ['Sasha L.', 1985, 2], ['Jordan K.', 1540, 0]];
+    people.sort((a, b) => b[1] - a[1]);
     const shown = pub ? people : people.filter(p => !p[0].includes('you'));
     return {
+      cyc: I.cycle, prest: I.prestige, ptsTxt: fmt(PTS), lvl: I.lvl, lvlW: Math.max(0.5, I.lvl / 64 * 100) + '%', ofEight: ci + 1, barW: Math.max(1, this.curP * 100) + '%', barA: cur.r + ' ' + cur.name + ' · ' + fmt(cur.min), barB: cn ? cn.r + ' ' + cn.name + ' · ' + fmt(cn.min) : 'Prestige · 7,800',
       gridRef: this.gridRef, gridCv: this.gridCv, heroCv: this.heroCv,
       sel: {
         src: s.src, glow: s.glow, tone: s.tone,
@@ -295,7 +297,7 @@ class Component extends DCLogic {
           border: on ? t.tone : isCur ? '#3A3C44' : 'transparent', bg: on ? '#15161A' : 'transparent',
           labelColor: locked ? '#8B909A' : t.tone, pick: () => this.setState({ sel: t.id }) };
       }),
-      tokens: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'].map(r => ({ roman: r, label: 'Prestige token ' + r + ', not yet earned', bg: '#24201A', fg: '#7A6A45' })),
+      tokens: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'].map(r => ({ roman: r, label: 'Prestige token ' + r + ', ' + (['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'].indexOf(r) < I.prestige ? 'earned' : 'not yet earned'), bg: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'].indexOf(r) < I.prestige ? '#F5C451' : '#24201A', fg: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'].indexOf(r) < I.prestige ? '#1A1204' : '#7A6A45' })),
       pubOn: pub ? 'true' : 'false', togglePub: () => this.setState({ pub: !pub }),
       swBg: pub ? '#E0361C' : '#3A3C44', swJustify: pub ? 'flex-end' : 'flex-start',
       pubNote: pub ? 'Others can see your name and points' : 'Private · only you see your points',

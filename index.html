@@ -42,10 +42,7 @@ a{color:#FF8A5C}
 </style>
 <style data-screen="Library">
 input::placeholder{color:#8B909A}
-</style>
-<style data-screen="Exercise">
-input{font:600 16px Inter,system-ui,sans-serif}
-input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=search]::-webkit-search-cancel-button{filter:invert(1)}
 </style>
 <style data-screen="Music">
 input[type=range]{accent-color:#FF5A36}
@@ -86,6 +83,10 @@ input{font:600 17px Inter,system-ui,sans-serif}
 <style data-screen="Welcome">
 .rs-field:focus{border-color:#FF5A36;outline:none;box-shadow:0 0 0 3px rgba(255,90,54,0.3)}
 </style>
+<style data-screen="Path">
+@keyframes ptA{from{opacity:0;transform:translateY(14px)}}.pt1{animation:ptA .5s ease both}.pt2{animation:ptA .5s ease .12s both}
+@media (prefers-reduced-motion: reduce){.pt1,.pt2{animation:none}}
+</style>
 <style data-screen="Species">
 .rs-field:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
 @keyframes rsInA{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:none}}
@@ -123,9 +124,41 @@ input[type=range]{accent-color:#F5C451}
 .gsA{animation:gsInA .4s ease}.gsB{animation:gsInB .4s ease}
 @media (prefers-reduced-motion: reduce){.gsA,.gsB{animation:none}}
 </style>
+<style data-screen="Form">
+@keyframes fmIn{from{opacity:0;transform:translateY(6px)}}
+.fmA{animation:fmIn .35s ease}.fmB{animation:fmIn .35s ease .001s}
+@media (prefers-reduced-motion: reduce){.fmA,.fmB{animation:none}}
+</style>
+<style data-screen="Builder">
+.rs-field:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
+</style>
+<style data-screen="Workout">
+.wk input::placeholder{color:#777C87;opacity:1;font-weight:600}
+.wk input:focus{outline:none;border-color:#FF5A36!important;box-shadow:0 0 0 3px rgba(255,90,54,.3)}
+@keyframes wkOk{0%{transform:scale(1)}35%{transform:scale(1.025);box-shadow:0 0 26px rgba(61,220,132,.75)}100%{transform:scale(1)}}
+.wkOk{animation:wkOk .5s ease}
+@keyframes wkRing{0%,100%{background:#3A120B}50%{background:#E0361C}}
+.wkRing{animation:wkRing .5s ease 5}
+@media (prefers-reduced-motion: reduce){.wkOk,.wkRing{animation:none}}
+</style>
+<style data-screen="Victory">
+@keyframes vcShake{0%{transform:none}10%{transform:translate(-1px,1px)}30%{transform:translate(2px,-1px) rotate(.2deg)}45%{transform:translate(-3px,2px) rotate(-.3deg)}58%{transform:translate(5px,-3px) rotate(.5deg)}68%{transform:translate(-7px,4px) rotate(-.8deg)}76%{transform:translate(9px,-6px) rotate(1deg)}84%{transform:translate(-11px,7px) rotate(-1.2deg) scale(1.02)}92%{transform:translate(12px,-8px) rotate(1.3deg) scale(1.04)}100%{transform:scale(1.07)}}
+.vcShake{animation:vcShake 1.9s linear forwards}
+@keyframes vcFlash{0%{opacity:1}100%{opacity:0}}.vcFlash{animation:vcFlash .9s ease-out forwards}
+@keyframes vcPop{0%{opacity:0;transform:scale(.4) translateY(50px)}55%{opacity:1;transform:scale(1.07) translateY(-6px)}100%{opacity:1;transform:none}}.vcPop{animation:vcPop .8s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes vcUp{from{opacity:0;transform:translateY(16px)}}.vcUp{animation:vcUp .5s ease both}
+@media (prefers-reduced-motion: reduce){.vcShake,.vcFlash,.vcPop,.vcUp{animation:none}.vcFlash{opacity:0}}
+</style>
+<style data-screen="Admin">
+.rs-field:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
+input::placeholder{color:#8B909A}
+</style>
 <style data-screen="AvatarFigure" data-shared="1">
 .zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
 @media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
+</style>
+<style data-screen="ExPicker" data-shared="1">
+input::placeholder{color:#8B909A}
 </style>
 </head>
 <body>
@@ -136,9 +169,12 @@ input[type=range]{accent-color:#F5C451}
 <button type="button" id="rs-install-go" hidden>Install</button>
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
-<script src="guardians.js?v=20261220134253"></script>
-<script src="screens.js?v=20261220134253"></script>
-<script src="engine.js?v=20261220134253"></script>
+<script src="guardians.js?v=20261221150443"></script>
+<script src="exercises.js?v=20261221150443"></script>
+<script src="store.js?v=20261221150443"></script>
+<script src="victory.js?v=20261221150443"></script>
+<script src="screens.js?v=20261221150443"></script>
+<script src="engine.js?v=20261221150443"></script>
 <script>
 (function () {
   var bar = document.getElementById('rs-install'), go = document.getElementById('rs-install-go'), x = document.getElementById('rs-install-x'), msg = document.getElementById('rs-install-msg'), deferred = null;
@@ -147,7 +183,7 @@ input[type=range]{accent-color:#F5C451}
   try { dismissed = localStorage.getItem('rootStrength.installDismissed') === '1'; } catch (e) {}
   if (dismissed && !forced) return;
   var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var place = function () { bar.classList.toggle('top', location.hash === '#Welcome'); };
+  var place = function () { bar.classList.toggle('top', /^#(Welcome|Workout|Victory|Builder|Form|Path)$/.test(location.hash)); };
   var show = function () { place(); bar.hidden = false; };
   window.addEventListener('hashchange', place);
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; go.hidden = false; show(); });

@@ -28,7 +28,7 @@ a{color:#FF8A5C}
 </div>
 <div style="display: flex; gap: 8px">
 <a href="Music.dc.html" aria-label="Gym music" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; border: 1px solid #2A2C33; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></a>
-<a href="Guardian.dc.html" aria-label="My Guardian" style="width: 44px; height: 44px; display: block; border-radius: 22px"><dc-import name="GuardianBadge" size="{{ 44 }}" hint-size="44px,44px"></dc-import></a>
+<a href="{{ gHref }}" aria-label="My profile" style="width: 44px; height: 44px; display: block; border-radius: 22px"><dc-import name="GuardianBadge" size="{{ 44 }}" hint-size="44px,44px"></dc-import></a>
 </div>
 </div>
 <div style="position: relative; width: 320px; align-self: center; margin: 4px 0 2px">
@@ -38,17 +38,18 @@ a{color:#FF8A5C}
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
 <h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: 0.01em">{{ greeting }}</h1>
-<p style="margin: 0; font-size: 14px; color: #C4C8D0">12-day streak · Tier V Ash · Performance</p>
+<p style="margin: 0; font-size: 14px; color: #C4C8D0">{{ sub }}</p>
 </div>
 <a href="Rewards.dc.html" style="text-decoration: none; color: #F2F3F5; background: #121317; border: 1px solid #2A2C33; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: baseline; justify-content: space-between">
 <span style="font-size: 13px; color: #C4C8D0">Your points</span>
-<span style="font-size: 13px; color: #FF8A5C; font-weight: 600">520 to Maple</span>
+<span style="font-size: 13px; color: #FF8A5C; font-weight: 600">{{ toNext }}</span>
 </div>
-<div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">2,480</div>
-<div style="height: 8px; border-radius: 4px; background: #24262C; overflow: hidden"><div style="width: 83%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #E0361C, #FF8A2A)"></div></div>
+<div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">{{ pts }}</div>
+<div style="height: 8px; border-radius: 4px; background: #24262C; overflow: hidden"><div style="width: {{ ptsPct }}; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #E0361C, #FF8A2A)"></div></div>
 </a>
 </header>
+<sc-if value="{{ gift.on }}"><section aria-label="Gift" style="padding: 0 20px 12px"><button type="button" onClick="{{ gift.ok }}" style="width: 100%; text-align: left; border-radius: 18px; border: 1px solid #F5C451; background: linear-gradient(120deg, #3A2808, #14100A); color: #F2F3F5; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-family: Inter, system-ui, sans-serif"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 23px; line-height: 1.05; color: #F5C451">{{ gift.what }}</span><span style="font-size: 14px; line-height: 1.4; color: #EBDDB8">{{ gift.why }}</span></span><span style="font-weight: 700; font-size: 14px; color: #F5C451">Thanks</span></button></section></sc-if>
 <section aria-label="Quick actions" style="padding: 4px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <a href="Library.dc.html" style="text-decoration: none; color: #FFFFFF; background: linear-gradient(140deg, #E0361C, #A3170A); border-radius: 16px; padding: 14px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between">
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"></path></svg>
@@ -67,8 +68,8 @@ a{color:#FF8A5C}
 <span style="display: flex; flex-direction: column"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">18.4 km</span><span style="font-size: 13px; color: #C4C8D0">This week · log a run</span></span>
 </a>
 </section>
-<section aria-label="My Guardian" style="padding: 18px 20px 0">
-<a href="Guardian.dc.html" style="text-decoration: none; color: #F2F3F5; background: radial-gradient(ellipse 60% 120% at 0% 50%, {{ gGlow }}, rgba(0,0,0,0) 70%), #121317; border: 1px solid {{ gRing }}; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 14px">
+<section aria-label="Who levels up with me" style="padding: 18px 20px 0">
+<a href="{{ gHref }}" style="text-decoration: none; color: #F2F3F5; background: radial-gradient(ellipse 60% 120% at 0% 50%, {{ gGlow }}, rgba(0,0,0,0) 70%), #121317; border: 1px solid {{ gRing }}; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 14px">
 <dc-import name="GuardianBadge" size="{{ 64 }}" hint-size="64px,64px"></dc-import>
 <div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: {{ gCol }}">{{ gKick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1">{{ gName }}</span>
 <span style="height: 6px; border-radius: 3px; background: #24262C; overflow: hidden; margin-top: 4px"><span style="display: block; height: 100%; width: {{ gPct }}; background: {{ gCol }}; border-radius: 3px"></span></span>
@@ -100,6 +101,7 @@ a{color:#FF8A5C}
 </div>
 <p style="margin: 0; font-size: 12px; color: #A3A8B3">Sample names and points. Only members who turn on "Show me on leaderboards" appear here.</p>
 </section>
+<div style="padding: 0 20px 26px; display: flex; justify-content: center"><a href="Admin.dc.html" style="min-height: 44px; padding: 0 26px; border-radius: 22px; border: 1px solid #2A2C33; color: #A3A8B3; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Admin</a></div>
 </div>
 <dc-import name="TabBar" active="home" hint-size="390px,84px"></dc-import>
 </div>
@@ -202,7 +204,9 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     if (window.RS_APP && rsMe().sample) { window.location.hash = 'Welcome'; return; }
-    if (window.RS_APP && window.RS_G && !window.RS_G.load()) { window.location.hash = 'Species'; return; }
+    const mm = window.RS_S && window.RS_S.me();
+    if (window.RS_APP && mm && !mm.path) { window.location.hash = 'Path'; return; }
+    if (window.RS_APP && mm && mm.path === 'guardian' && window.RS_G && !window.RS_G.load()) { window.location.hash = 'Species'; return; }
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.em.still = true; this.em.to = setTimeout(() => this.drawLeaves(0, 16), 400); return; }
     this.em.raf = requestAnimationFrame(this.frame);
   }
@@ -330,18 +334,22 @@ class Component extends DCLogic {
     const GG = window.RS_G, gg = GG && GG.load(), gsp = gg && GG.SPECIES[gg.sp], gcol = gg ? GG.color(gg) : '#F5C451', gnx = gg && GG.next(gg.lvl);
     const gv = gg ? { gCol: gcol, gGlow: gcol + '33', gRing: gcol + '66', gKick: (gsp.n + ' · ' + GG.STAGE_NAMES[gg.form] + ' · Level ' + gg.lvl).toUpperCase(), gName: gg.name, gPct: GG.pct(gg.lvl), gNext: gnx ? gnx.left + ' level' + (gnx.left > 1 ? 's' : '') + ' to ' + GG.STAGE_NAMES[gnx.form] : 'Crowned · final form' }
       : { gCol: gcol, gGlow: 'rgba(245,196,81,0.2)', gRing: '#2A2C33', gKick: 'YOUR GUARDIAN', gName: 'Choose your Guardian', gPct: '0%', gNext: 'Pick a tree species to grow with you' };
+    const S = window.RS_S, M = S && S.me(), I = S ? S.info(M ? M.points : 0) : null, isAv = !!M && M.path === 'avatar', gf = S ? S.gifts() : [];
+    if (isAv) Object.assign(gv, { gCol: I.t.c, gGlow: I.t.c + '33', gRing: I.t.c + '66', gKick: 'Tier ' + I.t.r + ' · ' + I.t.word, gName: I.t.name + ' coin', gPct: Math.round(I.pct * 100) + '%', gNext: I.left.toLocaleString('en-US') + ' points to ' + I.next });
     const rows = [
       ['Marcus T.', 'MT', 3120, '#B2361F'],
       ['Dana R.', 'DR', 2905, '#1C6FD1'],
-      [me.short + ' (you)', me.initials, 2480, '#E0361C'],
+      [me.short + ' (you)', me.initials, I ? I.pts : 0, '#E0361C'],
       ['Kyle B.', 'KB', 2210, '#4B5563'],
       ['Sasha L.', 'SL', 1985, '#0E7C66']
     ];
     return {
-      ...gv,
+      ...gv, gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
+      sub: I ? 'Tier ' + I.t.r + ' ' + I.t.name + ' · ' + I.t.word + (M && M.workouts ? ' · ' + M.workouts + ' workout' + (M.workouts > 1 ? 's' : '') : '') : '', pts: I ? I.pts.toLocaleString('en-US') : '0', ptsPct: I ? Math.max(1, Math.round(I.pct * 100)) + '%' : '0%', toNext: I ? I.left.toLocaleString('en-US') + ' to ' + I.next : '',
+      gift: gf.length ? { on: true, what: 'You got ' + gf.map(l => S.say(l.kind, l.n)).slice(0, 3).join(' + '), why: 'From Root Strength: ' + (gf[0].why || 'enjoy') + '.', ok: () => { S.giftsSeen(); S.sound.wake(); S.sound.chime(); this.forceUpdate(); } } : { on: false },
       greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
       logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, logoOp: this.state.fire ? 0 : 1,
-      board: rows.map((r, i) => ({
+      board: rows.sort((a, b) => b[2] - a[2]).map((r, i) => ({
         rank: i + 1, name: r[0], initials: r[1], pts: r[2].toLocaleString('en-US'), tint: r[3],
         rankColor: i < 3 ? '#FF8A2A' : '#A3A8B3',
         bg: r[0].includes('you') ? '#2A1410' : 'transparent'

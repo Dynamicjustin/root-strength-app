@@ -5,8 +5,8 @@ from html import escape
 
 SRC = os.path.join(os.path.dirname(__file__), 'src')
 OUT = os.path.join(os.path.dirname(__file__), '..')
-SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Species', 'Guardian', 'Guardians']
-COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge']
+SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin']
+COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge', 'ExPicker']
 EXT = {f.split('.')[0]: f for f in os.listdir(os.path.join(OUT, 'assets'))}
 
 
@@ -93,6 +93,9 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
 <script src="guardians.js?v={stamp}"></script>
+<script src="exercises.js?v={stamp}"></script>
+<script src="store.js?v={stamp}"></script>
+<script src="victory.js?v={stamp}"></script>
 <script src="screens.js?v={stamp}"></script>
 <script src="engine.js?v={stamp}"></script>
 <script>
@@ -103,7 +106,7 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
   try {{ dismissed = localStorage.getItem('rootStrength.installDismissed') === '1'; }} catch (e) {{}}
   if (dismissed && !forced) return;
   var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var place = function () {{ bar.classList.toggle('top', location.hash === '#Welcome'); }};
+  var place = function () {{ bar.classList.toggle('top', /^#(Welcome|Workout|Victory|Builder|Form|Path)$/.test(location.hash)); }};
   var show = function () {{ place(); bar.hidden = false; }};
   window.addEventListener('hashchange', place);
   window.addEventListener('beforeinstallprompt', function (e) {{ e.preventDefault(); deferred = e; go.hidden = false; show(); }});
@@ -140,8 +143,8 @@ if ('serviceWorker' in navigator) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'guardians.js', 'screens.js', 'engine.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-         'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())]
+files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'victory.js', 'form3d.js', 'screens.js', 'engine.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+         'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('.webp')]
 sw = '''/* Root Strength service worker: always tries for the newest version first, falls back to the saved copy offline. */
 const CACHE = 'rs-''' + stamp + '''';
 const CORE = ''' + json.dumps(files) + ''';
@@ -149,7 +152,7 @@ self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.headers.has('range') || /\\.mp4($|\\?)/.test(req.url)) return; // videos go straight to the network so iPhones can stream them
   e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res && res.ok && (new URL(req.url).origin === location.origin || req.url.startsWith('https://fonts.'))) {
       const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy));

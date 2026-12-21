@@ -43,7 +43,7 @@ class Component extends DCLogic {
     try { this.mq && this.mq.removeEventListener('change', this.onMotion); } catch (e) {}
   }
   defaultLook() {
-    return { frame: 'masc', skin: '#8D5A3B', face: 'oval', eyeShape: 'almond', eyeColor: '#5A3520', nose: 'broad', lips: 'medium', brows: 'fierce', mouth: 'stern', beard: 'chin', freckles: false, ageLines: false, hairStyle: 'twists', hair: '#17110E', build: 'lean', outfit: 'tee', top: '#F2F0EC', headwear: 'capwrap', hatColor: '#F2A7C3', glasses: 'wire', earrings: 'diamondstud', necklace: 'goldchain', watch: 'none', shoeStyle: 'court', backdrop: 'sand', bottoms: 'joggers', bottomColor: '#1E1F24', shoes: '#F2F0EC', bust: 'medium' };
+    return { frame: 'masc', skin: '#8D5A3B', face: 'oval', eyeShape: 'almond', eyeColor: '#5A3520', nose: 'broad', lips: 'medium', brows: 'fierce', mouth: 'stern', beard: 'chin', freckles: false, ageLines: false, hairStyle: 'twists', hair: '#17110E', build: 'lean', outfit: 'tee', top: '#F2F0EC', headwear: 'capwrap', hatColor: '#F2A7C3', glasses: 'wire', earrings: 'diamondstud', necklace: 'goldchain', watch: 'none', gloves: 'none', shoeStyle: 'court', backdrop: 'sand', bottoms: 'joggers', bottomColor: '#1E1F24', shoes: '#F2F0EC', bust: 'medium' };
   }
   renderVals() {
     let saved = null;
@@ -136,10 +136,10 @@ class Component extends DCLogic {
     const LW = [[430, hH * 0.5], [488, hH * 0.5 * thighMul], [566, Math.max(9, hH * 0.27 * thighMul)], [604, Math.max(10, hH * 0.31 * thighMul)], [640, Math.max(6.5, hH * 0.16)]];
     const leg = (side, a, b, out) => { const pts = ys(a, b, 6); const o = pts.map(y => [interp(LC, y) - interp(LW, y) - out, y]); const n = pts.map(y => [Math.min(150.5, interp(LC, y) + interp(LW, y) + out), y]).reverse(); return 'M' + o.concat(n).map(([x, y]) => `${X(side, x)} ${y}`).join(' L') + ' Z'; };
     const footX = interp(LC, 640) - 3, footRX = r(interp(LW, 640) + 9);
-    const skinArms = ['tee', 'tank', 'crop'].includes(s.outfit);
+    const skinArms = ['tee', 'tank', 'crop', 'jersey'].includes(s.outfit);
     const strong = s.build === 'athletic' || s.build === 'muscular';
     const hs = s.hairStyle, hw = s.headwear, hijab = hw === 'hijab';
-    const covered = ['cap', 'capwrap', 'beanie', 'sauna', 'wrap', 'hijab'].includes(hw);
+    const covered = ['cap', 'capwrap', 'snapback', 'beanie', 'sauna', 'wrap', 'hijab'].includes(hw);
     const L = 150 - cw, R = 150 + cw;
 
     const under = [], over = [];
@@ -163,6 +163,7 @@ class Component extends DCLogic {
     const armFill = skinArms ? skin : topFill, armLine = skinArms ? line : topLine;
     under.push(WVL(P(armFull(-1), armFill, armLine, 2.2)), WVR(P(armFull(1), armFill, armLine, 2.2)));
     under.push(WVL(P(ell(handC, 452, handRX, 15), skin, line, 2.2)), WVR(P(ell(m(handC), 452, handRX, 15), skin, line, 2.2)));
+    if (s.gloves === 'lifting') [-1, 1].forEach(sd => { const W = sd < 0 ? WVL : WVR, hc = sd < 0 ? handC : m(handC); under.push(W(P(ell(hc, 448, r(handRX + 0.6), 11.5), '#1E1F24', '#0B0B0D', 1.8)), W(P(`M${r(hc - handRX * 0.6)} 452 L${r(hc + handRX * 0.6)} 452`, 'none', '#3A3D45', 1.4)), W(P(rr(r(hc - handRX - 1), 433, r(handRX * 2 + 2), 8, 3), '#E0361C', '#8E1F0F', 1.4))); });
     under.push(WVR(soft(P(`M${m(dx) - 2} ${sy + 38} Q${m(ob - 6) - 2} 352 ${m(wristO) - 2} 432`, 'none', '#000000', 6, 0.14))));
     // legs and feet
     under.push(P(leg(-1, 430, 640, 0), skin, line, 2.2), P(leg(1, 430, 640, 0), skin, line, 2.2));
@@ -171,7 +172,7 @@ class Component extends DCLogic {
     under.push(P(`M${150 - nw + 1} 181 L${150 + nw - 1} 181 L${150 + nw - 1} 212 Q150 226 ${150 - nw + 1} 212 Z`, skinShade));
     if (s.frame === 'masc') under.push(P('M147 214 Q150 220 153 214', 'none', line, 1.6, 0.45));
     if (strong && !fem) under.push(P(`M${150 - nw + 5} 200 Q144 222 146 238 M${150 + nw - 5} 200 Q156 222 154 238`, 'none', line, 1.6, 0.4));
-    if ((s.build === 'skinny' || s.build === 'lean' || fem) && ['tank', 'crop', 'robe'].includes(s.outfit)) under.push(P(`M${150 - nw + 2} 242 Q${150 - nw - 12} 238 ${150 - nw - 30} 244 M${150 + nw - 2} 242 Q${150 + nw + 12} 238 ${150 + nw + 30} 244`, 'none', line, 1.8, 0.5));
+    if ((s.build === 'skinny' || s.build === 'lean' || fem) && ['tank', 'crop', 'robe', 'jersey'].includes(s.outfit)) under.push(P(`M${150 - nw + 2} 242 Q${150 - nw - 12} 238 ${150 - nw - 30} 244 M${150 + nw - 2} 242 Q${150 + nw + 12} 238 ${150 + nw + 30} 244`, 'none', line, 1.8, 0.5));
     if (s.outfit === 'crop') {
       under.push(soft(P(ell(150, 372, 1.7, 2.6), darken(skin, 0.55), null, 0, 0.7)));
       under.push(P(ell(150, 371.5, 1.5, 2.3), darken(skin, 0.62), null, 0, 0.55));
@@ -180,19 +181,26 @@ class Component extends DCLogic {
     const shoeFns = {
       court: (x, rx) => [P(`M${r(x - rx)} 654 Q${r(x - rx)} 637 ${r(x - rx * 0.55)} 633 L${r(x + rx * 0.55)} 633 Q${r(x + rx)} 637 ${r(x + rx)} 654 Z`, shoe, shoeLine, 1.6), P(rr(r(x - rx - 1.5), 651, r(rx * 2 + 3), 10, 4), '#F7F5F0', '#C9C4BA', 1.4), P(`M${r(x - 4)} 638 L${r(x + 4)} 638 M${r(x - 4)} 642 L${r(x + 4)} 642 M${r(x - rx + 3)} 648 Q${x} 644 ${r(x + rx - 3)} 648`, 'none', shoeLine, 1.4, 0.7)],
       runner: (x, rx) => [P(`M${r(x - rx + 1)} 655 Q${r(x - rx)} 641 ${r(x - rx * 0.5)} 637 L${r(x + rx * 0.5)} 637 Q${r(x + rx)} 641 ${r(x + rx - 1)} 655 Z`, shoe, shoeLine, 1.6), P(rr(r(x - rx - 1), 653, r(rx * 2 + 2), 7, 3), shoe === '#E0361C' ? '#F7F5F0' : '#E0361C'), P(`M${r(x - rx + 3)} 649 Q${x} 643 ${r(x + rx - 3)} 646`, 'none', shoe === '#F2F0EC' ? '#E0361C' : '#F7F5F0', 2.2)],
-      boot: (x, rx) => { const bx = interp(LC, 606), bw = Math.max(rx - 2, interp(LW, 606) + 3), dx2 = x - bx; return [P(`M${r(bx - bw)} 606 L${r(bx + bw)} 606 L${r(x + rx)} 640 Q${r(x + rx + 1)} 652 ${r(x + rx)} 656 L${r(x - rx)} 656 Q${r(x - rx - 1)} 652 ${r(x - rx)} 640 Z`, shoe, shoeLine, 1.6), P(rr(r(bx - bw - 1), 600, r(bw * 2 + 2), 9, 4), darken(shoe, 0.72), shoeLine, 1.4), P(rr(r(x - rx - 1.5), 654, r(rx * 2 + 3), 9, 3), '#3A2A1C'), P(`M${r(bx - 5)} 614 L${r(bx + 5)} 620 M${r(bx + 5)} 614 L${r(bx - 5)} 620 M${r(bx - 5 + dx2 * 0.5)} 626 L${r(bx + 5 + dx2 * 0.5)} 632 M${r(bx + 5 + dx2 * 0.5)} 626 L${r(bx - 5 + dx2 * 0.5)} 632`, 'none', '#E8D3A6', 1.6)]; }
+      boot: (x, rx) => { const bx = interp(LC, 606), bw = Math.max(rx - 2, interp(LW, 606) + 3), dx2 = x - bx; return [P(`M${r(bx - bw)} 606 L${r(bx + bw)} 606 L${r(x + rx)} 640 Q${r(x + rx + 1)} 652 ${r(x + rx)} 656 L${r(x - rx)} 656 Q${r(x - rx - 1)} 652 ${r(x - rx)} 640 Z`, shoe, shoeLine, 1.6), P(rr(r(bx - bw - 1), 600, r(bw * 2 + 2), 9, 4), darken(shoe, 0.72), shoeLine, 1.4), P(rr(r(x - rx - 1.5), 654, r(rx * 2 + 3), 9, 3), '#3A2A1C'), P(`M${r(bx - 5)} 614 L${r(bx + 5)} 620 M${r(bx + 5)} 614 L${r(bx - 5)} 620 M${r(bx - 5 + dx2 * 0.5)} 626 L${r(bx + 5 + dx2 * 0.5)} 632 M${r(bx + 5 + dx2 * 0.5)} 626 L${r(bx - 5 + dx2 * 0.5)} 632`, 'none', '#E8D3A6', 1.6)]; },
+      flipflop: (x, rx) => { const sole = darken(shoe, 0.7); return [P(rr(r(x - rx - 2), 650, r(rx * 2 + 4), 7, 3), sole, edge(sole), 1.4), P(`M${r(x - rx + 2)} 652 Q${r(x - rx)} 641 ${r(x - rx * 0.5)} 637 L${r(x + rx * 0.5)} 637 Q${r(x + rx)} 641 ${r(x + rx - 2)} 652 Z`, skin, line, 1.6), P([-0.6, -0.2, 0.2, 0.6].map(k => circ(r(x + rx * k * 1.15), 651, 2.6)).join(' '), skin, line, 1.1), P(`M${r(x - rx * 0.62)} 648 Q${r(x - rx * 0.2)} 638 ${r(x)} 645 Q${r(x + rx * 0.2)} 638 ${r(x + rx * 0.62)} 648`, 'none', shoe, 3.2)]; }
     };
     const shoeFn = shoeFns[s.shoeStyle || 'court'];
     shoeFn(footX, footRX).forEach(q => under.push(q));
     shoeFn(m(footX), footRX).forEach(q => under.push(q));
     // bottoms
-    const bTop = fem && s.bottoms === 'leggings' ? 382 : 394, bOut = s.bottoms === 'leggings' ? 0.5 : 2;
+    const bTop = fem && s.bottoms === 'leggings' ? 382 : s.bottoms === 'baggy' ? 400 : 394, bOut = s.bottoms === 'leggings' ? 0.5 : s.bottoms === 'baggy' ? 4 : 2;
     const femHem = bTop + 7;
     if (s.outfit !== 'robe') {
       under.push(P(pelvis(bTop, bOut), bc, bLine, 2.2));
       if (s.bottoms === 'leggings') under.push(P(leg(-1, 430, 630, 0.6), bc, bLine, 2.2), P(leg(1, 430, 630, 0.6), bc, bLine, 2.2));
       if (s.bottoms === 'shorts') { const sb = fem ? 496 : 528; under.push(P(leg(-1, 430, sb, 3), bc, bLine, 2.2), P(leg(1, 430, sb, 3), bc, bLine, 2.2)); }
       if (s.bottoms === 'jeans') { under.push(P(leg(-1, 430, 632, 2.5), bc, bLine, 2.2), P(leg(1, 430, 632, 2.5), bc, bLine, 2.2)); under.push(P(`M${r(contour(404))} 404 Q130 406 128 420 M${m(contour(404))} 404 Q170 406 172 420 M${r(interp(LC, 500))} 480 L${r(interp(LC, 620))} 628 M${m(interp(LC, 500))} 480 L${m(interp(LC, 620))} 628`, 'none', '#E3B341', 1.2, 0.7, '2 2')); under.push(P(circ(150, 400, 2.2), '#C9A24A')); }
+      if (s.bottoms === 'baggy') {
+        [-1, 1].forEach(sd => under.push(P(leg(sd, 430, 644, 6.5), bc, bLine, 2.2), P(leg(sd, 590, 648, 10), bc, bLine, 2.2)));
+        under.push(P([604, 618, 632].map(y => `M${r(interp(LC, y) - interp(LW, y) - 9)} ${y} Q${r(interp(LC, y))} ${y + 5} ${r(interp(LC, y) + interp(LW, y) + 6)} ${y - 1} M${m(interp(LC, y) - interp(LW, y) - 9)} ${y} Q${m(interp(LC, y))} ${y + 5} ${m(interp(LC, y) + interp(LW, y) + 6)} ${y - 1}`).join(' '), 'none', bShade, 2.4, 0.8));
+        under.push(P(`M${r(contour(410))} 410 Q130 412 127 428 M${m(contour(410))} 410 Q170 412 173 428`, 'none', '#E3B341', 1.2, 0.7, '2 2'));
+        under.push(P(circ(150, 406, 2.2), '#C9A24A'));
+      }
       if (s.bottoms === 'joggers') { under.push(P(leg(-1, 430, 630, 3.5), bc, bLine, 2.2), P(leg(1, 430, 630, 3.5), bc, bLine, 2.2), P(`${leg(-1, 618, 634, 2.5)} ${leg(1, 618, 634, 2.5)}`, bShade, bLine, 1.8)); }
       under.push(P(`M${r(contour(bTop + 4) - bOut)} ${bTop + 4} Q150 ${bTop + 8} ${m(contour(bTop + 4) - bOut)} ${bTop + 4}`, 'none', bShade, 5));
       under.push(P('M150 440 L150 476', 'none', bLine, 1.6, 0.5));
@@ -204,6 +212,11 @@ class Component extends DCLogic {
       under.push(P(`M${150 - nw - 2} 229 Q150 248 ${150 + nw + 2} 229`, 'none', topLine, 4));
     }
     if (s.outfit === 'tank') under.push(P(tankShape(fem ? femHem : 436, 292), topFill, topLine, 2.2));
+    const jTrim = topFill === '#E0361C' ? '#F2F0EC' : '#E0361C', jb = fem ? femHem + 6 : 452;
+    if (s.outfit === 'jersey') {
+      const jl = sideDown(300, jb, 3, 4);
+      under.push(P(`M${150 - nw - 4} 233 L${150 - nw - 24} 236 Q${xi + 10} ${sy + 24} ${r(contour(300) - 3)} 300 ` + jl.map(p => `L${p[0]} ${p[1]}`).join(' ') + closeUp(jl, jb) + ` L${m(contour(300) - 3)} 300 Q${m(xi + 10)} ${sy + 24} ${150 + nw + 24} 236 L${150 + nw + 4} 233 L150 268 Z`, topFill, topLine, 2.2));
+    }
     if (s.outfit === 'crop') {
       const cb = r(bBy + (fem ? bBr * 0.9 : 14) + 6), hem = cropHem(cb);
       under.push(soft(P(`M${hem.xs} ${cb - 3} ${hem.d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (mm, a, b) => `${a} ${r(+b + 4)}`)}`, 'none', darken(skin, 0.6), 4, 0.45)));
@@ -248,6 +261,12 @@ class Component extends DCLogic {
       if (s.outfit === 'tank' && s.build === 'muscular') under.push(soft(P('M150 300 L150 340', 'none', darken(topFill, 0.6), 2.4, 0.5)));
     }
 
+    if (s.outfit === 'jersey') {
+      under.push(P(`M${150 - nw - 4} 233 L150 268 L${150 + nw + 4} 233`, 'none', jTrim, 5));
+      under.push(P(`M${150 - nw - 24} 236 Q${xi + 10} ${sy + 24} ${r(contour(300) - 3)} 300 M${150 + nw + 24} 236 Q${m(xi + 10)} ${sy + 24} ${m(contour(300) - 3)} 300`, 'none', jTrim, 4.5));
+      under.push(P(`M${r(contour(312) + 1)} 312 L${r(contour(jb - 8) - 1)} ${jb - 6} M${m(contour(312) + 1)} 312 L${m(contour(jb - 8) - 1)} ${jb - 6}`, 'none', jTrim, 4));
+      under.push(P('M134 300 Q134 296 141 296 Q148 296 148 302 Q148 306 134 318 L148 318 M153 297 L166 296 L159 305 Q167 305 167 311 Q167 318 159 318 Q155 318 153 315', 'none', jTrim, 4.2));
+    }
     // jewellery on the body
     if (!hijab && s.necklace && s.necklace !== 'none') {
       const nc = s.necklace === 'silverchain' ? '#D5D9DF' : '#E3B341', drop = s.outfit === 'hoodie' ? 256 : 262;
@@ -396,6 +415,16 @@ class Component extends DCLogic {
       over.push(P(`M168 46 C${R - 4} 56 ${R + 4} 76 ${R + 4} 100 Q180 93 172 93 Q172 66 168 46 Z`, '#000000', null, 0, 0.1));
       over.push(P(circ(150, 41, 4), hatShade, hatLine, 1.6));
     }
+    if (hw === 'snapback') {
+      over.push(P(`M${L - 7} 102 C${L - 9} 50 118 32 150 32 C182 32 ${R + 9} 50 ${R + 7} 102 Z`, hatColor, hatLine, 2.2));
+      over.push(P(`M150 33 L150 100 M${L + 8} 58 Q${L + 2} 80 ${L - 2} 100 M${R - 8} 58 Q${R - 2} 80 ${R + 2} 100`, 'none', hatLine, 1.6, 0.55));
+      over.push(P(circ(150, 33, 4.5), hatShade, hatLine, 1.6));
+      over.push(P(circ(150, 70, 13), '#0E0F12', '#3A3D45', 1.6));
+      over.push(P('M150 59 C141 66 140 76 150 81 Z', '#E0361C'), P('M150 59 C159 66 160 76 150 81 Z', '#1F8FFF'));
+      over.push(P(`M${L - 22} 100 L${R + 22} 100 Q${R + 24} 106 ${R + 18} 112 L${L - 18} 112 Q${L - 24} 106 ${L - 22} 100 Z`, hatShade, hatLine, 2.2));
+      over.push(P(`M${L - 16} 109 L${R + 16} 109`, 'none', darken(hatColor, 0.6), 2, 0.6));
+      over.push(P(circ(R - 2, 105, 4.2), '#E3B341', '#9C7A2A', 1.2));
+    }
     if (hw === 'band') over.push(P(`M${L - 1} 92 Q150 80 ${R + 1} 92 L${R + 1} 103 Q150 91 ${L - 1} 103 Z`, hatColor, hatLine, 2));
     if (hw === 'beanie') {
       over.push(P(`M${L - 4} 104 C${L - 6} 52 120 34 150 34 C180 34 ${R + 6} 52 ${R + 4} 104 Z`, hatColor, hatLine, 2.2));
@@ -452,6 +481,11 @@ class Component extends DCLogic {
         hd.push(P(ell(r(fx), r(fy), r(fr), 13), skin, line, 2.2));
         hd.push(P(ell(r(fx - sd * (fr - 2)), r(fy + 3), 4, 7), skin, line, 1.6));
         hd.push(P(`M${r(fx - fr * 0.55)} ${r(fy - 5)} Q${r(fx)} ${r(fy - 8)} ${r(fx + fr * 0.55)} ${r(fy - 5)}`, 'none', line, 1.3, 0.55));
+      }
+      if (s.gloves === 'lifting') {
+        if (isWave) { const hx = WX + 1, hy = WY - 15, hr = handRX + 2.5; hd.push(P(ell(r(hx), r(hy + 5), r(hr + 0.5), 12), '#1E1F24', '#0B0B0D', 1.8)); }
+        else { const fx = WX, fy = WY - 10, fr = handRX + 2.5; hd.push(P(ell(r(fx), r(fy + 1), r(fr + 0.5), 12), '#1E1F24', '#0B0B0D', 1.8)); }
+        hd.push(P(`M${r(WX - rW - 1)} ${r(WY - 1)} L${r(WX + rW + 1)} ${r(WY - 1)}`, 'none', '#E0361C', 7));
       }
       // overlapping action: the shoulder leads, the elbow follows, the hand trails behind
       const K = isWave

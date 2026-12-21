@@ -17,9 +17,9 @@ body{margin:0}
 </helmet>
 <div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
 <header style="padding: 48px 16px 4px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
-<a href="Stats.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a>
+<a href="{{ backHref }}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a>
 <h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">My avatar</h1>
-<a href="Main.dc.html" onClick="{{ save }}" style="height: 44px; padding: 0 18px; border-radius: 22px; background: #E0361C; color: #FFFFFF; font-weight: 700; font-size: 14px; text-decoration: none; display: flex; align-items: center">Save</a>
+<a href="Stats.dc.html" onClick="{{ save }}" style="height: 44px; padding: 0 18px; border-radius: 22px; background: #E0361C; color: #FFFFFF; font-weight: 700; font-size: 14px; text-decoration: none; display: flex; align-items: center">Save</a>
 </header>
 <section aria-label="Preview" style="position: relative; margin: 10px 20px 0; height: 300px; border-radius: 24px; background: {{ backdrop }}; border: 1px solid #23252B; display: flex; align-items: flex-end; justify-content: center; flex-shrink: 0; overflow: hidden">
 <div role="group" aria-label="View" style="position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 2px; padding: 2px; border-radius: 22px; background: rgba(8,9,11,0.6); z-index: 1">
@@ -82,7 +82,7 @@ class Component extends DCLogic {
     this.state = Object.assign({ tab: 'Looks', preset: saved ? null : 0, view: 'portrait' }, this.base(), saved ? saved : this.presets()[0][1]);
   }
   base() {
-    return { frame: 'masc', skin: '#8D5A3B', face: 'oval', eyeShape: 'almond', eyeColor: '#5A3520', nose: 'straight', lips: 'medium', brows: 'straight', mouth: 'stern', beard: 'none', freckles: false, ageLines: false, hairStyle: 'buzz', hair: '#17110E', build: 'lean', outfit: 'tee', top: '#F2F0EC', headwear: 'none', hatColor: '#F2A7C3', glasses: 'none', earrings: 'none', necklace: 'none', watch: 'none', shoeStyle: 'court', backdrop: 'sand', bottoms: 'joggers', bottomColor: '#1E1F24', shoes: '#F2F0EC', bust: 'medium' };
+    return { frame: 'masc', skin: '#8D5A3B', face: 'oval', eyeShape: 'almond', eyeColor: '#5A3520', nose: 'straight', lips: 'medium', brows: 'straight', mouth: 'stern', beard: 'none', freckles: false, ageLines: false, hairStyle: 'buzz', hair: '#17110E', build: 'lean', outfit: 'tee', top: '#F2F0EC', headwear: 'none', hatColor: '#F2A7C3', glasses: 'none', earrings: 'none', necklace: 'none', watch: 'none', gloves: 'none', shoeStyle: 'court', backdrop: 'sand', bottoms: 'joggers', bottomColor: '#1E1F24', shoes: '#F2F0EC', bust: 'medium' };
   }
   presets() {
     return [
@@ -140,15 +140,16 @@ class Component extends DCLogic {
       brows: [['Straight', 'straight'], ['Arched', 'arched'], ['Fierce', 'fierce']],
       mouth: [['Stern', 'stern'], ['Smile', 'smile'], ['Smirk', 'smirk']],
       beard: [['None', 'none'], ['Stubble', 'stubble'], ['Mustache', 'mustache'], ['Goatee', 'chin'], ['Chin strap', 'strap'], ['Short boxed', 'boxed'], ['Full beard', 'full'], ['Long beard', 'long']],
-      shoeStyle: [['Court sneakers', 'court', 'Classic chunky low-top'], ['Runners', 'runner', 'Sleek running shoe'], ['Work boots', 'boot', 'Rugged lace-up boot']],
+      shoeStyle: [['Court sneakers', 'court', 'Classic chunky low-top'], ['Runners', 'runner', 'Sleek running shoe'], ['Work boots', 'boot', 'Rugged lace-up boot'], ['Flip-flops', 'flipflop', 'Easy on, easy off']],
       earrings: [['None', 'none'], ['Gold studs', 'goldstud'], ['Diamond studs', 'diamondstud'], ['Gold hoops', 'goldhoop'], ['Diamond hoops', 'diamondhoop']],
       necklace: [['None', 'none'], ['Gold chain', 'goldchain'], ['Silver chain', 'silverchain'], ['Pendant', 'pendant']],
       watch: [['None', 'none'], ['Smartwatch', 'smart'], ['Gold watch', 'gold']],
       hairStyle: [['Buzz', 'buzz'], ['Fade', 'fade'], ['Side part', 'sidepart'], ['Slick back', 'slick'], ['Curly top', 'curltop'], ['Short afro', 'afro'], ['Twists', 'twists'], ['Locs', 'locs'], ['Man bun', 'manbun'], ['Bald', 'bald'], ['Long', 'long'], ['Wavy', 'wavy'], ['Long curls', 'curly'], ['Bob', 'bob'], ['Pixie', 'pixie'], ['Ponytail', 'ponytail'], ['Top bun', 'bun'], ['Box braids', 'braids'], ['Big afro', 'afrobig']],
       build: [['Skinny', 'skinny', 'Light frame'], ['Lean', 'lean', 'Toned and defined'], ['Athletic', 'athletic', 'Balanced muscle'], ['Muscular', 'muscular', 'Big delts and traps'], ['Heavy', 'heavy', 'Power build']],
-      outfit: [['Tee', 'tee'], ['Tank', 'tank'], [fem ? 'Sports bra' : 'Crop top', 'crop'], ['Hoodie', 'hoodie'], ['Wrap robe', 'robe']],
-      bottoms: [['Leggings', 'leggings'], ['Shorts', 'shorts'], ['Joggers', 'joggers'], ['Jeans', 'jeans']],
-      headwear: [['None', 'none'], ['Cap + wrap', 'capwrap'], ['Cap', 'cap'], ['Wrap', 'wrap'], ['Hijab', 'hijab'], ['Headband', 'band'], ['Beanie', 'beanie'], ['Sauna hat', 'sauna']],
+      outfit: [['Tee', 'tee'], ['Tank', 'tank'], [fem ? 'Sports bra' : 'Crop top', 'crop'], ['Hoodie', 'hoodie'], ['Jersey', 'jersey'], ['Wrap robe', 'robe']],
+      bottoms: [['Leggings', 'leggings'], ['Shorts', 'shorts'], ['Joggers', 'joggers'], ['Jeans', 'jeans'], ['Baggy jeans', 'baggy']],
+      gloves: [['None', 'none'], ['Lifting gloves', 'lifting']],
+      headwear: [['None', 'none'], ['Cap + wrap', 'capwrap'], ['Cap', 'cap'], ['Straight brim', 'snapback'], ['Wrap', 'wrap'], ['Hijab', 'hijab'], ['Headband', 'band'], ['Beanie', 'beanie'], ['Sauna hat', 'sauna']],
       glasses: [['None', 'none'], ['Wire', 'wire'], ['Round', 'round'], ['Sport', 'sport']],
       bust: [['Small', 'small'], ['Medium', 'medium'], ['Full', 'full']]
     };
@@ -165,7 +166,7 @@ class Component extends DCLogic {
     const randFace = () => set({ skin: pick(SK)[1], face: pick(CH.face)[1], eyeShape: pick(CH.eyeShape)[1], eyeColor: pick(EC)[1], nose: pick(CH.nose)[1], lips: pick(CH.lips)[1], brows: pick(CH.brows)[1], mouth: pick(CH.mouth)[1], beard: fem ? 'none' : pick(CH.beard)[1], freckles: Math.random() < 0.2 });
     const randHair = () => set({ hairStyle: pick(hairPool), hair: pick(HC)[1] });
     const luckySec = (label, sub, fn) => ({ title: 'Feeling lucky?', swatch: false, chips: true, looks: false, cols: 1, items: [chipItem(label, false, fn, sub)] });
-    const bottomsSec = { title: 'Bottoms', swatch: false, chips: true, looks: false, cols: 2, items: CH.bottoms.map(([label, val]) => chipItem(label, s.bottoms === val, () => set(Object.assign({ bottoms: val }, val === 'jeans' && !['#3B5A86', '#25344F', '#7E9CC2'].includes(s.bottomColor) ? { bottomColor: '#3B5A86' } : {})))) };
+    const bottomsSec = { title: 'Bottoms', swatch: false, chips: true, looks: false, cols: 2, items: CH.bottoms.map(([label, val]) => chipItem(label, s.bottoms === val, () => set(Object.assign({ bottoms: val }, (val === 'jeans' || val === 'baggy') && !['#3B5A86', '#25344F', '#7E9CC2'].includes(s.bottomColor) ? { bottomColor: '#3B5A86' } : {})))) };
     const shoeSec = { title: 'Shoes', swatch: false, chips: true, looks: false, cols: 1, items: CH.shoeStyle.map(([label, val, sub]) => chipItem(label, s.shoeStyle === val, () => set(Object.assign({ shoeStyle: val }, val === 'boot' ? { shoes: '#C8954E' } : s.shoes === '#C8954E' ? { shoes: '#F2F0EC' } : {})), sub)) };
     const PR = this.presets();
     const looksFor = (title, fr) => ({ title, swatch: false, chips: false, looks: true, cols: 3, items: PR.map((x, i) => [x, i]).filter(([[, p]]) => p.frame === fr).map(([[label, p], i]) => { const b = Object.assign(this.base(), p); const on = s.preset === i; return { label, on: on ? 'true' : 'false', border: on ? '#FF5A36' : '#23252B', bg: on ? '#1F1512' : '#16171B', chip: `linear-gradient(180deg, ${b.headwear === 'hijab' ? b.hatColor : b.hair} 0 42%, ${b.skin} 42% 100%)`, pick: () => this.setState(Object.assign(this.base(), p, { preset: i })) }; }) });
@@ -174,13 +175,13 @@ class Component extends DCLogic {
       Face: [luckySec('Random face', 'Keeps your hair, body and outfit', randFace), swatchSec('Skin tone', 'skin', SK), chipSec('Face shape', 'face', 3), chipSec('Eye shape', 'eyeShape', 3), swatchSec('Eye colour', 'eyeColor', EC), chipSec('Nose', 'nose', 3), chipSec('Lips', 'lips', 3), chipSec('Brows', 'brows', 3), chipSec('Expression', 'mouth', 3)].concat(fem ? [] : [chipSec('Facial hair', 'beard', 2)], [toggleSec('Details', [['Freckles', 'freckles'], ['Age lines', 'ageLines']], 2)]),
       Hair: [luckySec('Random hairstyle', 'New style and colour', randHair), hairSec, swatchSec('Colour', 'hair', HC)],
       Body: [frameSec, chipSec('Build', 'build', 2)].concat(fem ? [chipSec('Bust', 'bust', 3)] : []),
-      Style: [outfitSec, swatchSec('Top colour', 'top', TC), bottomsSec, swatchSec('Bottoms colour', 'bottomColor', BC), shoeSec, swatchSec('Shoe colour', 'shoes', SC), chipSec('Headwear', 'headwear', 3), swatchSec('Headwear colour', 'hatColor', HTC), chipSec('Glasses', 'glasses', 4), chipSec('Earrings', 'earrings', 2), chipSec('Necklace', 'necklace', 2), chipSec('Watch', 'watch', 3), swatchSec('Backdrop', 'backdrop', Object.keys(BD).map(k => [BD[k][0], k, BD[k][1]]))]
+      Style: [outfitSec, swatchSec('Top colour', 'top', TC), bottomsSec, swatchSec('Bottoms colour', 'bottomColor', BC), shoeSec, swatchSec('Shoe colour', 'shoes', SC), chipSec('Headwear', 'headwear', 3), swatchSec('Headwear colour', 'hatColor', HTC), chipSec('Glasses', 'glasses', 4), chipSec('Earrings', 'earrings', 2), chipSec('Necklace', 'necklace', 2), chipSec('Watch', 'watch', 3), { title: 'Gloves', swatch: false, chips: true, looks: false, cols: 2, items: CH.gloves.map(([label, val]) => chipItem(label, (s.gloves || 'none') === val, () => set({ gloves: val }))) }, swatchSec('Backdrop', 'backdrop', Object.keys(BD).map(k => [BD[k][0], k, BD[k][1]]))]
     };
 
     const hs = s.hairStyle, hw = s.headwear, hijab = hw === 'hijab';
     const lookKeys = Object.keys(this.base());
     const look = {}; lookKeys.forEach(k => { look[k] = s[k]; });
-    const save = () => { try { window.localStorage.setItem('rootStrength.avatar', JSON.stringify(look)); } catch (e) {} };
+    const save = () => { try { window.localStorage.setItem('rootStrength.avatar', JSON.stringify(look)); } catch (e) {} const S = window.RS_S; if (S && S.me()) { S.keep(); S.setPath('avatar'); S.nav('newAvatar', ''); } };
 
     const shuffle = () => {
       const frame = s.frame === 'neutral' ? pick(CH.frame)[1] : s.frame;
@@ -195,7 +196,7 @@ class Component extends DCLogic {
     const frameWord = { masc: 'masculine', fem: 'feminine', neutral: 'neutral' }[s.frame];
     return {
       backdrop: BD[s.backdrop][2], shuffle,
-      look, save, zoomKey: s.zoomOn && s.tab === 'Face' ? 'face' : s.zoomOn && s.tab === 'Hair' ? 'hair' : s.view,
+      backHref: window.RS_S && window.RS_S.nav('newAvatar') === '1' ? 'Path.dc.html' : 'Stats.dc.html', look, save, zoomKey: s.zoomOn && s.tab === 'Face' ? 'face' : s.zoomOn && s.tab === 'Hair' ? 'hair' : s.view,
       genders: [['Women', 'fem'], ['Men', 'masc']].map(([label, v]) => ({ label, on: s.frame === v ? 'true' : 'false', bg: s.frame === v ? '#F2F3F5' : 'rgba(0,0,0,0)', fg: s.frame === v ? '#0B0B0D' : '#C4C8D0', pick: () => setFrame(v) })),
       views: [['Portrait', 'portrait'], ['Full body', 'full']].map(([label, v]) => ({ label, on: s.view === v ? 'true' : 'false', bg: s.view === v ? '#F2F3F5' : 'rgba(0,0,0,0)', fg: s.view === v ? '#0B0B0D' : '#F2F3F5', pick: () => this.setState({ view: v, zoomOn: false }) })),
       alt: `Avatar: ${frameWord} ${s.build} build, ${(SK.find(k => k[1] === s.skin) || ['custom'])[0].toLowerCase()} skin, ${hijab ? 'hijab' : hs + ' hair'}, ${s.outfit}, ${s.outfit === 'robe' ? '' : s.bottoms}` + (hw !== 'none' && !hijab ? ', ' + hw : '') + (s.glasses !== 'none' ? ', ' + s.glasses + ' glasses' : ''),

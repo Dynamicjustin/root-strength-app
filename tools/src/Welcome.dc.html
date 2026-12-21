@@ -19,7 +19,7 @@ body{margin:0}
 <img src="/_blob/5c6cce4ba4fdcca7b00ea4a0ff109b10" alt="Root Strength logo: a flame and crystal emblem in red, white and blue above roots" style="width: 230px; height: auto; align-self: center; filter: drop-shadow(0 0 22px rgba(255,45,31,0.35))">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 38px; line-height: 1">Welcome to Root Strength</h1>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C4C8D0">Tell us your name, then choose the tree Guardian that will grow with you on your journey.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C4C8D0">Tell us your name, then choose who you'll be: a Guardian that grows with you, or your own avatar.</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px">
 <label for="rs-first" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">First name
@@ -28,10 +28,14 @@ body{margin:0}
 <label for="rs-last" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Last name <span style="font-weight: 500; color: #A3A8B3">(optional, only your initial shows on leaderboards)</span>
 <input id="rs-last" class="rs-field" type="text" autocomplete="family-name" autocapitalize="words" value="{{ last }}" onChange="{{ setLast }}" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 1px solid #2A2C33; background: #121317; color: #F2F3F5; font: 16px Inter, system-ui, sans-serif">
 </label>
-<sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #FF8A5C">Enter your first name to continue.</p></sc-if>
+<label for="rs-user" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Sign-in name
+<input id="rs-user" class="rs-field" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" value="{{ user }}" onChange="{{ setUser }}" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 1px solid #2A2C33; background: #121317; color: #F2F3F5; font: 16px Inter, system-ui, sans-serif">
+</label>
+<sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 14px; color: #FF8A5C">{{ error }}</p></sc-if>
+<sc-if value="{{ taken }}"><button type="button" onClick="{{ resume }}" style="min-height: 50px; border-radius: 25px; border: 1px solid #1F4A31; background: #0F2418; color: #9BF0BF; font: 700 15px Inter, system-ui, sans-serif; cursor: pointer">{{ resumeLabel }}</button></sc-if>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<a href="Species.dc.html" onClick="{{ go }}" style="height: 54px; border-radius: 27px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(255,45,31,0.4)">Next: choose your Guardian</a>
+<a href="Path.dc.html" onClick="{{ go }}" style="height: 54px; border-radius: 27px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(255,45,31,0.4)">Next: choose your path</a>
 </div>
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A3A8B3; text-align: center">Your profile is saved on this phone. Member sign-in with your email is coming soon.</p>
 </div>
@@ -43,19 +47,18 @@ class Component extends DCLogic {
     super(p);
     let saved = null;
     try { saved = JSON.parse(window.localStorage.getItem('rootStrength.profile') || 'null'); } catch (e) { saved = null; }
-    this.state = { first: saved && saved.first ? saved.first : '', last: saved && saved.last ? saved.last : '', tried: false };
+    this.state = { first: saved && saved.first ? saved.first : '', last: saved && saved.last ? saved.last : '', tried: false, user: null };
   }
   renderVals() {
-    const s = this.state, ok = s.first.trim().length > 0, err = s.tried && !ok;
+    const s = this.state, S = window.RS_S, ok = s.first.trim().length > 0, user = s.user != null ? s.user : (S ? S.suggestUser(s.first.trim(), s.last.trim()) : ''), old = S && s.tried && user ? S.byUser(user) : null, err = s.tried && (!ok || !user || !!old);
     return {
-      first: s.first, last: s.last, showError: err, firstBorder: err ? '#FF5A36' : '#2A2C33',
+      first: s.first, last: s.last, user, setUser: (e) => this.setState({ user: e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''), tried: false }), error: !ok ? 'Enter your first name to continue.' : !user ? 'Pick a sign-in name.' : 'That sign-in name is already on this phone. Pick another, or carry on as them.', taken: !!old, resumeLabel: old ? 'Continue as ' + old.first : '', resume: () => { S.signIn(old.id); window.location.hash = old.path ? 'Main' : 'Path'; }, showError: err, firstBorder: s.tried && !ok ? '#FF5A36' : '#2A2C33',
       setFirst: (e) => this.setState({ first: e.target.value }),
       setLast: (e) => this.setState({ last: e.target.value }),
       go: (e) => {
         const f = s.first.trim();
-        if (!f) { e.preventDefault(); this.setState({ tried: true }); return; }
-        const since = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-        try { window.localStorage.setItem('rootStrength.profile', JSON.stringify({ first: f, last: s.last.trim(), since })); } catch (err2) {}
+        if (!f || !user || (S && S.byUser(user))) { e.preventDefault(); this.setState({ tried: true }); return; }
+        if (S) S.join(f, s.last.trim(), user);
       }
     };
   }

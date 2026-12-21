@@ -92,7 +92,7 @@ class Component extends DCLogic {
       }),
       gname: nm, setName: (e) => this.setState({ name: e.target.value, named: true }),
       plantLabel: 'Plant my ' + sp.n,
-      plant: () => { G.create(s.sp, nm); }
+      plant: () => { G.create(s.sp, nm); if (window.RS_S) { window.RS_S.setPath('guardian'); window.RS_S.keep(); } }
     };
   }
 }

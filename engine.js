@@ -162,7 +162,7 @@
     for (const nm of nw.__tplAttrs || []) { const v = nw.getAttribute(nm); if (old.getAttribute(nm) !== v) old.setAttribute(nm, v); }
     old.__tplAttrs = nw.__tplAttrs; old.__ev = nw.__ev; old.__ref = nw.__ref; old.__comp = nw.__comp;
     if (nw.__value !== undefined && old.value !== nw.__value) old.value = nw.__value;
-    if (old.localName === 'canvas') return;
+    if (old.localName === 'canvas' || old.__keep) return; // __keep: a script draws inside this node (the 3D view)
     morphChildren(old, Array.from(nw.childNodes));
   }
   function callRefs(root) {

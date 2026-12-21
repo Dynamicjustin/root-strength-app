@@ -14,6 +14,7 @@ body{margin:0}
 </helmet>
 <span style="display: block; width: {{ px }}; height: {{ px }}; border-radius: 50%; overflow: hidden; box-sizing: border-box; border: 2px solid {{ ring }}; background: radial-gradient(circle at 50% 40%, {{ glow }}, #0B0C0F 75%); box-shadow: 0 0 {{ glowPx }} {{ glow }}">
 <sc-if value="{{ has }}" hint-placeholder-val="{{ true }}"><img src="{{ src }}" alt="{{ alt }}" style="display: block; width: 100%; height: 100%; object-fit: {{ fit }}; object-position: 50% 50%; transform: scale({{ zoom }}); transform-origin: {{ origin }}; -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 70%, transparent 100%)"></sc-if>
+<sc-if value="{{ av }}"><span style="display: flex; justify-content: center"><dc-import name="AvatarFigure" zoom="avatar" uid="{{ auid }}" width="{{ aw }}" height="{{ ah }}" label="My avatar"></dc-import></span></sc-if>
 <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="#A3A8B3" stroke-width="1.6" stroke-linecap="round" style="padding: 22%; box-sizing: border-box"><path d="M12 22V12M12 12C12 7 8 5 5 5c0 4 3 7 7 7zm0 0c0-5 4-7 7-7 0 4-3 7-7 7"></path></svg></sc-if>
 </span>
 </x-dc>
@@ -23,10 +24,10 @@ class Component extends DCLogic {
   componentDidMount() { window.addEventListener('rs-guardian', this.bump); window.addEventListener('storage', this.bump); }
   componentWillUnmount() { window.removeEventListener('rs-guardian', this.bump); window.removeEventListener('storage', this.bump); }
   renderVals() {
-    const G = window.RS_G, g = G && G.load(), size = Number(this.props.size) || 44;
-    const col = g ? G.color(g) : '#3A3C44', act = g && G.profileAction(g);
+    const G = window.RS_G, S = window.RS_S, me = S && S.me(), av = !!me && me.path === 'avatar' && !!S.read('avatar', null), g = !av && G && G.load(), size = Number(this.props.size) || 44;
+    const col = av ? S.info(me.points).t.c : g ? G.color(g) : '#3A3C44', act = g && G.profileAction(g);
     return {
-      px: size + 'px', has: !!g, none: !g, ring: col, glow: col + '55', glowPx: Math.round(size / 5) + 'px',
+      px: size + 'px', av, auid: 'bdg' + size, aw: size, ah: Math.round(size * 1.13), has: !!g, none: !g && !av, ring: col, glow: col + '55', glowPx: Math.round(size / 5) + 'px',
       src: act ? act.src : (g ? G.img(g.sp, g.form, 'front') : ''), fit: 'contain', alt: g ? 'My Guardian, ' + g.name : '',
       zoom: act ? 1.06 : 1.12, origin: act ? '50% 45%' : '50% 55%'
     };
