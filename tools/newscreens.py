@@ -143,7 +143,7 @@ page('Exercise', 'Exercise', '', f'''<div style="{SCROLL}">
       facts: [['Works', x.m], ['Level', x.lvl], ['Best', b && !x.t ? S.show(b, u) + ' ' + u : 'Not set yet']].map(([k, v]) => ({ k, v })),
       how: x.how.map((t, i) => ({ n: i + 1, t })), noHist: !h.length, hist: h.map(e => ({ d: new Date(e.d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), s: e.sets.map(one).join(',  ') })),
       addLabel: live ? 'Add to my workout' : 'Start with this',
-      add: () => { S.sound.wake(); const it = { id: x.id, sets: 3, reps: x.t ? 1 : 8, rest: 90 }; if (live) { live.ex.push({ id: x.id, rest: 90, goal: it.reps, sets: [0, 1, 2].map(() => ({ w: '', r: '', done: false })) }); S.write('session', live); } else S.start(x.name, [it], null); window.location.hash = 'Workout'; },
+      add: () => { S.sound.wake(); const it = { id: x.id, sets: 3, reps: x.t ? 1 : x.rl ? 30 : 8, rest: 90 }; if (live) { live.ex.push({ id: x.id, rest: 90, goal: it.reps, sets: [0, 1, 2].map(() => ({ w: '', r: '', done: false })) }); S.write('session', live); } else S.start(x.name, [it], null); window.location.hash = 'Workout'; },
       big: rsBig(this)
     };
   }
@@ -237,8 +237,8 @@ page('Builder', 'Build a program', '.rs-field:focus{border-color:#F5C451;outline
   renderVals() {
     const s = this.state, X = window.RS_X, T = (v) => v ? Math.floor(v / 60) + ':' + ('0' + v % 60).slice(-2) : 'Off', st = (i, k, v, a, b, d, f) => ({ v: f ? f(v) : v, up: () => this.ed(i, k, Math.min(b, v + d)), dn: () => this.ed(i, k, Math.max(a, v - d)) });
     return { name: s.name, setName: (e) => this.setState({ name: e.target.value }), err: s.err, picking: s.pick, add: () => this.setState({ pick: true, err: '' }), onClose: () => this.setState({ pick: false }),
-      onAdd: (ids) => this.setState({ pick: false, items: s.items.concat(ids.map(id => { const x = X.get(id); return { id, sets: 3, reps: x.t === 'sec' ? 40 : x.t === 'min' ? 10 : 8, rest: x.t ? 60 : 90 }; })) }),
-      items: s.items.map((e, i) => { const x = X.get(e.id); return { ...rsV(x), repLabel: x.t === 'sec' ? 'Seconds' : x.t === 'min' ? 'Minutes' : 'Reps', sets: st(i, 'sets', e.sets, 1, 12, 1), reps: st(i, 'reps', e.reps, 1, 180, x.t === 'sec' ? 5 : 1), rest: st(i, 'rest', e.rest, 0, 600, 15, T), del: () => this.setState({ items: s.items.filter((_, j) => j !== i) }), upp: () => { if (!i) return; const a = s.items.slice(); a.splice(i - 1, 0, a.splice(i, 1)[0]); this.setState({ items: a }); } }; }),
+      onAdd: (ids) => this.setState({ pick: false, items: s.items.concat(ids.map(id => { const x = X.get(id); return { id, sets: 3, reps: x.t === 'sec' ? 40 : x.t === 'min' ? 10 : x.rl ? 30 : 8, rest: x.t ? 60 : 90 }; })) }),
+      items: s.items.map((e, i) => { const x = X.get(e.id); return { ...rsV(x), repLabel: x.t === 'sec' ? 'Seconds' : x.t === 'min' ? 'Minutes' : x.rl || 'Reps', sets: st(i, 'sets', e.sets, 1, 12, 1), reps: st(i, 'reps', e.reps, 1, 180, x.t === 'sec' ? 5 : 1), rest: st(i, 'rest', e.rest, 0, 600, 15, T), del: () => this.setState({ items: s.items.filter((_, j) => j !== i) }), upp: () => { if (!i) return; const a = s.items.slice(); a.splice(i - 1, 0, a.splice(i, 1)[0]); this.setState({ items: a }); } }; }),
       save: () => { const S = window.RS_S; if (!s.items.length) return this.setState({ err: 'Add at least one exercise first.' }); if (!S.me()) { window.location.hash = 'Welcome'; return; } const n = s.name.trim() || 'My program'; S.saveCustom({ id: this.pid, name: n, c: '#F5C451', tag: '', days: [{ name: n, sub: '', ex: s.items }] }); S.setProgram(this.pid); S.nav('prog', 'custom'); window.location.hash = 'Program'; } };
   }
 }''')
@@ -297,7 +297,7 @@ class Component extends DCLogic {
       units: ['lb', 'kg'].map(k => ({ label: k, on: String(k === u), bg: k === u ? '#F2F3F5' : 'transparent', fg: k === u ? '#0B0B0D' : '#C4C8D0', pick: () => { if (k === u) return; const cv = (w) => w === '' ? '' : String(S.show(S.toLb(parseFloat(w) || 0, u), k)); S.setUnit(k); this.put({ ...s, ex: s.ex.map(e => ({ ...e, sets: e.sets.map(q => ({ ...q, w: cv(q.w) })) })) }); } })),
       soundOn: String(S.sound.on()), soundLabel: S.sound.on() ? 'Sound on' : 'Sound off', mute: () => { S.sound.set(!S.sound.on()); if (S.sound.on()) S.sound.chime(); this.forceUpdate(); },
       ex: s.ex.map((e, i) => { const x = X.get(e.id), fin = e.sets.length && e.sets.every(q => q.done);
-        return { ...rsV(x), bd: fin ? '#1F4A31' : '#23252B', colA: x.t ? '' : u, colB: x.t === 'sec' ? 'Seconds' : x.t === 'min' ? 'Minutes' : 'Reps', zoom: () => x.clip ? this.setState({ big: x.id, ang: 0 }) : rsOpen(x.id), zoomLabel: 'Expand ' + x.name, form: () => rsForm(x.id),
+        return { ...rsV(x), bd: fin ? '#1F4A31' : '#23252B', colA: x.t ? '' : u, colB: x.t === 'sec' ? 'Seconds' : x.t === 'min' ? 'Minutes' : x.rl || 'Reps', zoom: () => x.clip ? this.setState({ big: x.id, ang: 0 }) : rsOpen(x.id), zoomLabel: 'Expand ' + x.name, form: () => rsForm(x.id),
           del: () => { const go = () => { const c = this.state.s; this.put({ ...c, ex: c.ex.filter((_, j) => j !== i) }); }; if (e.sets.some(q => q.done)) S.ask('Remove ' + x.name + ' and its sets?', 'Remove', go); else go(); },
           add: () => this.ed(i, o => ({ ...o, sets: o.sets.concat([{ w: '', r: '', done: false }]) })), rest: e.rest ? 'Rest ' + rsT(e.rest) : 'No rest', rup: () => this.ed(i, o => ({ ...o, rest: Math.min(600, o.rest + 15) })), rdn: () => this.ed(i, o => ({ ...o, rest: Math.max(0, o.rest - 15) })),
           rows: e.sets.map((q, k) => { const pv = S.prev(e.id, k), pw = pv ? String(S.show(pv.w, u)) : '', pr = pv ? String(pv.r) : String(e.goal || ''), key = i + '-' + k, set = (f) => this.ed(i, o => ({ ...o, sets: o.sets.map((z, j) => j === k ? { ...z, ...f } : z) }));
@@ -310,7 +310,7 @@ class Component extends DCLogic {
                 this.lt = 0; this.put(n, { hit: key, now: Date.now() });
               } }; }) }; }),
       rest: s.rest && !all ? { on: true, cls: s.rest.rang ? 'wkRing' : '', label: s.rest.rang ? 'Rest is over' : 'Rest', t: s.rest.rang ? 'GO!' : rsT(left), k: Math.max(0, Math.min(1, (left - 1) / s.rest.len)), up: () => this.put({ ...s, rest: { ...s.rest, rang: false, end: Math.max(Date.now(), s.rest.end) + 15000, len: s.rest.len + 15 } }), dn: () => this.put({ ...s, rest: { ...s.rest, end: s.rest.end - 15000 } }), skip: () => this.put({ ...s, rest: null }) } : { on: false },
-      addEx: () => this.setState({ pick: true }), picking: st.pick, onClose: () => this.setState({ pick: false }), onAdd: (ids) => this.put({ ...s, ex: s.ex.concat(ids.map(id => ({ id, rest: X.get(id).t ? 60 : 90, goal: X.get(id).t === 'sec' ? 40 : X.get(id).t === 'min' ? 10 : 8, sets: [0, 1, 2].map(() => ({ w: '', r: '', done: false })) }))) }, { pick: false }),
+      addEx: () => this.setState({ pick: true }), picking: st.pick, onClose: () => this.setState({ pick: false }), onAdd: (ids) => this.put({ ...s, ex: s.ex.concat(ids.map(id => ({ id, rest: X.get(id).t ? 60 : 90, goal: X.get(id).t === 'sec' ? 40 : X.get(id).t === 'min' ? 10 : X.get(id).rl ? 30 : 8, sets: [0, 1, 2].map(() => ({ w: '', r: '', done: false })) }))) }, { pick: false }),
       quit: () => S.ask('Discard this workout? Nothing will be saved.', 'Discard', () => { S.write('session', null); window.location.hash = 'Library'; }), big: rsBig(this)
     };
   }
