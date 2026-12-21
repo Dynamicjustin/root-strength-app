@@ -28,3 +28,4 @@ it opens, so close and reopen it to see changes.
 - exercises/: NAME.mp4 (full size), NAME_s.mp4 (thumbnail), NAME.webp (still)
 - tools/newscreens.py writes the training, path, celebration and admin screens; then run tools/build.py
 - assets/: logo, coins and Boreal Crown images
+- NOTE: form3d.js has fixes made after tools/form3d/body3d.src.js (bar stays in front of the legs, chest-supported row). Port them to the source before rebuilding form3d.js, or they will be lost.
