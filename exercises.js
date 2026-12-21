@@ -172,3 +172,48 @@
       if (window.IntersectionObserver) { new IntersectionObserver(function (e) { if (e[0].isIntersecting) { var p = el.play(); p && p.catch(function () {}); } else el.pause(); }, { rootMargin: '80px' }).observe(el); } else { var p = el.play(); p && p.catch(function () {}); }
     } };
 })();
+/* Full body guide: which 3D movement each lift uses and what each step says. */
+(function () {
+  var X = window.RS_X;
+  var AV = { hips: 'If your hips lift off the bench you lose your base and strain your lower back. If they come up, the weight is too heavy.', cave: 'If your knees fall inward, push them out over your toes. If they still cave, take weight off.', round: 'Don\'t let your back round. Stop the set, reset your back, or take weight off.', lean: 'Leaning back to finish a rep puts the load on your lower back. Use less weight and stay tall.', flare: 'Don\'t let your elbows drift out wide. Keep them in so your shoulders stay comfortable.' };
+  var FEET = 'Feet flat and hip width apart, toes slightly out. Spread the weight over your heel, big toe and little toe.';
+  var blades = ['Blades', 'Blades back and down', 'Pinch your shoulder blades together, then slide them down toward your back pockets. Hold them there for the whole set.'];
+  function bench(o) {
+    return [['Feet', 'Plant your feet', o.feet || 'Feet flat, wider than your hips, under or just behind your knees. Push the floor away through your whole foot, heels down.'], blades,
+      ['Arch', 'Small, tight arch', o.arch || 'Lift your chest toward the bar. Keep your hips, upper back and head on the bench, with a small gap under your lower back.'],
+      ['Elbows', 'Elbows at 45 to 70°', 'Tuck your elbows a little. Straight out to the sides is hard on your shoulders.'], ['Rep', 'The full rep', o.rep], ['Avoid', o.floor ? 'Hips off the floor' : 'Hips off the bench', o.floor ? 'Keep your hips and upper back on the floor. If they lift, the weight is too heavy.' : AV.hips]];
+  }
+  function squat(feet, rep) { return [['Feet', 'Set your stance', feet], ['Brace', 'Big breath, brace', 'Breathe into your belly and tighten all the way around, like you\'re about to be poked. Hold it through the rep.'], ['Knees', 'Knees follow your toes', 'Push your knees out in the same direction as your toes as you sit down.'], ['Rep', 'The full rep', rep], ['Avoid', 'Knees caving in', AV.cave]]; }
+  function hinge(feet, back, lats, rep) { return [['Feet', 'Set your feet', feet], ['Back', 'Long, flat back', back], ['Lats', 'Squeeze your armpits', lats], ['Rep', 'The full rep', rep], ['Avoid', 'Rounding your back', AV.round]]; }
+  function row(back, rep) { return [['Feet', 'Set your feet', FEET], ['Back', 'Long, flat back', back], ['Blades', 'Blades back and down', 'Let your shoulder blades reach at the bottom, then pull them back and down as your elbows drive behind you.'], ['Rep', 'The full rep', rep], ['Avoid', 'Rounding your back', AV.round]]; }
+  function stand(rep, avoid) { return [['Feet', 'Plant your feet', FEET], ['Core', 'Glutes tight, ribs down', 'Squeeze your glutes and pull your ribs down so your lower back stays neutral.'], ['Rep', 'The full rep', rep], ['Avoid', 'Leaning back', avoid || AV.lean]]; }
+  var CURL = 'Elbows stay by your sides. Curl up, squeeze, then lower slowly until your arms are straight.';
+  var HD = 'Hip width, bar over the middle of your foot, about 2 cm from your shins. Toes slightly out.';
+  var B = {
+    'flat-bench': ['bench', bench({ rep: 'Lower to your lower chest with control. Drive up and slightly back until the bar is over your shoulders.' })],
+    'incline-bench': ['incline', bench({ arch: 'Chest up, hips down on the seat. The bench supports you, so your arch is smaller than on a flat bench.', rep: 'Lower to your upper chest, then press straight up over your shoulders.' })],
+    'paused-bench': ['bench', bench({ rep: 'Lower to your chest and stop dead for a second. Stay tight, then drive up.' }), { pause: 1 }],
+    'pin-press': ['bench', bench({ rep: 'Let the bar settle on the pins, stay tight, then drive up from a dead stop.' }), { pause: 1 }],
+    'floor-press': ['floor', bench({ floor: 1, feet: 'Knees bent, feet flat on the floor and a little wider than your hips.', arch: 'Chest up, blades pinned to the floor. Only a small gap under your lower back.', rep: 'Lower until the backs of your arms touch the floor softly, pause, then press up.' })],
+    'decline-bench': ['decline', [['Legs', 'Lock your legs in', 'Hook your legs firmly under the pads before you take the bar, so you can\'t slide.'], blades, ['Rep', 'The full rep', 'Lower to your lower chest, then press up over your shoulders. Use a spotter.'], ['Avoid', 'Elbows flared', AV.flare]]],
+    'skull-crusher': ['skull', [['Feet', 'Plant your feet', 'Feet flat on the floor so you stay steady on the bench.'], blades, ['Rep', 'The full rep', 'Upper arms stay still. Bend at your elbows and lower the bar just behind your head, then straighten.'], ['Avoid', 'Elbows flared', 'Keep your elbows pointing at the ceiling. If they drift out wide, use less weight.']]],
+    'squat': ['squat', squat('About shoulder width, toes turned out 15 to 30°. Weight over your whole foot.', 'Sit down between your hips until your thighs are about level or lower, then drive up. The bar stays over mid-foot.'), { stance: 'SHOULDER WIDTH' }],
+    'sumo-squat': ['sumo', squat('Wider than your shoulders, toes turned out about 40°. Go only as wide as your hips are comfortable.', 'Sit straight down with your chest up, knees out over your toes, then drive up.'), { stance: 'WIDER THAN SHOULDERS' }],
+    'lunge': ['lunge', [['Feet', 'Stand on two rails', 'Step long, but keep your feet hip width apart like you\'re on train tracks. Front foot flat, back heel up.'], ['Brace', 'Big breath, brace', 'Stand tall and tighten your middle before you drop down.'], ['Rep', 'The full rep', 'Drop straight down until your back knee is just off the floor. Push up through your front foot.'], ['Avoid', 'Knee caving in', AV.cave]]],
+    'deadlift': ['deadlift', hinge(HD, 'Push your hips back, chest up, and make one straight line from your head to your hips.', 'Squeeze your armpits to pull the bar in close. Take the slack out of the bar before it leaves the floor.', 'Push the floor away. The bar slides up your legs. Stand tall, then lower it the same way.')],
+    'hex-deadlift': ['hex', hinge('Stand in the centre of the bar, feet hip width apart.', 'Chest up, hips back, one straight line from your head to your hips.', 'Squeeze your armpits and pull your shoulders down before you lift.', 'Push the floor away and stand tall. Lower it with control.')],
+    'rack-pull': ['rack', hinge(HD, 'Hips back and chest up, the same back position as a deadlift.', 'Squeeze your armpits to keep the bar against your legs.', 'Drive your hips forward and stand tall. Don\'t lean back at the top.')],
+    'rdl': ['rdl', hinge('Hip width, bar against your thighs, weight over the middle of your foot.', 'Push your hips straight back with soft knees. Your back stays flat the whole time.', 'Squeeze your armpits so the bar stays touching your legs.', 'Lower until you feel your hamstrings stretch, then drive your hips forward.')],
+    'bent-row': ['row', row('Hinge at your hips with soft knees and hold your back flat. Don\'t stand up as you row.', 'Pull to your lower ribs, squeeze, then lower until your arms are straight.')],
+    'pendlay-row': ['pendlay', row('Hinge until your back is close to level with the floor, and hold it there.', 'Every rep starts from a dead stop on the floor. Pull fast to your lower chest.')],
+    'underhand-row': ['urow', row('Hinge at your hips a little more upright than a normal row, back flat.', 'Pull to your belly button with your elbows close, squeeze, then lower.')],
+    'overhead-press': ['press', stand('Press straight up, moving your head out of the way, then finish with the bar over the middle of your foot.')],
+    'push-press': ['pushpress', stand('Dip a few centimetres with your heels down, drive up hard with your legs, then finish with your arms.')],
+    'behind-neck-press': ['behind', stand('Lower only to ear level, or as far as feels easy, then press up. Skip this one if your shoulders pinch.')],
+    'standing-curl': ['curl', stand(CURL)], 'wide-curl': ['curl', stand(CURL)], 'close-curl': ['curl', stand(CURL)], 'reverse-curl': ['rcurl', stand('Palms down, elbows by your sides. Curl up, then lower slowly.')],
+    'drag-curl': ['drag', stand('Drag the bar up your body as your elbows move back behind you, then lower it the same way.')],
+    'hex-shrug': ['shrug', stand('Lift your shoulders straight up toward your ears, hold a second, then lower slowly. Don\'t roll them.', 'Stay tall. Leaning back to move the weight puts it on your lower back.')],
+    'farmer-walk': ['carry', stand('Walk with short, steady steps. Shoulders down, eyes ahead.', 'Stay tall as you walk. If you start leaning back, the weight is too heavy.')]
+  };
+  X.body = function (id) { var b = B[id]; if (!b || !X.get(id)) return null; var cfg = { lift: b[0] }; for (var k in b[2] || {}) cfg[k] = b[2][k]; return { cfg: cfg, steps: b[1] }; };
+})();

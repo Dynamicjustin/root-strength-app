@@ -91,17 +91,17 @@ class Hand {
     this.arm.rotation.z = bend;
   }
 }
-function textSprite(txt, color, size) {
+export function textSprite(txt, color, size) {
   const c = document.createElement('canvas'), x = c.getContext('2d'), f = '800 64px "Saira Condensed", Impact, sans-serif'; x.font = f; const w = Math.ceil(x.measureText(txt).width) + 56; c.width = w; c.height = 96;
   x.font = f; x.fillStyle = 'rgba(8,9,11,.82)'; x.beginPath(); x.roundRect(2, 2, w - 4, 92, 26); x.fill(); x.strokeStyle = color; x.lineWidth = 4; x.stroke(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(txt, w / 2, 51);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.scale.set(size * w / 96, size, 1); s.renderOrder = 10; return s;
 }
-function glowTube(a, b, r, color) {
+export function glowTube(a, b, r, color) {
   const d = b.clone().sub(a), g = new THREE.Group(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize());
   [[r, 0.95], [r * 3.2, 0.2]].forEach(([k, o]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(k, k, d.length(), 16, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.copy(q); g.add(m); });
   return g;
 }
-const paint = (g, color, op) => g.traverse((o) => { if (o.isMesh) { if (color != null) o.material.color.setHex(color); if (o.material.__o == null) o.material.__o = o.material.opacity; o.material.opacity = o.material.__o * op; } });
+export const paint = (g, color, op) => g.traverse((o) => { if (o.isMesh) { if (color != null) o.material.color.setHex(color); if (o.material.__o == null) o.material.__o = o.material.opacity; o.material.opacity = o.material.__o * op; } });
 
 function knurl() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#777'; x.fillRect(0, 0, 64, 64); x.lineWidth = 3; for (let i = -64; i < 128; i += 16) { x.strokeStyle = '#111'; x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.moveTo(i + 64, 0); x.lineTo(i, 64); x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 function plateFace(color) {
@@ -110,7 +110,7 @@ function plateFace(color) {
   x.fillStyle = '#e8ebf0'; x.font = '800 54px "Saira Condensed", Impact, sans-serif'; x.textAlign = 'center'; [0, Math.PI].forEach((r) => { x.save(); x.rotate(r); x.fillText('ROOT STRENGTH', 0, -108); x.restore(); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-function buildBar(kind) {
+export function buildBar(kind) {
   const g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 1, roughness: 0.24 }), kt = knurl(); kt.repeat.set(15, 42);
   const kn = new THREE.MeshStandardMaterial({ color: 0xaab0ba, metalness: 1, roughness: 0.42, bumpMap: kt, bumpScale: 3 });
   const cyl = (r, l, x, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 40), m || steel); c.rotation.z = Math.PI / 2; c.position.x = x; c.castShadow = c.receiveShadow = true; g.add(c); return c; };
@@ -132,7 +132,7 @@ function buildBar(kind) {
   [-1, 1].forEach((s) => {
     cyl(0.036, 0.03, s * (end + 0.012)); cyl(0.0255, 0.3, s * (end + 0.17));
     const c = s < 0 ? '#ff3b22' : '#3fa9ff';
-    [0, 0.056].forEach((o, i) => { const r = i ? 0.17 : 0.215, p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 72), [new THREE.MeshStandardMaterial({ color: 0x1b1e24, roughness: 0.62 }), new THREE.MeshStandardMaterial({ map: plateFace(c), roughness: 0.6 }), new THREE.MeshStandardMaterial({ map: plateFace(c), roughness: 0.6 })]); p.rotation.z = Math.PI / 2; p.position.x = s * (end + 0.056 + o); p.castShadow = true; g.add(p); });
+    [0, 0.056].forEach((o, i) => { const r = i ? 0.17 : 0.215, p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 72), [new THREE.MeshStandardMaterial({ color: 0x1b1e24, roughness: 0.62 }), new THREE.MeshStandardMaterial({ map: plateFace(c), roughness: 0.6 }), new THREE.MeshStandardMaterial({ map: plateFace(c), roughness: 0.6 })]); p.rotation.z = Math.PI / 2; p.position.x = s * (end + 0.056 + o); p.castShadow = true; p.name = 'plate'; g.add(p); });
   });
   return g;
 }
@@ -214,4 +214,4 @@ export function mount(host, cfg, onStep) {
     test(i, t) { st.play = false; st.step = i; st.t = t; st.user = false; for (let k = 0; k < 60; k++) apply(0.05); ctl.update(); ren.render(sc, cam); },
     end() { st.dead = true; cancelAnimationFrame(st.raf); ro.disconnect(); ctl.dispose(); ren.dispose(); pm.dispose(); ren.domElement.remove(); } };
 }
-window.RS_FORM = { mount };
+
