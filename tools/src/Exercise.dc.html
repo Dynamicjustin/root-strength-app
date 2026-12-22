@@ -38,7 +38,7 @@ body{margin:0}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-function rsV(x) { const c = !!x.clip, X = window.RS_X, bar = 'M4 20h32M9 13v14M13 10v20M31 13v14M27 10v20'; return { id: x.id, name: x.name, meta: x.m, group: x.g, lvl: x.lvl, hasClip: c, noClip: !c, small: c ? X.small(x.clip) : '', big: c ? X.clip(x.clip) : '', poster: c ? X.poster(x.clip) : '', vid: X.play, tone: x.ic ? x.ic[3] : '#FF6A45', icon: x.ic ? 'M' + (x.ic[0] - 3.6) + ' ' + x.ic[1] + 'a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0' + x.ic[2] : bar, hasForm: !!x.f }; }
+function rsV(x) { const c = !!x.clip, X = window.RS_X, bar = 'M4 20h32M9 13v14M13 10v20M31 13v14M27 10v20'; return { id: x.id, name: x.name, meta: x.m, group: x.g, lvl: x.lvl, hasClip: c, noClip: !c, small: c ? X.small(x.clip) : '', big: c ? X.clip(x.clip) : '', poster: c ? X.poster(x.clip) : '', tiny: c ? X.tiny(x.clip) : '', thumb: X.thumb, vid: X.play, tone: x.ic ? x.ic[3] : '#FF6A45', icon: x.ic ? 'M' + (x.ic[0] - 3.6) + ' ' + x.ic[1] + 'a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0' + x.ic[2] : bar, hasForm: !!x.f }; }
 function rsBig(c) { const X = window.RS_X, b = c.state.big, x = b && X.get(b); if (!x || !x.clip) return { on: false }; const n = c.state.ang && x.clip2 ? x.clip2 : x.clip;
   return { on: true, name: x.name, src: X.clip(n), poster: X.poster(n), vid: X.play, two: !!x.clip2, angles: ['Side view', 'Front view'].map((l, i) => { const on = (c.state.ang ? 1 : 0) === i; return { label: l, on: String(on), bd: on ? '#F2F3F5' : '#3A3C44', bg: on ? '#F2F3F5' : 'transparent', fg: on ? '#0B0B0D' : '#F2F3F5', pick: () => c.setState({ ang: i }) }; }),
     close: () => c.setState({ big: null, ang: 0 }), hasForm: !!x.f, form: () => rsForm(x.id) }; }

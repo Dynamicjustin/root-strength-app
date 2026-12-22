@@ -55,7 +55,7 @@
   const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
   /* ---------- render a template into fresh nodes ---------- */
-  let instances = new Map(), used = null, mounted = [], updated = [];
+  let stubs = [], instances = new Map(), used = null, mounted = [], updated = [];
 
   function renderComponent(name, props, key) {
     const c = compile(name);
@@ -88,8 +88,16 @@
     if (tag === 'sc-for') {
       const list = evalAttr(node.getAttribute('list') || '', scope) || [];
       const as = node.getAttribute('as') || 'item';
+      const keyBy = node.getAttribute('key-by'), sigBy = node.getAttribute('key-state');
       Array.from(list).forEach((item, i) => {
         const s = Object.create(scope); s[as] = item; s.$index = i;
+        if (keyBy) { // a long list: leave a marker, and only build the row if it is not on the page already
+          const stub = document.createComment(''), row = node.firstElementChild;
+          stub.__memo = as + ':' + lookup(keyBy, s);
+          stub.__sig = sigBy ? lookup(sigBy, s) : ''; // key-state: what can change in a row, so only that row is updated
+          stub.__make = () => { const o = []; renderNode(row, s, ctx, o); o[0].__memo = stub.__memo; o[0].__sig = stub.__sig; return o[0]; };
+          stubs.push(stub); out.push(stub); return;
+        }
         for (const ch of node.childNodes) renderNode(ch, s, ctx, out);
       });
       return;
@@ -144,12 +152,23 @@
   function same(a, b) {
     if (a.nodeType !== b.nodeType) return false;
     if (a.nodeType === 3) return true;
-    return a.namespaceURI === b.namespaceURI && a.localName === b.localName && a.__comp === b.__comp;
+    return a.__memo === b.__memo && a.namespaceURI === b.namespaceURI && a.localName === b.localName && a.__comp === b.__comp;
   }
   function morphChildren(parent, kids) {
+    let have = null;
+    if (kids.some((k) => k.__make)) {
+      const want = new Set(kids.map((k) => k.__memo)); have = new Map();
+      for (const c of Array.from(parent.childNodes)) if (c.__memo) { if (want.has(c.__memo)) have.set(c.__memo, c); else parent.removeChild(c); }
+    }
     for (let i = 0; i < kids.length; i++) {
       const old = parent.childNodes[i], nw = kids[i];
-      if (!old) parent.appendChild(nw);
+      if (nw.__make) {
+        const row = have.get(nw.__memo);
+        if (!row) parent.insertBefore(nw, old || null); else {
+          if (row !== old) parent.insertBefore(row, old || null);
+          if (row.__sig !== nw.__sig) { morphNode(row, nw.__make()); row.__sig = nw.__sig; }
+        }
+      } else if (!old) parent.appendChild(nw);
       else if (same(old, nw)) morphNode(old, nw);
       else parent.replaceChild(nw, old);
     }
@@ -182,9 +201,10 @@
   function renderNow() {
     rerenderQueued = false;
     if (!current) return;
-    used = new Set(); mounted = []; updated = [];
+    stubs = []; used = new Set(); mounted = []; updated = [];
     const nodes = renderComponent(current, {}, 'root:' + current);
     morphChildren(app, nodes);
+    for (const st of stubs) if (st.parentNode) st.replaceWith(st.__make());
     for (const [k, inst] of instances) if (!used.has(k)) { try { inst.componentWillUnmount && inst.componentWillUnmount(); } catch (err) { console.error(err); } instances.delete(k); }
     callRefs(app);
     const mnt = mounted, upd = updated;

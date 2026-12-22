@@ -25,7 +25,7 @@ it opens, so close and reopen it to see changes.
 - form3d.js: the 3D Form & Placement guide (hands and full body). Source in tools/form3d/ (bundle main.src.js with esbuild, `--loader:.glb=binary --loader:.bin=binary`).
   Uses three.js and the WebXR Input Profiles generic hand, both MIT licensed.
 - tools/form3d/body3d.bin: the 3D body, its joints and muscle areas. Made by tools/form3d/build_body.py from the MakeHuman base mesh (CC0).
-- exercises/: NAME.mp4 (full size), NAME_s.mp4 (thumbnail), NAME.webp (still)
+- exercises/: NAME.mp4 (full size), NAME_s.mp4 (thumbnail), NAME.webp (still), NAME_t.webp (264x198 list picture, quality 74; every list row needs one). Lists show the small picture and only play clips for rows on screen (`RS_X.thumb`); long lists use `key-by` so unchanged rows are kept
 - tools/newscreens.py writes the training, path, celebration and admin screens; then run tools/build.py
 - assets/: logo, coins and Boreal Crown images
 - tools/form3d/db3d.src.js: the dumbbell lifts and the pull-up (one entry per lift: props, pose, steps, camera).
@@ -35,4 +35,4 @@ it opens, so close and reopen it to see changes.
 - NOTE: tools/newscreens.py is older than some files in tools/src/ (Admin, Exercise, Library, Victory, Workout). Edit those in tools/src/ directly; running newscreens.py would overwrite newer work.
 
 ## Seedling pop-ups
-`seedling.js` pops a random seedling up on the Sauna page (shivers, robe and hat on, points to the Sauna tokens tile) and on the Guardians pages (sprouts and waves). Each visit shows a different one of the eight. Clips are in `seedlings/`: colour in the top half, see-through mask in the bottom half, plus the last frame as `.webp` for phones that can't play them or have reduced motion on. The lines he says are at the top of `seedling.js`.
+`seedling.js` pops a random seedling up on the Sauna page (shivers, robe and hat on, points to the Sauna tokens bundles) and on the Guardians pages (sprouts and waves). Each visit shows a different one of the eight. Clips are in `seedlings/`: colour in the top half, see-through mask in the bottom half, plus the last frame as `.webp` for phones that can't play them or have reduced motion on. The lines he says are at the top of `seedling.js`.

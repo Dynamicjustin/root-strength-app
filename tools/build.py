@@ -147,7 +147,7 @@ if ('serviceWorker' in navigator) {{
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
 files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'realm-data.js', 'realm.js', 'victory.js', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-         'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('.webp')]
+         'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
 sw = '''/* Root Strength service worker: always tries for the newest version first, falls back to the saved copy offline. */
 const CACHE = 'rs-''' + stamp + '''';
 const CORE = ''' + json.dumps(files) + ''';
@@ -156,12 +156,15 @@ self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) =
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || req.headers.has('range') || /\\.mp4($|\\?)/.test(req.url)) return; // videos go straight to the network so iPhones can stream them
-  e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {
-    if (res && res.ok && (new URL(req.url).origin === location.origin || req.url.startsWith('https://fonts.'))) {
-      const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy));
-    }
+  const u = new URL(req.url), here = u.origin === location.origin, fonts = u.hostname.startsWith('fonts.');
+  const net = () => fetch(req, fonts ? {} : { cache: 'no-cache' }).then((res) => {
+    if (res && res.ok && (here || fonts) && !u.pathname.endsWith('version.json')) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
     return res;
-  }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('index.html'))));
+  });
+  const lost = () => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()));
+  // pictures, fonts and scripts stamped with a version never change inside one version, so the saved copy is used straight away
+  const saved = fonts || here && (/\\.(webp|png|jpg|svg|woff2)$/.test(u.pathname) || u.searchParams.has('v'));
+  e.respondWith(saved ? caches.open(CACHE).then((c) => c.match(req)).then((r) => r || net()).catch(lost) : net().catch(lost));
 });
 '''
 open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)

@@ -1,5 +1,5 @@
 /* Root Strength exercise library: every exercise, its animation, how-to text and its Form & Hand Placement setup.
-   To add an exercise: put NAME.mp4, NAME_s.mp4 and NAME.webp in exercises/ (keep them 4:3, the player crops to that), then add a line to X below with clip: 'NAME'. */
+   To add an exercise: put NAME.mp4, NAME_s.mp4, NAME.webp and NAME_t.webp (264x198) in exercises/ (keep them 4:3, the player crops to that), then add a line to X below with clip: 'NAME'. */
 (function () {
   'use strict';
   // Grip setups. x = middle of the hand, in metres from the centre of the bar.
@@ -607,8 +607,41 @@
     });
   }
   var BASE = 'exercises/';
+  /* List pictures: every row shows a small still. Only the rows on screen get a moving clip, once scrolling settles, and it is let go again when they leave. */
+  var MOST = 6, seen = new Set(), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), timer = 0, io = window.IntersectionObserver && new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.55) seen.add(e.target); else seen.delete(e.target); }); soon();
+  }, { threshold: [0, 0.55] });
+  function soon() { clearTimeout(timer); timer = setTimeout(settle, 220); }
+  function drop(el) { var v = el.__v; if (!v) return; el.__v = null; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
+  var moving = new Set();
+  function settle() {
+    if (still && still.matches || !io) return;
+    var tops = document.querySelectorAll('#app [role="dialog"]'), top = tops[tops.length - 1], on = [];
+    seen.forEach(function (el) { if (!el.isConnected) { seen.delete(el); io.unobserve(el); } else if ((!top || top.contains(el)) && on.length < MOST) on.push(el); });
+    moving.forEach(function (el) { if (on.indexOf(el) < 0) { drop(el); moving.delete(el); } });
+    on.forEach(function (el) {
+      var v = el.__v;
+      if (!v) {
+        v = el.__v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.tabIndex = -1; v.disableRemotePlayback = true;
+        v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none';
+        v.addEventListener('playing', function () { v.style.opacity = 1; }, { once: true }); v.src = el.getAttribute('data-clip'); el.appendChild(v); moving.add(el);
+      }
+      if (v.paused) { var p = v.play(); p && p.catch(function () {}); }
+    });
+  }
+  function thumb(el) {
+    el.__keep = 1; soon(); var c = el.getAttribute('data-clip'); if (el.__c === c) return; el.__c = c; drop(el); moving.delete(el);
+    var im = el.querySelector('img'); if (!im) { im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover'; el.appendChild(im); io && io.observe(el); }
+    im.src = el.getAttribute('data-pic');
+  }
+  /* the bottom of a long list: asks for more rows before it comes into view */
+  function more(el) {
+    var o = el.__io; if (o) { o.unobserve(el); o.observe(el); return; }
+    if (!window.IntersectionObserver) return setTimeout(function () { el.click(); }, 0);
+    el.__io = o = new IntersectionObserver(function (es) { if (el.isConnected && es[es.length - 1].isIntersecting) el.click(); }, { root: el.parentNode.closest('[style*="overflow-y: auto"]'), rootMargin: '1400px 0px' }); o.observe(el);
+  }
   window.RS_X = { list: X, get: function (id) { return by[id]; }, PROGRAMS: PROGRAMS, search: search, cats: ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Power', 'Cardio', 'Recovery'],
-    clip: function (n) { return BASE + n + '.mp4'; }, small: function (n) { return BASE + n + '_s.mp4'; }, poster: function (n) { return BASE + n + '.webp'; },
+    clip: function (n) { return BASE + n + '.mp4'; }, small: function (n) { return BASE + n + '_s.mp4'; }, poster: function (n) { return BASE + n + '.webp'; }, tiny: function (n) { return BASE + n + '_t.webp'; }, thumb: thumb, more: more,
     /* keeps a muted looping video playing only while it is on screen */
     play: function (el) {
       if (!el || el.__rs) { if (el && el.__src !== el.getAttribute('src')) { el.__src = el.getAttribute('src'); el.muted = true; var q = el.play(); q && q.catch(function () {}); } return; }
