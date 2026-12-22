@@ -34,7 +34,7 @@
   function patch(id, f) { var m = get(id); if (!m) return null; f(m); return put(m); }
   function blank(first, last, user) {
     return { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), first: first, last: last || '', user: user, joined: new Date().toISOString(), path: null, points: 0, tokens: 0, passes: 0,
-      paid: null, plan: '', days: [day()], log: [], hist: {}, workouts: 0, access: false, guardian: null, avatar: null };
+      paid: null, plan: '', days: [day()], embers: 0, log: [], hist: {}, workouts: 0, access: false, guardian: null, avatar: null };
   }
   function suggestUser(first, last) { return ((first || '') + (last ? '.' + last : '')).toLowerCase().replace(/[^a-z0-9.]/g, '').replace(/^\.+|\.+$/g, ''); }
   function byUser(u) { u = (u || '').trim().toLowerCase(); return members().filter(function (m) { return m.user === u; })[0] || null; }
@@ -65,13 +65,9 @@
   function path() { var m = me(); return m && m.path; }
 
   /* ---- points, tokens and passes ---- */
-  var KINDS = { points: ['Points', 'point', 'points'], tokens: ['Sauna tokens', 'sauna token', 'sauna tokens'], passes: ['Free drop-ins', 'free drop-in', 'free drop-ins'] };
+  var KINDS = { points: ['Points', 'point', 'points'], tokens: ['Sauna tokens', 'sauna token', 'sauna tokens'], passes: ['Free drop-ins', 'free drop-in', 'free drop-ins'], embers: ['Embers', 'ember', 'embers'] };
   function say(kind, n) { return n.toLocaleString('en-US') + ' ' + KINDS[kind][Math.abs(n) === 1 ? 1 : 2]; }
-  function syncGuardian(m) {
-    var L = info(m.points).lvl, p = read('profile', null), g;
-    if (m.guardian) m.guardian.lvl = L;
-    if (p && p.id === m.id && (g = read('guardian', null)) && g.lvl !== L) { g.lvl = L; g.v = g.v || 2; write('guardian', g); }
-  }
+  function syncGuardian() {} // Guardian levels come from the Eight Paths now (realm.js); points only move the coins
   function give(id, kind, n, why, by) {
     n = Math.round(Number(n) || 0); if (!n || !KINDS[kind]) return null;
     var r = patch(id, function (m) {
@@ -105,6 +101,7 @@
       if (!x.t && b > 0 && top > b + 0.01 && pbs.indexOf(e.id) < 0) pbs.push(e.id);
       logs[e.id] = (logs[e.id] || []).concat(sets);
     });
+    var isNew = Object.keys(logs).filter(function (k) { return !(m.hist[k] && m.hist[k].length); });
     if (!done) return null;
     var g = m.path === 'guardian' && read('guardian', null), tr = g && window.RS_G ? window.RS_G.SPECIES[g.sp].k : '', B = window.RS_G ? window.RS_G.BONUS : 0.25, lines = [], mon = day().slice(0, 7);
     var today = m.log.some(function (l) { return l.why === 'Workout logged' && !l.undone && day(l.t) === day(); });
@@ -118,6 +115,7 @@
     lines.forEach(function (l) { if (l[1]) give(m.id, 'points', l[1], l[0], 'app'); });
     if (bonus) { var bn = window.RS_G.SPECIES[g.sp].tr + ' Guardian bonus'; lines.push([bn, bonus]); give(m.id, 'points', bonus, bn, 'app'); }
     var win = { name: s.name, mins: Math.max(1, Math.round((Date.now() - s.start) / 60000)), sets: done, vol: Math.round(show(vol, u)), unit: u, pbs: pbs, lines: lines, total: base + bonus, before: before.pts, after: before.pts + base + bonus };
+    win.xp = window.RS_R ? window.RS_R.workout(s, logs, pbs, isNew) : [];
     write('win', win); write('session', null); return win;
   }
 
@@ -137,7 +135,7 @@
   function addSamples() {
     [['Sample', 'Oakley', 'guardian', 0, 740, 2, true], ['Sample', 'Riley', 'avatar', null, 2480, 5, true], ['Sample', 'Frost', 'guardian', 4, 1310, 0, false]].forEach(function (s, i) {
       if (byUser('sample' + (i + 1))) return; var m = blank(s[0], s[1], 'sample' + (i + 1)); m.sample = true; m.path = s[2]; m.points = s[4]; m.tokens = s[5]; m.paid = s[6]; m.plan = 'Sample plan'; m.workouts = 6 + i * 5; m.joined = new Date(Date.now() - (20 + i * 31) * 864e5).toISOString();
-      m.days = Array.apply(null, Array(8 + i * 6)).map(function (_, k) { return day(Date.now() - k * 2 * 864e5); }); if (s[3] != null) m.guardian = { v: 2, sp: s[3], name: s[1], lvl: info(s[4]).lvl, form: 0, auto: 1 };
+      m.days = Array.apply(null, Array(8 + i * 6)).map(function (_, k) { return day(Date.now() - k * 2 * 864e5); }); if (s[3] != null) m.guardian = { v: 3, sp: s[3], name: s[1], lvl: 0, form: 0, auto: 1 };
       if (s[2] === 'avatar') m.avatar = { frame: 'fem', skin: '#DDB088', face: 'oval', eyeShape: 'almond', eyeColor: '#5A3520', nose: 'button', lips: 'medium', brows: 'arched', mouth: 'smile', beard: 'none', freckles: false, ageLines: false, hairStyle: 'ponytail', hair: '#3B2416', build: 'athletic', outfit: 'tank', top: '#E0361C', headwear: 'snapback', hatColor: '#1E1F24', glasses: 'none', earrings: 'goldhoop', necklace: 'none', watch: 'smart', gloves: 'none', shoeStyle: 'runner', backdrop: 'ember', bottoms: 'baggy', bottomColor: '#3B5A86', shoes: '#F2F0EC', bust: 'medium' };
       put(m);
     });

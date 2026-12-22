@@ -14,7 +14,8 @@
   ];
   var STAGES = ['seedling', 'sapling', 'ancient', 'mystic'];
   var STAGE_NAMES = ['Seedling', 'Sapling', 'Ancient', 'Mystic'];
-  var AT = [0, 21, 42, 64];            // the level each form unlocks at: a new Guardian starts at 0; 64 is the Boreal Crown
+  var AT = [0, 20, 45, 75];            // the level each form unlocks at: a new Guardian starts at 0. Level 100 is Guardian Mastery, not a new form
+  function fromOld(l) { var a = [0, 21, 42, 64], b = AT, i = 3; l = Math.max(0, Math.min(64, l | 0)); while (i > 0 && l < a[i]) i--; return i === 3 ? 75 : Math.floor(b[i] + (l - a[i]) / (a[i + 1] - a[i]) * (b[i + 1] - b[i])); } // levels used to run 0-64; every form is kept
   var AURA = [0.32, 0.55, 0.78, 1];     // aura strength per form
   var BONUS = 0.25;                     // species bonus on matching work (placeholder until launch)
   var TIERS = ['Birch', 'Poplar', 'Willow', 'Spruce', 'Ash', 'Maple', 'Oak', 'Cedar'];
@@ -22,19 +23,20 @@
   var VIEWS = [['front', 0, 'Front'], ['q', 0, '3/4'], ['side', 0, 'Side'], ['back', 0, 'Back'], ['side', 1, 'Side'], ['q', 1, '3/4']];
   /* Poses cut from each species' pose sheets: a = action, v = relaxed poses, e = face close-ups (moods). */
   var POSES = {"oak_seedling":{"a":["Ready","Lift","Power strike","Endurance","Victory"],"e":["Neutral","Focused","Determined","Happy","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Growing"]},"oak_sapling":{"a":["Ready","Recover","Rise","Adapt","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Growing"]},"oak_ancient":{"a":["Ready","Recover","Power burst","Charge","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"oak_mystic":{"a":["Ready","Recover","Power burst","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"poplar_seedling":{"a":["Ready","Lunge","Power burst","Sprint","Victory"],"e":["Neutral","Focused","Determined","Happy","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"poplar_sapling":{"a":["Ready","Recover","Rise","Adapt","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Growing"]},"poplar_ancient":{"a":["Ready","Recover","Power burst","Drive","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"poplar_mystic":{"a":["Ready","Recover","Power burst","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"cedar_seedling":{"a":["Ready","Focus","Power strike","Drive","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"cedar_sapling":{"a":["Ready","Recover","Power strike","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"cedar_ancient":{"a":["Ready","Recover","Power burst","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"cedar_mystic":{"a":["Ready","Recover","Power burst","Anchor","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"ash_seedling":{"a":["Ready","Recover","Rise","Adapt","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Growing"]},"ash_sapling":{"a":["Ready","Recover","Power burst","Adapt","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"ash_ancient":{"a":["Ready","Recover","Power burst","Adapt","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"ash_mystic":{"a":["Ready","Recover","Power burst","Surge","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"spruce_seedling":{"a":["Ready","Focus","Power strike","Drive","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"spruce_sapling":{"a":["Ready","Focus","Power burst","Drive","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"spruce_ancient":{"a":["Ready","Recover","Power burst","Focus","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"spruce_mystic":{"a":["Ready","Recover","Power burst","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"birch_seedling":{"a":["Ready","Balance","Power strike","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"birch_sapling":{"a":["Ready","Recover","Rise","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Growing"]},"birch_ancient":{"a":["Ready","Recover","Power burst","Adapt","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"birch_mystic":{"a":["Ready","Recover","Power burst","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"willow_seedling":{"a":["Ready","Flow","Power burst","Adapt","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"willow_sapling":{"a":["Ready","Recover","Flow","Adapt","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"willow_ancient":{"a":["Ready","Recover","Power burst","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"willow_mystic":{"a":["Ready","Recover","Power burst","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"maple_seedling":{"a":["Ready","Grow","Power burst","Flow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Growing"]},"maple_sapling":{"a":["Ready","Recover","Power burst","Grow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"maple_ancient":{"a":["Ready","Recover","Power burst","Grow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]},"maple_mystic":{"a":["Ready","Recover","Power burst","Grow","Victory"],"e":["Neutral","Focused","Determined","Calm","Surprised","Fierce"],"v":["Sitting / rest","Thinking","Stretching","Grounding"]}};
-  var POSE_SETS = [['turn', 'Turn around'], ['a', 'Action'], ['v', 'Relax'], ['e', 'Moods']];
+  var POSE_SETS = [['a', 'Action'], ['turn', 'Turn around'], ['v', 'Relax'], ['e', 'Moods']];
   /* Front views: their shape (width / height) and, for Seedlings and Saplings, where the eyes are, for the profile blink. [x, y, width, height, eyelid colour] as fractions of the picture. */
   var FRONT_ASPECT = {"ash_seedling":0.6786,"birch_seedling":0.6643,"cedar_seedling":0.6893,"willow_mystic":0.6518,"spruce_ancient":0.6929,"cedar_ancient":0.6929,"birch_ancient":0.6946,"ash_mystic":0.6518,"maple_mystic":0.6518,"oak_seedling":0.6643,"cedar_sapling":0.675,"spruce_seedling":0.6911,"poplar_ancient":0.6929,"maple_ancient":0.6929,"maple_sapling":0.675,"poplar_mystic":0.6518,"cedar_mystic":0.6518,"birch_mystic":0.6518,"spruce_mystic":0.6536,"oak_ancient":0.6929,"ash_sapling":0.675,"poplar_sapling":0.6946,"poplar_seedling":0.6661,"oak_mystic":0.6518,"willow_sapling":0.675,"spruce_sapling":0.675,"willow_seedling":0.6643,"birch_sapling":0.675,"oak_sapling":0.6964,"willow_ancient":0.6929,"ash_ancient":0.6929,"maple_seedling":0.6786};
   var EYES = {"oak_seedling":[[0.565,0.495,0.1467,0.0863,"#dcb071"],[0.765,0.497,0.07,0.0675,"#dcb071"]],"poplar_seedling":[[0.4875,0.468,0.14,0.0713,"#dcc2ac"],[0.6625,0.47,0.056,0.0675,"#dcc2ac"]],"cedar_seedling":[[0.46,0.461,0.1613,0.0863,"#dcb37b"],[0.6475,0.464,0.0773,0.0638,"#dcb37b"]],"ash_seedling":[[0.385,0.47,0.1187,0.075,"#dbae82"],[0.585,0.47,0.0907,0.0675,"#dbae82"]],"spruce_seedling":[[0.419,0.463,0.14,0.075,"#b2764d"],[0.625,0.464,0.07,0.0638,"#b2764d"]],"birch_seedling":[[0.4125,0.381,0.14,0.0713,"#d1c3bb"],[0.5725,0.386,0.0627,0.06,"#d1c3bb"]],"willow_seedling":[[0.3775,0.393,0.1187,0.0675,"#d8b07f"],[0.55,0.394,0.098,0.0562,"#d8b07f"]],"maple_seedling":[[0.39,0.426,0.1333,0.075,"#dcac83"],[0.585,0.429,0.0907,0.06,"#dcac83"]],"oak_sapling":[[0.446,0.334,0.1053,0.0562,"#d09357"],[0.615,0.33,0.0627,0.06,"#d09357"]],"poplar_sapling":[[0.484,0.346,0.1053,0.06,"#ddc6b9"],[0.6375,0.35,0.056,0.0488,"#ddc6b9"]],"cedar_sapling":[[0.484,0.35,0.1187,0.0675,"#d89c6e"],[0.646,0.356,0.0627,0.0525,"#d89c6e"]],"ash_sapling":[[0.446,0.351,0.1053,0.0638,"#d4b5a3"],[0.594,0.351,0.07,0.0562,"#d4b5a3"]],"spruce_sapling":[[0.465,0.371,0.0907,0.0488,"#c8a898"],[0.59,0.368,0.0493,0.0488,"#c8a898"]],"birch_sapling":[[0.4525,0.336,0.1187,0.0675,"#dcc9ba"],[0.6025,0.334,0.0627,0.0562,"#dcc9ba"]],"willow_sapling":[[0.481,0.327,0.126,0.0675,"#dcc6ac"],[0.631,0.325,0.056,0.0562,"#dcc6ac"]],"maple_sapling":[[0.431,0.358,0.112,0.0638,"#d8a180"],[0.584,0.357,0.0627,0.0525,"#d8a180"]]};
   var KEY = 'rootStrength.guardian';
-  var DATA_VERSION = 2;
+  var DATA_VERSION = 3;
 
-  function unlocked(lvl) { return lvl >= 64 ? 3 : lvl >= 42 ? 2 : lvl >= 21 ? 1 : 0; }
+  function unlocked(lvl) { return lvl >= AT[3] ? 3 : lvl >= AT[2] ? 2 : lvl >= AT[1] ? 1 : 0; }
   function load() {
     var g = null;
     try { g = JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch (e) { g = null; }
     if (!g || g.sp == null || !SPECIES[g.sp]) return null;
-    g.lvl = Math.max(0, Math.min(64, g.lvl | 0));
+    if (g.v === 2) { g.lvl = fromOld(g.lvl); g.v = 3; try { window.localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} }
+    g.lvl = Math.max(0, Math.min(100, g.lvl | 0));
     g.auto = g.auto === 0 ? 0 : 1;
     g.form = Math.max(0, Math.min(g.form | 0, unlocked(g.lvl)));
     if (!g.name) g.name = SPECIES[g.sp].nm;
@@ -52,7 +54,7 @@
   function poseList(g, t) {
     if (t === 'turn') return VIEWS.map(function (v, i) { return { t: 'turn', i: i, label: v[2] + (v[1] ? ' (far side)' : ''), src: img(g.sp, g.form, v[0]), flip: !!v[1] }; });
     var key = SPECIES[g.sp].k + '_' + STAGES[g.form], labels = (POSES[key] || {})[t] || [];
-    return labels.map(function (l, i) { return { t: t, i: i, label: l, src: 'guardians/p_' + key + '_' + t + i + '.webp', flip: false }; });
+    return labels.map(function (l, i) { return { t: t, i: i, label: l, src: t === 'a' ? 'guardians/gp_' + key + '_a' + i + '.webp' : 'guardians/p_' + key + '_' + t + i + '.webp', thumb: t === 'a' ? 'guardians/gt_' + key + '_a' + i + '.webp' : null, flip: false }; });
   }
   function profilePose(g) {
     var p = g && g.pose, list = p ? poseList(g, p.t) : null;
@@ -60,10 +62,9 @@
   }
   function color(g) { return g && g.form === 3 ? '#F5C451' : (g ? SPECIES[g.sp].c : '#F5C451'); }
   function where(lvl) {
-    if (lvl >= 64) return 'Boreal Crown earned';
-    if (lvl < 1) return 'Just planted · Cycle 1';
-    var ti = (lvl - 1) % 8;
-    return 'Cycle ' + Math.ceil(lvl / 8) + ' · Tier ' + ROMAN[ti] + ' ' + TIERS[ti];
+    if (lvl >= 100) return 'Master of the Boreal Realm';
+    var i = unlocked(lvl), to = [19, 44, 74, 99][i];
+    return STAGE_NAMES[i] + ' · levels ' + AT[i] + ' to ' + to;
   }
   function next(lvl) { for (var i = 1; i < AT.length; i++) if (AT[i] > lvl) return { at: AT[i], form: i, left: AT[i] - lvl }; return null; }
   function title(g) { var s = SPECIES[g.sp]; return 'The ' + s.tr + ' ' + STAGE_NAMES[g.form]; }
@@ -131,6 +132,7 @@
         var k = Math.min(r.w / im.naturalWidth, r.h / im.naturalHeight), pw = im.naturalWidth * k, ph = im.naturalHeight * k;
         r = { x: r.x + (r.w - pw) / 2, y: r.y + (r.h - ph) / 2, w: pw, h: ph };
       }
+      if (im && im.__in) r = { x: r.x + im.__in[0] * r.w, y: r.y + im.__in[1] * r.h, w: im.__in[2] * r.w, h: im.__in[3] * r.h }; // the dressed figure has spare room around it
       return r;
     }
     function shade(c, k) { return c.map(function (v) { return Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); }); }
@@ -277,5 +279,5 @@
   }
   
   window.RS_G = { SPECIES: SPECIES, STAGES: STAGES, STAGE_NAMES: STAGE_NAMES, AT: AT, AURA: AURA, BONUS: BONUS, VIEWS: VIEWS,
-    unlocked: unlocked, load: load, save: save, create: create, clear: clear, img: img, color: color, where: where, next: next, title: title, eyes: function (g) { return (g && EYES[SPECIES[g.sp].k + '_' + STAGES[g.form]]) || []; }, aspect: function (g) { return FRONT_ASPECT[SPECIES[g.sp].k + '_' + STAGES[g.form]] || 0.68; }, pct: function (lvl) { return (lvl / 64 * 100) + '%'; }, aura: aura, POSE_SETS: POSE_SETS, poseList: poseList, profilePose: profilePose, legendGlow: rsLegendGlow, poseFx: poseFx, profileAction: profileAction, FX_NAMES: FX_NAMES };
+    unlocked: unlocked, fromOld: fromOld, load: load, save: save, create: create, clear: clear, img: img, color: color, where: where, next: next, title: title, eyes: function (g) { return (g && EYES[SPECIES[g.sp].k + '_' + STAGES[g.form]]) || []; }, aspect: function (g) { return FRONT_ASPECT[SPECIES[g.sp].k + '_' + STAGES[g.form]] || 0.68; }, pct: function (lvl) { return Math.min(100, lvl) + '%'; }, aura: aura, POSE_SETS: POSE_SETS, poseList: poseList, profilePose: profilePose, legendGlow: rsLegendGlow, poseFx: poseFx, profileAction: profileAction, FX_NAMES: FX_NAMES };
 })();

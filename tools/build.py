@@ -5,7 +5,7 @@ from html import escape
 
 SRC = os.path.join(os.path.dirname(__file__), 'src')
 OUT = os.path.join(os.path.dirname(__file__), '..')
-SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin']
+SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin', 'Market', 'Community']
 COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge', 'ExPicker']
 EXT = {f.split('.')[0]: f for f in os.listdir(os.path.join(OUT, 'assets'))}
 
@@ -95,6 +95,8 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 <script src="guardians.js?v={stamp}"></script>
 <script src="exercises.js?v={stamp}"></script>
 <script src="store.js?v={stamp}"></script>
+<script src="realm-data.js?v={stamp}"></script>
+<script src="realm.js?v={stamp}"></script>
 <script src="victory.js?v={stamp}"></script>
 <script src="screens.js?v={stamp}"></script>
 <script src="engine.js?v={stamp}"></script>
@@ -143,7 +145,7 @@ if ('serviceWorker' in navigator) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'victory.js', 'form3d.js', 'screens.js', 'engine.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'realm-data.js', 'realm.js', 'victory.js', 'form3d.js', 'screens.js', 'engine.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
          'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('.webp')]
 sw = '''/* Root Strength service worker: always tries for the newest version first, falls back to the saved copy offline. */
 const CACHE = 'rs-''' + stamp + '''';

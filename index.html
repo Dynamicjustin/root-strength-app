@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Saira+Condensed:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Saira+Condensed:wght@600;700;800&amp;family=Cinzel:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=Saira+Condensed:wght@600;700;800&amp;display=swap">
 <style>
 html,body{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #app{position:relative;height:100vh;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:#08090B}
@@ -96,8 +97,14 @@ input{font:600 17px Inter,system-ui,sans-serif}
 @media (prefers-reduced-motion: reduce){.rs-in-a,.rs-in-b{animation:none}}
 </style>
 <style data-screen="Guardian">
+.rsf{position:relative;border-radius:18px;background:linear-gradient(180deg,#13141A,#0C0D11);border:1px solid #4A3A1C;box-shadow:inset 0 0 0 3px #0B0C0F,inset 0 0 0 4px rgba(245,196,81,.14),0 10px 30px rgba(0,0,0,.45)}
+.rsf>h2{margin:0;font-family:Cinzel,Georgia,serif;font-weight:800;font-size:19px;letter-spacing:.04em;background:linear-gradient(180deg,#FFF1C4,#E6B24A 60%,#A8742A);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes rsUp{from{transform:translateY(24px);opacity:0}}
+.rsUp{animation:rsUp .28s ease-out}
+@media (prefers-reduced-motion:reduce){.rsUp{animation:none}}
 .rs-gname:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
 input[type=range]{accent-color:#F5C451}
+#gear.out{opacity:0}
 .gimg{transition:opacity .2s,transform .2s}
 .gimg.out{opacity:0;transform:scaleX(.82)}
 @keyframes gPopA{from{transform:scale(.7);opacity:0}}
@@ -153,6 +160,20 @@ input[type=range]{accent-color:#F5C451}
 .rs-field:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
 input::placeholder{color:#8B909A}
 </style>
+<style data-screen="Market">
+.rsf{position:relative;border-radius:18px;background:linear-gradient(180deg,#13141A,#0C0D11);border:1px solid #4A3A1C;box-shadow:inset 0 0 0 3px #0B0C0F,inset 0 0 0 4px rgba(245,196,81,.14),0 10px 30px rgba(0,0,0,.45)}
+.rsf>h2{margin:0;font-family:Cinzel,Georgia,serif;font-weight:800;font-size:19px;letter-spacing:.04em;background:linear-gradient(180deg,#FFF1C4,#E6B24A 60%,#A8742A);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes rsUp{from{transform:translateY(24px);opacity:0}}
+.rsUp{animation:rsUp .28s ease-out}
+@media (prefers-reduced-motion:reduce){.rsUp{animation:none}}
+</style>
+<style data-screen="Community">
+.rsf{position:relative;border-radius:18px;background:linear-gradient(180deg,#13141A,#0C0D11);border:1px solid #4A3A1C;box-shadow:inset 0 0 0 3px #0B0C0F,inset 0 0 0 4px rgba(245,196,81,.14),0 10px 30px rgba(0,0,0,.45)}
+.rsf>h2{margin:0;font-family:Cinzel,Georgia,serif;font-weight:800;font-size:19px;letter-spacing:.04em;background:linear-gradient(180deg,#FFF1C4,#E6B24A 60%,#A8742A);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes rsUp{from{transform:translateY(24px);opacity:0}}
+.rsUp{animation:rsUp .28s ease-out}
+@media (prefers-reduced-motion:reduce){.rsUp{animation:none}}
+</style>
 <style data-screen="AvatarFigure" data-shared="1">
 .zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
 @media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
@@ -169,12 +190,14 @@ input::placeholder{color:#8B909A}
 <button type="button" id="rs-install-go" hidden>Install</button>
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
-<script src="guardians.js?v=20261221203000"></script>
-<script src="exercises.js?v=20261221203000"></script>
-<script src="store.js?v=20261221203000"></script>
-<script src="victory.js?v=20261221203000"></script>
-<script src="screens.js?v=20261221203000"></script>
-<script src="engine.js?v=20261221203000"></script>
+<script src="guardians.js?v=20261221215257"></script>
+<script src="exercises.js?v=20261221215257"></script>
+<script src="store.js?v=20261221215257"></script>
+<script src="realm-data.js?v=20261221215257"></script>
+<script src="realm.js?v=20261221215257"></script>
+<script src="victory.js?v=20261221215257"></script>
+<script src="screens.js?v=20261221215257"></script>
+<script src="engine.js?v=20261221215257"></script>
 <script>
 (function () {
   var bar = document.getElementById('rs-install'), go = document.getElementById('rs-install-go'), x = document.getElementById('rs-install-x'), msg = document.getElementById('rs-install-msg'), deferred = null;
