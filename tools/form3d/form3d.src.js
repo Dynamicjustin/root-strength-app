@@ -129,12 +129,28 @@ export function buildBar(kind) {
     cyl(R, end * 2, 0, steel); [-1, 1].forEach((s) => { cyl(R + 0.0002, 0.255, s * 0.27, kn); cyl(R + 0.0002, 0.2, s * 0.53, kn); }); cyl(R + 0.0002, 0.12, 0, kn);
     const ring = new THREE.MeshStandardMaterial({ color: 0x20242c, metalness: 0.6, roughness: 0.6 }); [-1, 1].forEach((s) => cyl(R + 0.0006, 0.008, s * 0.405, ring));
   }
+  if (kind === 'pull') return g;
   [-1, 1].forEach((s) => {
     cyl(0.036, 0.03, s * (end + 0.012)); cyl(0.0255, 0.3, s * (end + 0.17));
     const c = s < 0 ? '#ff3b22' : '#3fa9ff';
     [0, 0.056].forEach((o, i) => { const r = i ? 0.17 : 0.215, p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 72), [new THREE.MeshStandardMaterial({ color: 0x1b1e24, roughness: 0.62 }), new THREE.MeshStandardMaterial({ map: plateFace(c), roughness: 0.6 }), new THREE.MeshStandardMaterial({ map: plateFace(c), roughness: 0.6 })]); p.rotation.z = Math.PI / 2; p.position.x = s * (end + 0.056 + o); p.castShadow = true; p.name = 'plate'; g.add(p); });
   });
   return g;
+}
+
+function dbFace(color) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#17191e'; x.fillRect(0, 0, 256, 256); x.strokeStyle = color; x.lineWidth = 9; x.beginPath(); x.arc(128, 128, 118, 0, 7); x.stroke(); x.fillStyle = '#e8ebf0'; x.textAlign = 'center'; x.font = '800 62px "Saira Condensed", Impact, sans-serif'; x.fillText('ROOT', 128, 122); x.font = '800 46px "Saira Condensed", Impact, sans-serif'; x.fillText('STRENGTH', 128, 168, 196); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+/* a rubber hex dumbbell along X. half = half the handle length */
+export function buildDumbbell(half, scale) {
+  const g = new THREE.Group(), h = half || 0.066, R1 = 0.064, L1 = 0.082, kt = knurl(); kt.repeat.set(5, 14);
+  const kn = new THREE.MeshStandardMaterial({ color: 0xc3c9d2, metalness: 1, roughness: 0.36, bumpMap: kt, bumpScale: 3 }), rub = new THREE.MeshStandardMaterial({ color: 0x262a31, roughness: 0.6, metalness: 0.05, flatShading: true });
+  const hd = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h * 2 + 0.02, 32), kn); hd.rotation.z = Math.PI / 2; hd.castShadow = true; g.add(hd);
+  [-1, 1].forEach((s) => {
+    const face = dbFace(s < 0 ? '#ff3b22' : '#3fa9ff'), head = new THREE.Group(); head.position.x = s * (h + L1 / 2); g.add(head);
+    const part = (r1, r2, l, x) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, l, 6), rub); m.rotation.z = -Math.PI / 2; m.position.x = x; m.castShadow = m.receiveShadow = true; head.add(m); };
+    part(R1, R1, L1 - 0.03, 0); part(R1 - 0.014, R1, 0.015, (L1 / 2 - 0.0075)); part(R1, R1 - 0.014, 0.015, -(L1 / 2 - 0.0075));
+    const lg = new THREE.Mesh(new THREE.CircleGeometry(R1 - 0.02, 32), new THREE.MeshStandardMaterial({ map: face, roughness: 0.6 })); lg.rotation.y = s * Math.PI / 2; lg.position.x = s * (L1 / 2 + 0.0006); head.add(lg);
+  });
+  if (scale) g.scale.setScalar(scale); return g;
 }
 
 /* cfg: { bar:'bar'|'ez'|'hex', grip:'over'|'under'|'neutral', dir:'press'|'hang', x: hand centre in metres from the middle, widthLabel, bodyOnly } */
@@ -148,27 +164,31 @@ export function mount(host, cfg, onStep) {
   const l1 = new THREE.PointLight(RD, 1.5, 4); l1.position.set(-1.0, 0.3, -0.5); sc.add(l1); const l2 = new THREE.PointLight(0x1f8fff, 2.2, 4); l2.position.set(1.0, 0.3, -0.5); sc.add(l2);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.45 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.36; floor.receiveShadow = true; sc.add(floor);
   const ctl = new OrbitControls(cam, ren.domElement); ctl.enablePan = false; ctl.enableDamping = true; ctl.minDistance = 0.28; ctl.maxDistance = 2.6; let touched = 0; ctl.addEventListener('start', () => { touched = performance.now(); st.user = true; });
-  const kind = cfg.bar || 'bar', press = cfg.dir === 'press'; sc.add(buildBar(kind));
+  const kind = cfg.bar || 'bar', press = cfg.dir === 'press'; const db = kind === 'db', cup = cfg.grip === 'cup', stack = cfg.grip === 'stack', one = cup || stack; const bells = [];
+  if (db) { // two dumbbells, or one held in both hands
+    if (one) { const d = buildDumbbell(cup ? 0.066 : 0.082); if (cup) { d.rotation.z = -Math.PI / 2; d.position.y = -0.066; } else d.rotation.y = -Math.PI / 2; sc.add(d); bells.push(d); }
+    else [1, -1].forEach((s) => { const d = buildDumbbell(); d.position.x = s * cfg.x; if (cfg.grip === 'neutral') d.rotation.y = -Math.PI / 2; sc.add(d); bells.push(d); });
+  } else sc.add(buildBar(kind));
   const hx = kind === 'hex' ? 0.31 : cfg.x, L = new THREE.Group(); sc.add(L); L.scale.x = -1;
   const Rg = new THREE.Group(); sc.add(Rg); let hands = [];
   const bl = press ? V(-0.0035, 0.004, 0) : V(-0.001, -0.016, 0);
-  const bases = { over: [V(0, 0, -1), V(0, 1, 0), V(1, 0, 0)], under: [V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0)], neutral: [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)] }[cfg.grip];
-  const Q0 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...bases)); const base = press ? -0.24 : 0, badDir = press || cfg.grip === 'under' ? -1 : 1, lean = press ? Math.PI + 0.16 : cfg.lean != null ? cfg.lean : 0.42;
+  const bases = { over: [V(0, 0, -1), V(0, 1, 0), V(1, 0, 0)], under: [V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0)], neutral: [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)], stack: [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)], cup: [V(0, -1, 0), V(0.5, 0, -0.866), V(0.866, 0, 0.5)] }[cfg.grip];
+  const Q0 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...bases)); const base = cup ? -1.12 : press ? -0.24 : 0, badDir = press || cfg.grip === 'under' ? -1 : 1, lean = cup ? 0 : press ? Math.PI + 0.16 : cfg.lean != null ? cfg.lean : 0.42;
   const tilt = kind === 'ez' ? Math.atan2(0.052, 0.12) : 0;
   const hold = [new THREE.Group(), new THREE.Group()]; Rg.add(hold[0]); L.add(hold[1]);
   // guides
-  const guide = new THREE.Group(); sc.add(guide); const gy = 0.105, top = press ? -1 : -1, edge = hx - (cfg.grip === 'neutral' ? 0 : 0.045);
+  const guide = new THREE.Group(); sc.add(guide); const gy = 0.105, top = press ? -1 : -1, edge = hx;
   const gl = glowTube(V(-hx, gy, 0), V(hx, gy, 0), 0.0022, BL); guide.add(gl); [-1, 1].forEach((s) => guide.add(glowTube(V(s * hx, 0.02, 0), V(s * hx, gy + 0.018, 0), 0.0016, BL)));
-  const wl = textSprite(cfg.widthLabel, '#3fa9ff', 0.052); wl.position.set(0, gy + 0.055, 0); guide.add(wl);
+  const wl = textSprite(cfg.widthLabel, '#3fa9ff', cfg.grip === 'cup' ? 0.034 : 0.052); wl.position.set(0, gy + 0.055, 0); guide.add(wl);
   const shg = new THREE.Group(); [-1, 1].forEach((s) => shg.add(glowTube(V(s * 0.2, -0.16, 0), V(s * 0.2, 0.062, 0), 0.0014, 0xffffff))); const sl = textSprite('SHOULDERS', '#c9ced6', 0.03); sl.position.set(0, -0.12, 0.02); shg.add(sl); guide.add(shg);
-  const line = glowTube(V(0, -0.13, 0), V(0, 0.33, 0), 0.0022, GN), okS = textSprite('STRAIGHT WRIST', '#3ddc84', 0.034), noS = textSprite('BENT WRIST', '#ff3b22', 0.034), noT = textSprite(cfg.badLabel || 'NO THUMB = NO LOCK', '#ff3b22', 0.025); [okS, noS, noT].forEach((s) => sc.add(s));
+  const line = glowTube(V(0, -0.13, 0), V(0, 0.33, 0), 0.0022, GN), okS = textSprite(cfg.grip === 'cup' ? 'PALMS FLAT' : 'STRAIGHT WRIST', '#3ddc84', 0.034), noS = textSprite(cfg.grip === 'cup' ? 'PLATE TIPPING' : 'BENT WRIST', '#ff3b22', 0.034), noT = textSprite(cfg.badLabel || 'NO THUMB = NO LOCK', '#ff3b22', 0.025); [okS, noS, noT].forEach((s) => sc.add(s));
   function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   const ro = new ResizeObserver(size); ro.observe(host); size();
   const D = [5.2, 4.2, 4.6, 5.6, 4.8, 5.2];
   const side = press ? -1 : 1;
   const wide = () => Math.max(1, 0.82 / cam.aspect);
   const zf = cfg.grip === 'under' ? -1 : 1; // look at the fingers' side when the palms face away
-  const nt = cfg.grip === 'neutral', far = kind === 'ez' ? 0.49 : 0.66;
+  const nt = cfg.grip === 'neutral' || stack, sd = db && cfg.grip !== 'neutral' && !one, far = kind === 'ez' ? 0.49 : 0.66;
   const CAM = [
     () => [V(0, 0.42, 1.28).multiplyScalar(wide() * (0.62 + hx * 1.5)), V(0, press ? -0.01 : 0.035, 0)],
     () => nt ? [V(hx - 0.42, 0.12, 0.16), V(hx, 0.02, 0)] : [V(hx + 0.24, press ? 0.20 : 0.04, press ? -0.42 : 0.44 * zf), V(hx, press ? -0.02 : 0.025, 0)],
@@ -177,6 +197,9 @@ export function mount(host, cfg, onStep) {
     () => [V(0.5, 0.42, 1.36).multiplyScalar(wide() * (0.7 + hx * 1.1)), V(0, side * 0.05, 0)],
     () => nt ? [V(hx - 0.40, 0.10, -0.2), V(hx, 0.02, 0)] : [V(hx - 0.2, press ? 0.12 : -0.05, press ? -0.44 : 0.46 * zf), V(hx, press ? -0.015 : 0.02, 0)]
   ];
+  if (sd) CAM[3] = () => [V(hx - 0.34, side * 0.13, 0.5 * (press ? 1 : zf)), V(hx, side * 0.07, 0)]; // look past the end of the dumbbell
+  if (cup) { const w = wide; CAM[0] = CAM[4] = () => [V(0.32, 0.26, 0.78).multiplyScalar(w()), V(0, -0.05, 0)]; CAM[1] = CAM[2] = () => [V(0.24, -0.26, 0.5).multiplyScalar(w()), V(0, -0.02, 0)]; CAM[3] = () => [V(0.62, -0.02, 0.24).multiplyScalar(w()), V(0.02, -0.07, 0)]; CAM[5] = CAM[2]; }
+  if (stack) { const w = wide; CAM[0] = CAM[4] = () => [V(0.62, 0.34, 0.42).multiplyScalar(w()), V(0, -0.05, 0)]; CAM[1] = CAM[2] = CAM[5] = () => [V(0.42, 0.24, 0.3).multiplyScalar(w()), V(0, 0, 0)]; CAM[3] = () => [V(0.12, 0.06, 0.78).multiplyScalar(w()), V(0, -0.08, 0)]; }
   loadHand().then((gltf) => {
     if (st.dead) return;
     hands = hold.map((h) => { const hd = new Hand(gltf, bl); hd.g.position.set(-bl.x, -bl.y, 0); const sp = new THREE.Group(); sp.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), lean)).multiply(Q0); sp.add(hd.g); h.add(sp); hd.sp = sp; return hd; });
@@ -186,19 +209,19 @@ export function mount(host, cfg, onStep) {
   function apply(dt) {
     const s = st.step, t = st.t, u = t / D[s];
     let x = hx, lift = 0, close = 1, thumb = 1, bend = 0, thumbless = false, gOp = 0, lOp = 0, bad = false;
-    if (s === 0) { x = lerp(kind === 'hex' ? hx : 0.07, hx, ease((t - 0.5) / 1.8)); lift = 1 - ease((t - 2.4) / 0.8); close = 0; thumb = 0; gOp = ease((t - 0.3) / 0.6); }
+    if (s === 0) { x = lerp(kind === 'hex' || db ? hx : 0.07, hx, ease((t - 0.5) / 1.8)); lift = 1 - ease((t - 2.4) / 0.8); close = 0; thumb = 0; gOp = ease((t - 0.3) / 0.6); }
     if (s === 1) { lift = 1 - ease((t - 0.4) / 1.5); close = 0; thumb = 0; }
     if (s === 2) { close = ease((t - 0.5) / 1.4); thumb = ease((t - 1.7) / 1.1); }
     if (s === 3) { const b = ease((t - 0.8) / 0.7) * (1 - ease((t - 2.8) / 0.8)); bend = b * 0.8 * badDir; bad = b > 0.25; lOp = ease((t - 0.2) / 0.5); }
     if (s === 5) { thumbless = t > 1.2 && t < 3.9; thumb = thumbless ? ease((t - 1.2) / 0.6) * (1 - ease((t - 3.3) / 0.6)) : t <= 1.2 ? 1 - ease((t - 0.6) / 0.6) : ease((t - 3.9) / 0.7); if (cfg.badBend) { thumbless = false; thumb = 1; bend = 0.8 * badDir * ease((t - 1) / 0.7) * (1 - ease((t - 3.4) / 0.8)); } bad = t > 1.2 && t < 3.7; }
     // where the hand hovers before it lands: it backs away from the bar along the palm's facing direction
-    hold.forEach((h, i) => { h.position.set(kind === 'ez' ? lerp(0.07, 0.155, ease((x - 0.07) / (hx - 0.07))) : x, 0, kind === 'ez' ? 0.004 : 0); h.rotation.y = kind === 'ez' ? tilt : 0; });
+    hold.forEach((h, i) => { h.position.set(kind === 'ez' ? lerp(0.07, 0.155, ease((x - 0.07) / (hx - 0.07))) : x, 0, kind === 'ez' ? 0.004 : 0); h.rotation.y = kind === 'ez' ? tilt : 0; if (cup) h.position.set(0.05 + (s === 5 && bad ? 0.045 : 0), 0.004, 0.012); if (stack) h.position.set(0, 0, i ? 0.043 : -0.043); }); if (cup) { close *= 0.1; thumb = Math.min(thumb, 0.001); thumbless = false; }
     hands.forEach((h) => { h.g.position.set(-bl.x + lift * 0.075, -bl.y + lift * 0.02, 0); h.pose(close, thumb, base + bend, thumbless); const warm = bad ? 1 : 0; h.k = lerp(h.k || 0, warm, 0.12); h.mat.emissive.setHex(RD); h.mat.emissiveIntensity = h.k * 0.2; h.bandMat.color.setHex(bad ? RD : BL); h.bandMat.emissive.setHex(bad ? RD : BL); });
-    hold[1].visible = s !== 3;
-    guide.visible = gOp > 0.01 || s === 4; paint(gl, BL, s === 4 ? 0.5 : gOp); wl.material.opacity = s === 4 ? 0.9 : gOp; sl.material.opacity = s === 4 ? 0 : gOp * 0.9; paint(shg, null, s === 4 ? 0 : gOp * 0.55);
-    line.visible = s === 3; paint(line, bad ? RD : GN, lOp);
+    hold[1].visible = s !== 3 || one; if (bells[1]) bells[1].visible = s !== 3;
+    guide.visible = (gOp > 0.01 || s === 4); if (one) { guide.children.forEach((q) => { q.visible = q === wl; }); wl.position.y = cup ? 0.15 : 0.12; } paint(gl, BL, s === 4 ? 0.5 : gOp); wl.material.opacity = s === 4 ? 0.9 : gOp; sl.material.opacity = s === 4 ? 0 : gOp * 0.9; paint(shg, null, s === 4 ? 0 : gOp * 0.55);
+    line.visible = s === 3 && !cup; paint(line, bad ? RD : GN, lOp);
     okS.visible = s === 3 && !bad && t > 0.3; noS.visible = (s === 3 && bad) || (s === 5 && bad && !!cfg.badBend); noT.visible = s === 5 && bad && !cfg.badBend;
-    [okS, noS, noT].forEach((q) => q.position.set(hx, s === 5 ? (press ? 0.085 : -0.1) : side * -0.1, 0.02));
+    [okS, noS, noT].forEach((q) => q.position.set(hx, s === 5 ? (cup ? 0.13 : db && !one ? (press ? 0.1 : -0.13) : press ? 0.085 : -0.1) : side * -0.1, 0.02));
     const c = CAM[s](), k = 1 - Math.pow(0.0025, dt); if (!st.user) { cam.position.lerp(c[0], k); ctl.target.lerp(c[1], k); if (s !== 0) cam.position.x += Math.sin(st.T * 0.7) * 0.0006; }
   }
   st.T = 0;
