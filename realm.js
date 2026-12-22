@@ -151,7 +151,7 @@
   function badges(id) { var got = []; edit(function (r, m) { BADGES.forEach(function (b) { if (!r.ach[b[0]] && b[4](r, m)) { r.ach[b[0]] = Date.now(); m.embers = (m.embers || 0) + b[3]; got.push({ id: b[0], n: b[1], embers: b[3] }); } }); }, id); return got; }
 
   /* ================= drawing the gear on the Guardian ================= */
-  var MG = { l: 0.09, r: 0.09, t: 0.27, b: 0.05 }; // room around the picture for tall crowns and raised blades (share of the height)
+  var MG = { l: 0.09, r: 0.15, t: 0.27, b: 0.05 }; // room around the picture for tall crowns and raised blades (share of the height)
   var IM = {};
   function pic(src) { return IM[src] || (IM[src] = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { delete IM[src]; no(new Error('Could not load ' + src)); }; i.src = src; })); }
   function mat(p, q) { // image point triple -> canvas point triple
@@ -250,10 +250,10 @@
     if (slot === 'armour') { a = t.AR; add(im, sheet(im, [[0.5, 0.12], [0.235, 0.2], [0.765, 0.2], [0.31, 0.7], [0.69, 0.7], [0.5, 0.97], [0.05, 0.42], [0.95, 0.42]], a.map(Q), function (x) { return (x - (t.turn || 0.5)) / 0.5; }), { round: 0.42, fold: 0.42 }); }
     if (slot === 'crown') { a = t.CR; add(im, sheet(im, [[0.05, 0.78], [0.5, 0.9], [0.95, 0.78], [0.5, 0.04], [0.06, 0.36], [0.94, 0.36], [0.28, 0.765], [0.72, 0.765]], a.map(Q), function (x) { return (x - (t.cx || 0.5)) / 0.5; }), { round: 0.34, fold: 0, tint: 0.2 }); }
     if (slot === 'cloak') { a = t.CK; add(im, sheet(im, [[0.5, 0.1], [0.2, 0.08], [0.8, 0.08], [0.06, 0.82], [0.5, 0.96], [0.94, 0.82]], a.map(Q)), { round: 0, fold: 0 }); out[0].top = Q(a[0]); }
-    if (slot === 'shield') { a = t.SH; var r = (a[3] || 0) * Math.PI / 180, c = Q(a), hh = a[2] * U / 2, dn = [-Math.sin(r) * hh, Math.cos(r) * hh]; add(im, pair([0.5, 0], [0.5, 1], [c[0] - dn[0], c[1] - dn[1]], [c[0] + dn[0], c[1] + dn[1]], a[4] || 0.9, function (x) { return (x - 0.4) * 1.1; }), { round: 0.2, fold: 0 }); }
+    if (slot === 'shield') { a = t.SH; var r = (a[3] || 0) * Math.PI / 180, c = Q(a), hh = a[2] * U / 2, dn = [-Math.sin(r) * hh, Math.cos(r) * hh]; add(im, pair([0.5, 0], [0.5, 1], [c[0] - dn[0], c[1] - dn[1]], [c[0] + dn[0], c[1] + dn[1]], a[4] || 0.9, function (x) { return (x - 0.4) * 1.1; }), { round: 0.2, fold: 0 }, t.SG ? { ground: [c[0] + dn[0], c[1] + dn[1], hh] } : null); }
     if (slot === 'blade') { a = t.bl; add(im, pair([0.87, 0.14], [0.01, 0.97], Q(a), Q(a.slice(2)), 1), { round: 0, fold: 0 }); }
     if (slot === 'amulet') { a = t.nk; add(im, pair([0.5, 0.02], [0.5, 0.66], Q(a), Q(a.slice(2)), t.aw || 0.9), { round: 0 }); }
-    if (slot === 'lantern') { a = t.ln; add(im, pair([0.5, 0], [0.5, 1], Q([a[0], a[1] - a[2] * 0.1]), Q([a[0], a[1] + a[2] * 0.9]), 1), { round: 0.2, fold: 0.1 }); }
+    if (slot === 'lantern') { a = t.ln; add(im, pair([0.5, 0], [0.5, 1], Q([a[0], a[1] - a[2] * 0.1]), Q([a[0], a[1] + a[2] * 0.9]), 1), { round: 0.2, fold: 0 }, { ground: [Q(a)[0], Q([0, a[1] + a[2] * 0.9])[1], a[2] * U * 0.5] }); }
     if (slot === 'ring') { a = t.rg; add(im, pair([0.5, 0], [0.5, 1], Q([a[0], a[1] - 1.7]), Q([a[0], a[1] + 1.7]), 1), { round: 0.2, fold: 0.1 }); }
     return out;
   }
@@ -273,6 +273,7 @@
       var c;
       if (slot === 'cloak') { c = clearT(); ps.forEach(function (p) { put(c, p); }); c.globalCompositeOperation = 'destination-out'; c.drawImage(mask, F.x, F.y, F.w, F.h); c.globalAlpha = 0.8; c.drawImage(mask, F.x, F.y, F.w, F.h); o.drawImage(tmp, 0, 0); return; }
       if (slot === 'greaves') ps.forEach(function (p) { if (!p.sole) return; o.save(); var mx = (p.sole[0] + p.ank[0]) / 2, my = Math.max(p.sole[1], p.ank[1]) + F.h * 0.022, r = F.h * 0.11; o.translate(mx, my); o.scale(1, 0.2); var g = o.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = g; o.fillRect(-r, -r, r * 2, r * 2); o.restore(); });
+      if (slot === 'shield' || slot === 'lantern') ps.forEach(function (p) { if (!p.ground) return; var r = p.ground[2] * 0.95; o.save(); o.translate(p.ground[0] + r * 0.12, p.ground[1] - r * 0.02); o.scale(1, 0.2); var g = o.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(0.45, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = g; o.fillRect(-r, -r, r * 2, r * 2); o.restore(); });
       ps.forEach(function (p) {
         if (slot !== 'ring') [[0.03, 0.012, 0.55], [0.009, 0.004, 0.75]].forEach(function (q) { c = clearT(); c.shadowColor = 'rgba(0,0,0,1)'; c.shadowBlur = F.h * q[0]; c.shadowOffsetY = F.h * q[1]; put(c, p); c.shadowColor = 'transparent'; c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, F.x, F.y, F.w, F.h); o.globalAlpha = slot === 'blade' ? 0.3 : q[2]; o.drawImage(tmp, 0, 0); o.globalAlpha = 1; });
         put(o, p);
@@ -343,7 +344,7 @@
           }
           x.globalCompositeOperation = 'lighter';
           for (var i = P.length - 1; i >= 0; i--) { var z = P[i]; z.l += dt; if (z.l > z.m) { P.splice(i, 1); continue; } z.x += z.vx * dt; z.y += z.vy * dt; z.vy += U * 0.0000006 * dt; z.vx *= 0.985; var al = 1 - z.l / z.m; if (z.leaf) { x.save(); x.translate(z.x, z.y); x.rotate(z.r + z.l / 200); x.fillStyle = 'rgba(' + cs + ',' + al + ')'; x.beginPath(); x.ellipse(0, 0, z.s * 3, z.s * 1.2, 0, 0, 6.283); x.fill(); x.restore(); } else { x.fillStyle = 'rgba(' + cs + ',' + al * 0.35 + ')'; x.beginPath(); x.arc(z.x, z.y, z.s * 3, 0, 6.283); x.fill(); x.fillStyle = 'rgba(255,245,215,' + al + ')'; x.beginPath(); x.arc(z.x, z.y, z.s, 0, 6.283); x.fill(); } }
-          x.globalCompositeOperation = 'destination-out'; [[0, 1], [F.W, -1]].forEach(function (z) { var g = x.createLinearGradient(z[0], 0, z[0] + z[1] * F.W * 0.07, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(z[1] > 0 ? 0 : F.W * 0.93, 0, F.W * 0.07, F.H); });
+          x.globalCompositeOperation = 'destination-out'; [[0, 1], [F.W, -1]].forEach(function (z) { var g = x.createLinearGradient(z[0], 0, z[0] + z[1] * F.W * 0.03, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(z[1] > 0 ? 0 : F.W * 0.97, 0, F.W * 0.03, F.H); });
           x.globalCompositeOperation = 'source-over';
           if (t < T1 + T2 + T3) raf = requestAnimationFrame(f); else { cv.style.scale = ''; show(B); me.busy = false; stop = null; loop(); ok(true); }
         }

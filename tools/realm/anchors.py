@@ -167,4 +167,6 @@ A={k:{a:(d1[a] if a in('cx','turn','aw') else r1(d1[a])) for a in d1} for k,d in
 import hands;hands.apply(A)
 import legs;legs.apply(A)
 import centre;centre.apply(A)
+import shield;shield.apply(A)
+import relic;relic.apply(A)
 if __name__=='__main__': json.dump(A,open('anchors.json','w'));print(len(A))
