@@ -3,8 +3,7 @@ A=json.load(open('anchors.json'));SZ=json.load(open('posesize.json'));M=json.loa
 out={};same={}
 for k,d in A.items():
     sp,st,p=k.split('_')
-    if st=='mystic': out[f'mystic_{p}']=d
-    else: out[k]=d
+    out[k]=d
 L='''oak_crown|Hammered from the heart of the first oak. It sits heavier on those who have not earned it.
 oak_armour|Heartwood plates, ringed like the tree they came from: one ring for every hard winter.
 oak_amulet|An acorn of living amber. Hold it before a heavy lift and it hums.

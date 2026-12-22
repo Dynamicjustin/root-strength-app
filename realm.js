@@ -182,7 +182,7 @@
       + 'float b=L(texture(Y,q).rgb)/max(M,.05);c*=mix(1.,clamp(b,.35,1.5),K.z);' // folds and shadows of the body underneath
       + 'float u=clamp(abs(cc),0.,1.15);c*=1.-K.w*pow(u,2.4);' // rounds it off at the sides
       + 'vec2 dx=dFdx(uv),dy=dFdy(uv);float r=R.x;float e1=1.-texture(A,uv+dx*r-dy*r*.35,1.).a,e2=1.-texture(A,uv-dx*r-dy*r*.35,1.).a;vec3 l1=texture(E,q+vec2(.05,0.)).rgb,l2=texture(E,q-vec2(.05,0.)).rgb;c+=(l1*l1*e1+l2*l2*e2)*R.y*smoothstep(.55,.95,a.a);' // light from the scene catches the edges
-      + 'c=mix(c,c*c*(3.-2.*c),.35);o=vec4(clamp(c,0.,1.)*a.a,a.a);}';
+      + 'c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.35);o=vec4(clamp(c,0.,1.)*a.a,a.a);}';
     function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
     function init() {
       if (ok !== null) return ok; ok = false;
@@ -215,12 +215,12 @@
     return { init: init, scene: scene, warp: warp };
   })();
   /* a chain of two bones (upper arm end - wrist - fingertips, or shin - ankle - toes) */
-  function limb(im, art, to, k, mirror, half) {
+  function limb(im, art, to, k, mirror, half, curl) {
     var w = im.naturalWidth, h = im.naturalHeight, a = art.map(function (p) { return [(mirror ? 1 - p[0] : p[0]) * w, p[1] * h]; }), len = function (p, q) { return Math.hypot(q[0] - p[0], q[1] - p[1]); };
     var s = (len(to[0], to[1]) + len(to[1], to[2])) / (len(a[0], a[1]) + len(a[1], a[2])) * k, un = function (p, q) { var l = len(p, q) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; }, d = [un(a[0], a[1]), un(a[1], a[2])], D = [un(to[0], to[1]), un(to[1], to[2])], ls = [len(to[0], to[1]) / len(a[0], a[1]), len(to[1], to[2]) / len(a[1], a[2])], bx = un([0, 0], [d[0][0] + d[1][0], d[0][1] + d[1][1]]), soft = 0.13 * h;
     return function (x, y) {
       var p = [(mirror ? 1 - x : x) * w, y * h], q = (p[0] - a[1][0]) * bx[0] + (p[1] - a[1][1]) * bx[1], z = clamp((q / soft + 1) / 2, 0, 1); z = z * z * (3 - 2 * z); var o = [0, 0], cr = 0;
-      for (var i = 0; i < 2; i++) { var v = i ? z : 1 - z; var al = (p[0] - a[i][0]) * d[i][0] + (p[1] - a[i][1]) * d[i][1], pe = -(p[0] - a[i][0]) * d[i][1] + (p[1] - a[i][1]) * d[i][0], L = len(a[i], a[i + 1]), t = al < 0 ? al * s : al > L ? L * ls[i] + (al - L) * s : al * ls[i]; o[0] += v * (to[i][0] + D[i][0] * t - D[i][1] * pe * s); o[1] += v * (to[i][1] + D[i][1] * t + D[i][0] * pe * s); cr += v * pe / (half * w); }
+      for (var i = 0; i < 2; i++) { var v = i ? z : 1 - z; var al = (p[0] - a[i][0]) * d[i][0] + (p[1] - a[i][1]) * d[i][1], pe = -(p[0] - a[i][0]) * d[i][1] + (p[1] - a[i][1]) * d[i][0], L = len(a[i], a[i + 1]), t = al < 0 ? al * s : al > L ? L * ls[i] + (al - L) * s : al * ls[i]; if (curl && i && al > 0) { var u = Math.min(1, al / L); t = L * ls[i] * (0.45 * u + 0.55 * Math.sin(u * 1.5708)) + Math.max(0, al - L) * ls[i] * 0.4; } o[0] += v * (to[i][0] + D[i][0] * t - D[i][1] * pe * s); o[1] += v * (to[i][1] + D[i][1] * t + D[i][0] * pe * s); cr += v * pe / (half * w); }
       return [o[0], o[1], cr];
     };
   }
@@ -234,13 +234,16 @@
     return function (x, y) { var Y = y * h / w, o = [W[n][0] + W[n + 1][0] * x + W[n + 2][0] * Y, W[n][1] + W[n + 1][1] * x + W[n + 2][1] * Y]; for (var i = 0; i < n; i++) { var u = U(Math.pow(x - S0[i][0], 2) + Math.pow(Y - S0[i][1], 2)); o[0] += W[i][0] * u; o[1] += W[i][1] * u; } o.push(cx ? cx(x, y) : 0); return o; };
   }
   /* where one accessory goes on this pose. Returns the finished, bent and lit pieces: { im, M, c: centre, w, h } */
-  var BOOT = [[0.42, 0.05], [0.41, 0.68], [0.84, 0.88]], GLOVE = [[0.5, 0.05], [0.5, 0.53], [0.52, 0.96]];
+  var BOOT = [[0.42, 0.05], [0.41, 0.68], [0.84, 0.88]], GLOVE = { // the centre line of each gauntlet picture (left one; the right one is its mirror)
+    oak: [[0.51, 0.07], [0.52, 0.5], [0.55, 0.96]], poplar: [[0.47, 0.07], [0.49, 0.5], [0.64, 0.96]], cedar: [[0.55, 0.07], [0.57, 0.48], [0.7, 0.96]], ash: [[0.51, 0.07], [0.57, 0.5], [0.72, 0.96]],
+    spruce: [[0.6, 0.07], [0.6, 0.5], [0.74, 0.96]], birch: [[0.56, 0.07], [0.6, 0.5], [0.74, 0.96]], willow: [[0.57, 0.07], [0.61, 0.5], [0.77, 0.96]] };
   function place(slot, ims, t, F, sc) {
+    if (slot === 'gauntlets') t = Object.assign({}, t, { __id: ims.id });
     var Q = function (p) { return [F.x + p[0] / 100 * F.w, F.y + p[1] / 100 * F.h]; }, U = F.h / 100, out = [], im = ims[0], a, W = im.naturalWidth, H = im.naturalHeight;
     var add = function (im, map, o, extra) { var q = GLW.warp(im, map, sc, o); var p = Object.assign({ im: q.im, M: [1, 0, 0, 1, q.x, q.y], w: q.im.width, h: q.im.height, c: [q.x + q.im.width / 2, q.y + q.im.height / 2] }, extra); out.push(p); };
     var pair = function (s0, s1, d0, d1, wf, cx) { var v = [(s1[0] - s0[0]) * W, (s1[1] - s0[1]) * H], L = v[0] * v[0] + v[1] * v[1], D = [d1[0] - d0[0], d1[1] - d0[1]]; return function (x, y) { var p = [(x - s0[0]) * W, (y - s0[1]) * H], al = (p[0] * v[0] + p[1] * v[1]) / L, pe = (-p[0] * v[1] + p[1] * v[0]) / L * wf; return [d0[0] + D[0] * al - D[1] * pe, d0[1] + D[1] * al + D[0] * pe, cx ? cx(x, y) : 0]; }; };
     if (slot === 'greaves') ['F1', 'F2'].forEach(function (k) { a = t[k]; if (!a) return; var q = [Q(a), Q(a.slice(2)), Q(a.slice(4))], cr = (q[1][0] - q[0][0]) * (q[2][1] - q[1][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[1][0]); add(ims[0], limb(ims[0], BOOT, q, a[6] || 1, a[7] != null ? !!a[7] : cr > 0, 0.27), { round: 0.42 }, { sole: q[2], ank: q[1] }); });
-    if (slot === 'gauntlets') ['G1', 'G2'].forEach(function (k, j) { a = t[k]; if (!a) return; add(ims[a[7] ? 1 : 0], limb(ims[a[7] ? 1 : 0], GLOVE, [Q(a), Q(a.slice(2)), Q(a.slice(4))], a[6] || 1, false, 0.3), { round: 0.45 }); });
+    if (slot === 'gauntlets') ['G1', 'G2'].forEach(function (k) { a = t[k]; if (!a) return; var gi = ims[a[7] ? 1 : 0], ax = GLOVE[SP[BY[t.__id].sp].k]; if (a[7]) ax = ax.map(function (p) { return [1 - p[0], p[1]]; }); add(gi, limb(gi, ax, [Q(a), Q(a.slice(2)), Q(a.slice(4))], a[6] || 1, false, 0.34, a[8]), { round: 0.34, fold: 0.12, tint: 0.18, rim: 1.8 }); });
     if (slot === 'armour') { a = t.AR; add(im, sheet(im, [[0.5, 0.12], [0.235, 0.2], [0.765, 0.2], [0.31, 0.7], [0.69, 0.7], [0.5, 0.97], [0.05, 0.42], [0.95, 0.42]], a.map(Q), function (x) { return (x - (t.turn || 0.5)) / 0.5; }), { round: 0.42, fold: 0.42 }); }
     if (slot === 'crown') { a = t.CR; add(im, sheet(im, [[0.05, 0.78], [0.5, 0.9], [0.95, 0.78], [0.5, 0.04], [0.06, 0.36], [0.94, 0.36], [0.28, 0.765], [0.72, 0.765]], a.map(Q), function (x) { return (x - (t.cx || 0.5)) / 0.5; }), { round: 0.34, fold: 0, tint: 0.2 }); }
     if (slot === 'cloak') { a = t.CK; add(im, sheet(im, [[0.5, 0.1], [0.2, 0.08], [0.8, 0.08], [0.06, 0.82], [0.5, 0.96], [0.94, 0.82]], a.map(Q)), { round: 0, fold: 0 }); out[0].top = Q(a[0]); }
@@ -273,7 +276,7 @@
       });
     }
     function face(o, t, e) { var a = e || t.hd; if (!a) return; var c = clearT(), px = F.x + a[0] / 100 * F.w, py = F.y + a[1] / 100 * F.h, rx = a[2] / 100 * F.w, ry = a[3] / 100 * F.h; c.save(); c.translate(px, py); c.scale(rx, ry); var g = c.createRadialGradient(0, 0, 0, 0, 0, 1.18); g.addColorStop(0, '#000'); g.addColorStop(0.7, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-1.2, -1.2, 2.4, 2.4); c.restore(); c.globalCompositeOperation = 'source-in'; c.drawImage(base, F.x, F.y, F.w, F.h); c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, F.x, F.y, F.w, F.h); o.drawImage(tmp, 0, 0); }
-    function parts(load) { var ids = Object.keys(load).filter(function (s) { return BY[load[s]] && !BY[load[s]].soon; }); return Promise.all(ids.map(function (s) { return Promise.all(files(load[s]).map(pic)).then(function (ims) { return [s, ims]; }); })).then(function (a) { var o = {}; a.forEach(function (q) { o[q[0]] = q[1]; }); return o; }); }
+    function parts(load) { var ids = Object.keys(load).filter(function (s) { return BY[load[s]] && !BY[load[s]].soon; }); return Promise.all(ids.map(function (s) { return Promise.all(files(load[s]).map(pic)).then(function (ims) { ims.id = load[s]; return [s, ims]; }); })).then(function (a) { var o = {}; a.forEach(function (q) { o[q[0]] = q[1]; }); return o; }); }
     function render(ims, only) { // full picture, or only the gear
       var c = mk(F.W, F.H), o = c.getContext('2d'), t = anchors(me.k); if (!only) o.drawImage(base, F.x, F.y, F.w, F.h);
       ORDER.forEach(function (s) { if (s === 'face') { if (!only && (ims.armour || ims.amulet)) face(o, t); if (only && (ims.armour || ims.amulet) && t.hd) { o.save(); o.globalCompositeOperation = 'destination-out'; face(o, t); o.restore(); } return; } if (ims[s]) { var ps = place(s, ims[s], t, F, sc); if (only) { if (s === 'cloak') layer(o, s, ps); else ps.forEach(function (p) { put(o, p); }); } else { layer(o, s, ps); if (s === 'blade' && !ims.gauntlets && t.G1) face(o, t, t.hn || [t.G1[4] * 0.6 + t.G1[2] * 0.4, t.G1[5] * 0.6 + t.G1[3] * 0.4, 5.5, 6]); } } });
