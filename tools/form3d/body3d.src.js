@@ -70,13 +70,13 @@ diffuseColor.a=mix(1.,clamp(.10+fr*.85+gs*.5,0.,1.),uX);`);
     return { m: S.clone().addScaledVector(n, c).addScaledVector(p, hgt), e: S.clone().add(d), n, p };
   }
   torso(o) { // o: pos, pitch (hips), tilt, bend[5], twist, neck, head, blades {in, down}
-    const qh = o.rot.clone(); this.q.hips = qh; this.w.hips = o.pos.clone(); let q = qh.clone(); ['spine05', 'spine04', 'spine03', 'spine02', 'spine01'].forEach((n, i) => { q = q.clone().multiply(rot(AX, o.bend[i])); this.set(n, q); });
+    const qh = o.rot.clone(); this.q.hips = qh; this.w.hips = o.pos.clone(); let q = qh.clone(); ['spine05', 'spine04', 'spine03', 'spine02', 'spine01'].forEach((n, i) => { q = q.clone().multiply(rot(AX, o.bend[i])); if (o.tw) q = q.multiply(rot(UP, o.tw / 5)); if (o.sb) q = q.multiply(rot(AZ, o.sb / 5)); this.set(n, q); });
     this.set('neck', q.clone().multiply(rot(AX, (o.neck || 0)))); this.set('head', q.clone().multiply(rot(AX, (o.neck || 0) + (o.head || 0))));
     const b = o.blades || 0, u = o.reach || 0, sh = o.shrug || 0; ['.L', '.R'].forEach((s) => { const k = s === '.L' ? 1 : -1; this.set('clav' + s, q.clone().multiply(rot(UP, k * (0.36 * b - 0.3 * u))).multiply(rot(AZ, k * (-0.16 * b + 0.12 * u + 0.4 * sh)))); this.set('uarmH' + s, this.q['clav' + s]); this.set('uarm' + s, this.q['clav' + s]); });
   }
   arm(s, bar, dirK, pole, o) { // bar: point on the bar in the middle of the hand; dirK: index to little finger; pole: where the elbow points
     const F = this.fr[s], S = this.w['uarm' + s]; let hd = o.l ? o.l.clone() : V(0, press(o) ? 1 : -1, 0), T, r;
-    for (let i = 0; i < 4; i++) { hd.addScaledVector(dirK, -hd.dot(dirK)).normalize(); const sg = Math.sign(V().crossVectors(F.hd, F.k).dot(F.pn)), pn = V().crossVectors(hd, dirK).multiplyScalar(sg); T = bar.clone().addScaledVector(hd, -(F.hl - 0.016)).addScaledVector(pn, -0.027); r = this.ik(S, T, F.lu, F.lf, pole); const f = r.e.clone().sub(r.m).normalize(); hd = f.clone().addScaledVector(pn, -(o.ext == null ? 0.12 : o.ext)).normalize(); this.pn = pn; }
+    for (let i = 0; i < (o.fix ? 60 : 4); i++) { hd.addScaledVector(dirK, -hd.dot(dirK)).normalize(); const sg = Math.sign(V().crossVectors(F.hd, F.k).dot(F.pn)), pn = V().crossVectors(hd, dirK).multiplyScalar(sg); T = bar.clone().addScaledVector(hd, -(F.hl - 0.016)).addScaledVector(pn, -0.027); r = this.ik(S, T, F.lu, F.lf, pole); const f = r.e.clone().sub(r.m).normalize(); const h1 = f.clone().addScaledVector(pn, -(o.ext == null ? 0.12 : o.ext)).normalize(); hd = o.fix ? hd.lerp(h1.addScaledVector(dirK, -h1.dot(dirK)).normalize(), 0.18).normalize() : h1; this.pn = pn; } // fix: settle bent-wrist grips slowly so the hand really ends up on the bar
     hd.addScaledVector(dirK, -hd.dot(dirK)).normalize(); const sg = Math.sign(V().crossVectors(F.hd, F.k).dot(F.pn)), pn = V().crossVectors(hd, dirK).multiplyScalar(sg);
     const u = r.m.clone().sub(S).normalize(), f = r.e.clone().sub(r.m).normalize(), h = V().crossVectors(r.n, r.p.clone().negate()).normalize();
     const qu = this.seg(F.u, F.h, u, h), qf = this.seg(F.f, F.h, f, h); this.set('uarm' + s, qu); { const qc = this.q['clav' + s], sw = Q().setFromUnitVectors(F.u.clone().applyQuaternion(qc), u).multiply(qc); this.set('uarmH' + s, qc.clone().slerp(sw.slerp(qu, 0.25), 0.68)); } this.set('larm' + s, qf);
@@ -102,6 +102,7 @@ diffuseColor.a=mix(1.,clamp(.10+fr*.85+gs*.5,0.,1.),uX);`);
   }
   /* where a gripped handle sits in the hand, and which way it runs (index finger to little finger) */
   grip(s) { const F = this.fr[s], q = this.q['hand' + s], ap = (v) => v.clone().applyQuaternion(q); return { p: this.w['hand' + s].clone().addScaledVector(ap(F.hd), F.hl - 0.016).addScaledVector(ap(F.pn), 0.027), k: ap(F.k), n: ap(F.pn), hd: ap(F.hd) }; }
+  footQ(s, q, toe) { this.q['foot' + s] = q.clone(); this.set('toes' + s, q.clone().multiply(rot(AX, toe || 0))); } // point a foot any way
   write() { this.order.forEach((n) => { const b = this.N[n]; b.position.copy(this.w[n]); b.quaternion.copy(this.q[n]); }); }
   glow(map, hot) { this.u.uG.value.fill(0); Object.keys(map || {}).forEach((k) => { const i = MUS.indexOf(k); this.u.uG.value[i] = Math.abs(map[k]); this.u.uC.value[i].setHex(map[k] < 0 ? HOT : GREEN); }); }
 }

@@ -3,6 +3,7 @@
    Clips are seedlings/NAME_sauna.mp4 and NAME_wave.mp4: colour in the top half, see-through mask in the bottom half. NAME_*.webp is the last frame. */
 (function () {
   'use strict';
+  const SITE = window.RS_SEED_SITE || null; // set on the website: { buy: 'id of the token bundles', button, sauna: 'page', wave: 'page' }
   const NAMES = ['ash', 'birch', 'cedar', 'maple', 'oak', 'poplar', 'spruce', 'willow'];
   const LINES = {
     cold: ['Brrr! I\'m f-f-freezing!', 'So c-c-cold out here!', 'Brrr! My leaves are f-f-frosty!'],
@@ -59,6 +60,8 @@
 .rsd-go:focus-visible,.rsd-x:focus-visible span{outline:3px solid #4CB8FF;outline-offset:2px}
 .rsd-mark{animation:rsdMark 1s ease-in-out 5}
 @keyframes rsdMark{0%,100%{box-shadow:0 0 0 0 rgba(255,138,42,0)}50%{box-shadow:0 0 0 4px #FF8A2A,0 0 28px 6px rgba(255,106,42,.6)}}
+
+.rsd.site{left:auto;right:max(0px,calc(50vw - 640px));transform:none;font-family:Saira,system-ui,sans-serif}.rsd.site .rsd-go{font-family:inherit}.rsd.site .rsd-x{bottom:200px}
 @media (max-width:359px){.rsd-clip{width:176px}.rsd-up{width:170px;height:170px}.rsd-say{right:150px}.rsd-x{bottom:160px}}
 @media (prefers-reduced-motion:reduce){.rsd *{animation:none!important;transition:none!important}.rsd-mark{animation:none;box-shadow:0 0 0 4px #FF8A2A}}`;
   document.head.appendChild(css);
@@ -92,12 +95,12 @@
     close(true);
     const name = next(kind), base = 'seedlings/' + name + '_' + kind, calm = still(), sauna = kind === 'sauna', el = document.createElement('div'), timers = []; let done = false, P = null, asked = false, leaving = false;
     const wait = (ms) => new Promise((r) => timers.push(setTimeout(() => { if (!done) r(); }, ms)));
-    el.className = 'rsd'; el.style.setProperty('--g', sauna ? 'rgba(120,190,255,.34)' : 'rgba(61,220,132,.32)');
+    el.className = SITE ? 'rsd site' : 'rsd'; el.style.setProperty('--g', sauna ? 'rgba(120,190,255,.34)' : 'rgba(61,220,132,.32)');
     el.innerHTML = '<div class="rsd-clip"><div class="rsd-glow"></div><div class="rsd-up"><div class="rsd-fig"></div></div></div><div class="rsd-say"><div class="rsd-bub"><span role="status"></span></div></div><button type="button" class="rsd-x" aria-label="Close the seedling"><span aria-hidden="true">&times;</span></button>';
     const fig = el.querySelector('.rsd-fig'), clip = el.querySelector('.rsd-clip'), text = el.querySelector('[role=status]'), bub = el.querySelector('.rsd-bub');
     const say = (t) => { el.classList.remove('talk'); timers.push(setTimeout(() => { if (done || leaving && !t) return; text.textContent = t; if (t) el.classList.add('talk'); }, text.textContent ? 170 : 0)); };
     const bit = (cls, x, y) => { if (calm) return; const b = document.createElement('i'); b.className = 'rsd-bit ' + cls; b.style.left = x + 'px'; b.style.top = y + 'px'; clip.appendChild(b); b.addEventListener('animationend', () => b.remove()); };
-    const tile = () => document.getElementById('sauna-tokens');
+    const tile = () => document.getElementById(SITE ? SITE.buy : 'sauna-tokens');
     const L = live = {
       end() { if (done) return; done = true; timers.forEach(clearTimeout); P && P.stop(); document.removeEventListener('click', onTile, true); el.remove(); if (live === L) live = null; },
       leave() { if (leaving || done) return; leaving = true; say(''); el.classList.remove('shiver', 'hop'); el.classList.add('out'); timers.push(setTimeout(() => L.end(), calm ? 0 : 480)); }
@@ -107,13 +110,13 @@
     document.addEventListener('click', onTile, true);
     el.querySelector('.rsd-x').addEventListener('click', () => L.leave());
     const button = () => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'rsd-go'; b.textContent = 'Get sauna tokens';
-      b.addEventListener('click', () => { const t = tile(); if (t) { t.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); t.classList.remove('rsd-mark'); void t.offsetWidth; t.classList.add('rsd-mark'); setTimeout(() => t.classList.remove('rsd-mark'), 5200); t.focus({ preventScroll: true }); } joy(); });
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rsd-go'; b.textContent = SITE ? SITE.button : 'Get sauna tokens';
+      b.addEventListener('click', () => { const t = tile(); if (t) { t.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); const g = SITE ? [...t.children] : [t]; g.forEach((q) => { q.classList.remove('rsd-mark'); void q.offsetWidth; q.classList.add('rsd-mark'); setTimeout(() => q.classList.remove('rsd-mark'), 5200); }); (t.matches('button') ? t : t.querySelector('button') || t).focus({ preventScroll: true }); } joy(); });
       bub.appendChild(b);
     };
     const ask = async () => { if (asked) return; say(pick(LINES.ask)); await wait(180); if (!asked) button(); };
     const seat = () => { // stand on the tab bar, or on the install bar when that is showing
-      const nav = document.querySelector('#app nav[aria-label="Main"]'), bar = document.getElementById('rs-install'); let y = nav ? window.innerHeight - nav.getBoundingClientRect().top : 84;
+      const nav = document.querySelector('#app nav[aria-label="Main"]'), bar = document.getElementById('rs-install'); let y = nav ? window.innerHeight - nav.getBoundingClientRect().top : SITE ? 0 : 84;
       if (bar && !bar.hidden && !bar.classList.contains('top')) y = Math.max(y, window.innerHeight - bar.getBoundingClientRect().top + 4); el.style.bottom = Math.round(y) + 'px'; };
     const run = async () => {
       let moving = !calm;
@@ -138,9 +141,14 @@
     run();
   }
 
-  const kindOf = (h) => { const p = (h || '').replace(/^#\/?/, '').split(/[?&/]/)[0]; return p === 'Sauna' ? 'sauna' : p === 'Guardian' || p === 'Guardians' ? 'wave' : ''; };
-  let cur = '', t = 0;
-  function route() { const k = kindOf(location.hash); if (k === cur) return; cur = k; clearTimeout(t); close(true); if (k) t = setTimeout(() => { if (cur === k) pop(k); }, k === 'sauna' ? 900 : 700); }
+  const kindOf = (h) => { const p = (h || '').replace(/^#\/?/, '').split(/[?&/]/)[0]; if (SITE) return p === SITE.sauna ? 'sauna' : p === SITE.wave ? 'wave' : ''; return p === 'Sauna' ? 'sauna' : p === 'Guardian' || p === 'Guardians' ? 'wave' : ''; };
+  let cur = '', t = 0, io = null;
+  function route() {
+    const k = kindOf(location.hash); if (k === cur) return; cur = k; clearTimeout(t); io && io.disconnect(); io = null; close(true); if (!k) return;
+    const go = (ms) => { t = setTimeout(() => { if (cur === k) pop(k); }, ms); }, buy = SITE && k === 'sauna' && document.getElementById(SITE.buy);
+    if (buy && window.IntersectionObserver) { io = new IntersectionObserver((e) => { if (!e.some((q) => q.isIntersecting)) return; io.disconnect(); io = null; go(500); }, { threshold: 0.35 }); io.observe(buy); } // on the website he waits for the bundles to scroll into view
+    else go(k === 'sauna' ? 900 : 700);
+  }
   window.addEventListener('hashchange', route);
   document.addEventListener('visibilitychange', () => { if (document.hidden) close(true); });
   window.RS_SEED = { pop, close };

@@ -29,6 +29,8 @@ it opens, so close and reopen it to see changes.
 - tools/newscreens.py writes the training, path, celebration and admin screens; then run tools/build.py
 - assets/: logo, coins and Boreal Crown images
 - tools/form3d/db3d.src.js: the dumbbell lifts and the pull-up (one entry per lift: props, pose, steps, camera).
+- tools/form3d/more-*.src.js: the 84 core, bodyweight, barbell, dumbbell, cable, machine, kettlebell, cardio and recovery lifts (same entry format; more-lib.src.js has the shared equipment and pose helpers).
+- tools/studio/: the gym athlete who performs those lifts in the demo clips, and render.py, which films them. athlete.bin is made from the MakeHuman base mesh (CC0).
 - form3d.js is built from tools/form3d/ and matches it. Rebuild with esbuild (see form3d.js above) after any change there.
 - NOTE: tools/newscreens.py is older than some files in tools/src/ (Admin, Exercise, Library, Victory, Workout). Edit those in tools/src/ directly; running newscreens.py would overwrite newer work.
 
