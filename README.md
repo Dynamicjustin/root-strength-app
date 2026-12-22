@@ -31,3 +31,6 @@ it opens, so close and reopen it to see changes.
 - tools/form3d/db3d.src.js: the dumbbell lifts and the pull-up (one entry per lift: props, pose, steps, camera).
 - form3d.js is built from tools/form3d/ and matches it. Rebuild with esbuild (see form3d.js above) after any change there.
 - NOTE: tools/newscreens.py is older than some files in tools/src/ (Admin, Exercise, Library, Victory, Workout). Edit those in tools/src/ directly; running newscreens.py would overwrite newer work.
+
+## Seedling pop-ups
+`seedling.js` pops a random seedling up on the Sauna page (shivers, robe and hat on, points to the Sauna tokens tile) and on the Guardians pages (sprouts and waves). Each visit shows a different one of the eight. Clips are in `seedlings/`: colour in the top half, see-through mask in the bottom half, plus the last frame as `.webp` for phones that can't play them or have reduced motion on. The lines he says are at the top of `seedling.js`.
