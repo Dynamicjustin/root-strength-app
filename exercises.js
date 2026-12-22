@@ -31,7 +31,7 @@
       how: ['Lie on the floor, knees bent.', 'Lower until your upper arms touch down gently.', 'Pause, then press to straight arms.'],
       f: G('bar', 'over', 'press', 0.27, 'JUST WIDER THAN SHOULDERS'), w: 'Slightly wider than shoulder width. The floor stops your elbows, which is easier on many shoulders.', a: T.press, st: T.wPress,
       body: 'Elbows about 45 degrees from your sides. Have a spotter or low rack hand you the bar.', bad: ['Dropping your elbows into the floor.', 'Flaring your elbows straight out.', 'Trying to lift a heavy bar into place alone.'] },
-    { id: 'decline-bench', name: 'Decline Barbell Bench Press', alt: 'chest press', g: 'Chest', m: 'Lower chest, triceps', clip: null, lvl: 'Intermediate',
+    { id: 'decline-bench', name: 'Decline Barbell Bench Press', alt: 'chest press', g: 'Chest', m: 'Lower chest, triceps', clip: 'decline_barbell_bench_press', lvl: 'Intermediate',
       how: ['Lock your legs in before you lie back.', 'Lower to your lower chest.', 'Press straight up. Rack with a spotter.'],
       f: G('bar', 'over', 'press', 0.30, '1.5x SHOULDERS'), w: 'Same width as your flat bench: about 1.5 times shoulder width.', a: T.press, st: T.wPress,
       body: 'Legs locked in, shoulder blades pinched, and always use a spotter: the bar travels over your neck and face.', bad: ['Thumbless grip on a decline is never worth it.', 'Unracking alone.', 'Bouncing the bar off your ribs.'] },
@@ -87,7 +87,7 @@
       how: ['Start every rep with the bar still on the floor.', 'Pull fast to your lower chest.', 'Return it to the floor and reset.'],
       f: G('bar', 'over', 'hang', 0.27, 'WIDER THAN SHOULDERS'), w: 'A little wider than shoulder width, so your elbows can travel past your body.', a: T.pull, st: T.wPull,
       body: 'Back flat and close to parallel with the floor. Brace again before each pull.', bad: ['Standing up to cheat the bar higher.', 'Rounding your back to reach the floor.', 'Bouncing the plates.'] },
-    { id: 'underhand-row', name: 'Underhand Barbell Row', alt: 'reverse grip row', g: 'Back', m: 'Lats, biceps, mid back', clip: null, lvl: 'Intermediate',
+    { id: 'underhand-row', name: 'Underhand Barbell Row', alt: 'reverse grip row', g: 'Back', m: 'Lats, biceps, mid back', clip: 'underhand_barbell_row', lvl: 'Intermediate',
       how: ['Hinge forward with a flat back.', 'Pull to your belly button, elbows close.', 'Lower until your arms are straight.'],
       f: G('bar', 'under', 'hang', 0.20, 'SHOULDER WIDTH'), w: 'Shoulder width with your palms facing forward.', a: 'Palms up. Let the bar sit across your palm near the base of your fingers.', st: 'Keep your wrists straight and pull with your elbows, not your biceps.',
       body: 'Torso a little higher than a normal row. Elbows brush your sides.', bad: ['Jerking heavy weight: it strains your biceps.', 'Curling the bar up with your wrists.', 'Rounding your lower back.'] },
@@ -119,7 +119,7 @@
       how: ['Take a wide grip, elbows by your ribs.', 'Curl up without swinging.', 'Lower for a slow count of three.'],
       f: G('bar', 'under', 'hang', 0.27, 'WIDER THAN SHOULDERS'), w: 'Hands a few inches outside your shoulders. If your wrists or elbows ache, bring them in.', a: T.curl, st: T.wCurl,
       body: 'Keep your elbows by your sides even though your hands are wide.', bad: ['Going so wide that your wrists twist.', 'Leaning back.', 'Letting your elbows flare out.'] },
-    { id: 'reverse-curl', name: 'Reverse Barbell Curl', alt: 'forearm overhand curl', g: 'Arms', m: 'Forearms, brachialis', clip: null, lvl: 'All levels',
+    { id: 'reverse-curl', name: 'Reverse Barbell Curl', alt: 'forearm overhand curl', g: 'Arms', m: 'Forearms, brachialis', clip: 'reverse_barbell_curl', lvl: 'All levels',
       how: ['Grip overhand, palms facing your thighs.', 'Curl up, knuckles to the ceiling.', 'Lower slowly.'],
       f: G('bar', 'over', 'hang', 0.20, 'SHOULDER WIDTH'), w: 'Shoulder width, palms down.', a: 'Overhand grip: the bar sits across the base of your fingers.', st: 'Keep your knuckles in line with your forearms. Don\'t let your wrists droop.',
       body: 'Elbows still, body still. Use about half to two thirds of your normal curl weight.', bad: ['Wrists drooping under the bar.', 'Swinging to get it up.', 'Starting too heavy.'] },
@@ -135,10 +135,10 @@
       how: ['Start standing with the bar at your hips.', 'Push your hips back, soft knees.', 'Stop when your hamstrings are tight, then stand.'],
       f: G('bar', 'over', 'hang', 0.235, 'JUST OUTSIDE LEGS'), w: 'Hands just outside your legs.', a: T.pull, st: T.wPull,
       body: 'Slide the bar down your thighs with a flat back. The stretch sets your depth, not the floor.', bad: ['Squatting it down.', 'Bar drifting away from your legs.', 'Rounding to reach lower.'] },
-    { id: 'plank', name: 'Plank', g: 'Core', c: K, t: 'sec', m: 'Core', lvl: 'All levels', how: ['Elbows under shoulders.', 'Squeeze glutes and abs.', 'Hold a straight line and breathe.'], ic: [8, 19, 'M10 22l22 4M12 22v8M30 26v8', '#FFB347'] },
+    { id: 'plank', name: 'Plank', g: 'Core', c: K, t: 'sec', m: 'Core', clip: 'plank', lvl: 'All levels', how: ['Elbows under shoulders.', 'Squeeze glutes and abs.', 'Hold a straight line and breathe.'], ic: [8, 19, 'M10 22l22 4M12 22v8M30 26v8', '#FFB347'] },
     { id: 'row-erg', name: 'Row Erg Intervals', g: 'Cardio', c: C, t: 'min', m: 'Full body cardio', lvl: 'All levels', how: ['Legs, then back, then arms.', 'Reverse it on the way in.'], ic: [20, 10, 'M20 13v11M20 17l-6 5M20 17l6 5M20 24l-5 10M20 24l5 10', '#4CB8FF'] },
     { id: 'treadmill', name: 'Treadmill Run', g: 'Cardio', c: C, t: 'min', m: 'Cardio', lvl: 'All levels', how: ['Warm up for 5 minutes.', 'Hold a pace you can keep.'], ic: [22, 9, 'M21 13l-2 10M19 23l-6 9M19 23l7 5M26 28l-1 6M21 16l-7 3M21 16l7-2', '#4CB8FF'] },
-    { id: 'hip-flow', name: 'Hip Mobility Flow', g: 'Recovery', c: R, t: 'min', m: 'Hips, lower back', lvl: 'All levels', how: ['Move slowly and breathe.', 'Never push into sharp pain.'], ic: [20, 10, 'M20 13v11M20 17l-6 5M20 17l6 5M20 24l-5 10M20 24l5 10', '#7EE2A8'] }
+    { id: 'hip-flow', name: 'Hip Mobility Flow', g: 'Recovery', c: R, t: 'min', m: 'Hips, lower back', clip: 'hip_mobility_flow', lvl: 'All levels', how: ['Move slowly and breathe.', 'Never push into sharp pain.'], ic: [20, 10, 'M20 13v11M20 17l-6 5M20 17l6 5M20 24l-5 10M20 24l5 10', '#7EE2A8'] }
   ];
   X.forEach(function (x) { x.c = x.c || S; if (x.f) x.wrap = T.wrap; });
   var by = {}; X.forEach(function (x) { by[x.id] = x; });
