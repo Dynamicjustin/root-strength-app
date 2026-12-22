@@ -171,7 +171,7 @@
   var ORDER = ['cloak', 'blade', 'greaves', 'armour', 'amulet', 'face', 'lantern', 'gauntlets', 'ring', 'shield', 'crown'];
   function key(g, i) { return SP[g.sp].k + '_' + G.STAGES[g.form] + '_a' + i; }
   function anchors(k) { return D.A[k] || D.A[k.replace(/^[a-z]+_/, '')]; }
-  function files(id) { var it = BY[id]; return it.slot === 'gauntlets' || it.slot === 'greaves' ? ['gear/f_' + id + '_L.webp', 'gear/f_' + id + '_R.webp'] : ['gear/f_' + id + '.webp']; }
+  function files(id) { var it = BY[id]; if (it.slot === 'blade') return ['gear/f_' + id + '_C.webp']; if (it.slot === 'gauntlets') return ['L', 'R', 'F'].map(function (q) { return 'gear/f_' + id + '_' + q + '.webp'; }); return it.slot === 'greaves' ? ['gear/f_' + id + '_L.webp', 'gear/f_' + id + '_R.webp'] : ['gear/f_' + id + '.webp']; }
   /* ---- bends, turns and lights one accessory so that it sits on the body ---- */
   var GLW = (function () {
     var cv, gl, P, U = {}, B, I, TX = {}, seen = new Map(), ok = null;
@@ -237,6 +237,9 @@
   var BOOT = [[0.42, 0.05], [0.41, 0.68], [0.84, 0.88]], GLOVE = { // the centre line of each gauntlet picture (left one; the right one is its mirror)
     oak: [[0.51, 0.07], [0.52, 0.5], [0.55, 0.96]], poplar: [[0.47, 0.07], [0.49, 0.5], [0.64, 0.96]], cedar: [[0.55, 0.07], [0.57, 0.48], [0.7, 0.96]], ash: [[0.51, 0.07], [0.57, 0.5], [0.72, 0.96]],
     spruce: [[0.6, 0.07], [0.6, 0.5], [0.74, 0.96]], birch: [[0.56, 0.07], [0.6, 0.5], [0.74, 0.96]], willow: [[0.57, 0.07], [0.61, 0.5], [0.77, 0.96]] };
+  var FIST = {oak: [[0.508, 0.07], [0.515, 0.5], [0.523, 0.838]], poplar: [[0.477, 0.07], [0.492, 0.5], [0.515, 0.941]], cedar: [[0.538, 0.07], [0.553, 0.5], [0.568, 0.859]], ash: [[0.508, 0.07], [0.553, 0.5], [0.561, 0.941]], spruce: [[0.576, 0.07], [0.576, 0.5], [0.583, 0.896]], birch: [[0.545, 0.07], [0.576, 0.5], [0.576, 0.88]], willow: [[0.553, 0.07], [0.583, 0.5], [0.583, 0.887]]}; // the same line for the closed gauntlets
+  /* where things sit in this pose, knowing what else is worn */
+  function spots(k, load) { var t = Object.assign({}, anchors(k)); t.held = !!load.blade; if (t.BG && !load.shield) t.bl = t.bu; if (!t.BG && t.GH && load.blade && load.gauntlets) { var b = t.bl, v = 0.11; t.bl = [b[0] + (b[2] - b[0]) * v, b[1] + (b[3] - b[1]) * v, b[2] + (b[2] - b[0]) * v * 0.6, b[3] + (b[3] - b[1]) * v * 0.6]; } return t; }
   function place(slot, ims, t, F, sc) {
     if (slot === 'gauntlets') t = Object.assign({}, t, { __id: ims.id });
     var Q = function (p) { return [F.x + p[0] / 100 * F.w, F.y + p[1] / 100 * F.h]; }, U = F.h / 100, out = [], im = ims[0], a, W = im.naturalWidth, H = im.naturalHeight;
@@ -246,18 +249,66 @@
       a = t[k]; if (!a) return; var K = Q(a), N = Q(a.slice(2)), dx = N[0] - K[0], dy = N[1] - K[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, sg = j ? -1 : 1;
       add(ims[0], function (x, y) { var v = Math.min(y, 0.67) / 0.67, u = (x - 0.53) / 0.66, w = (a[4] + (a[5] - a[4]) * v) * U, al = v + 0.16 * u * u * (1 - v * 0.5) - 0.02; return [K[0] + dx * al + nx * u * w * sg, K[1] + dy * al + ny * u * w * sg, u * 1.75]; }, { round: 0.5, fold: 0.25, tint: 0.3 }, {}); });
     if (slot === 'greaves') ['F1', 'F2'].forEach(function (k) { a = t[k]; if (!a) return; var q = [Q(a), Q(a.slice(2)), Q(a.slice(4))], cr = (q[1][0] - q[0][0]) * (q[2][1] - q[1][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[1][0]); add(ims[0], limb(ims[0], BOOT, q, a[6] || 1, a[7] != null ? !!a[7] : cr > 0, 0.27), { round: 0.42 }, { sole: q[2], ank: q[1] }); });
-    if (slot === 'gauntlets') ['G1', 'G2'].forEach(function (k) { a = t[k]; if (!a) return; var gi = ims[a[7] ? 1 : 0], ax = GLOVE[SP[BY[t.__id].sp].k]; if (a[7]) ax = ax.map(function (p) { return [1 - p[0], p[1]]; }); add(gi, limb(gi, ax, [Q(a), Q(a.slice(2)), Q(a.slice(4))], a[6] || 1, false, 0.34, a[8]), { round: 0.34, fold: 0.12, tint: 0.18, rim: 1.8 }); });
+    if (slot === 'gauntlets') ['G1', 'G2'].forEach(function (k) {
+      a = t[k]; if (!a) return; var sp = SP[BY[t.__id].sp].k, held = k === 'G1' && t.held && t.GH, shut = held || t.BG || a[8] || (k === 'G2' && t.GH2); if (held) a = t.GH;
+      if (shut) { var tip = [a[2] + (a[4] - a[2]) * (held ? 0.96 : 0.92), a[3] + (a[5] - a[3]) * (held ? 0.96 : 0.92)]; add(ims[2], limb(ims[2], FIST[sp], [Q(a), Q(a.slice(2)), Q(tip)], (a[6] || 1) * (held ? 0.78 : 0.86), !!a[7], 0.36), { round: 0.3, fold: 0.1, tint: 0.18, rim: 1.8 }); return; }
+      var gi = ims[a[7] ? 1 : 0], ax = GLOVE[sp]; if (a[7]) ax = ax.map(function (p) { return [1 - p[0], p[1]]; }); add(gi, limb(gi, ax, [Q(a), Q(a.slice(2)), Q(a.slice(4))], a[6] || 1, false, 0.34, a[8]), { round: 0.34, fold: 0.12, tint: 0.18, rim: 1.8 }); });
     if (slot === 'armour') { a = t.AR; add(im, sheet(im, [[0.5, 0.12], [0.235, 0.2], [0.765, 0.2], [0.31, 0.7], [0.69, 0.7], [0.5, 0.97], [0.05, 0.42], [0.95, 0.42]], a.map(Q), function (x) { return (x - (t.turn || 0.5)) / 0.5; }), { round: 0.42, fold: 0.42 }); }
     if (slot === 'crown') { a = t.CR; add(im, sheet(im, [[0.05, 0.78], [0.5, 0.9], [0.95, 0.78], [0.5, 0.04], [0.06, 0.36], [0.94, 0.36], [0.28, 0.765], [0.72, 0.765]], a.map(Q), function (x) { return (x - (t.cx || 0.5)) / 0.5; }), { round: 0.34, fold: 0, tint: 0.2 }); }
     if (slot === 'cloak') { a = t.CK; add(im, sheet(im, [[0.5, 0.1], [0.2, 0.08], [0.8, 0.08], [0.06, 0.82], [0.5, 0.96], [0.94, 0.82]], a.map(Q)), { round: 0, fold: 0 }); out[0].top = Q(a[0]); }
     if (slot === 'shield') { a = t.SH; var r = (a[3] || 0) * Math.PI / 180, c = Q(a), hh = a[2] * U / 2, dn = [-Math.sin(r) * hh, Math.cos(r) * hh]; add(im, pair([0.5, 0], [0.5, 1], [c[0] - dn[0], c[1] - dn[1]], [c[0] + dn[0], c[1] + dn[1]], a[4] || 0.9, function (x) { return (x - 0.4) * 1.1; }), { round: 0.2, fold: 0 }, t.SG ? { ground: [c[0] + dn[0], c[1] + dn[1], hh] } : null); }
-    if (slot === 'blade') { a = t.bl; add(im, pair([0.87, 0.14], [0.01, 0.97], Q(a), Q(a.slice(2)), 1), { round: 0, fold: 0 }); }
+    if (slot === 'blade') { a = t.bl; add(im, pair([0.87, 0.14], [0.01, 0.97], Q(a), Q(a.slice(2)), 1), { round: 0, fold: 0 }, t.BG ? { ground: [Q(a.slice(2))[0], Q(a.slice(2))[1], U * 7] } : null); }
     if (slot === 'amulet') { a = t.nk; add(im, pair([0.5, 0.02], [0.5, 0.66], Q(a), Q(a.slice(2)), t.aw || 0.9), { round: 0 }); }
     if (slot === 'lantern') { a = t.ln; add(im, pair([0.5, 0], [0.5, 1], Q([a[0], a[1] - a[2] * 0.1]), Q([a[0], a[1] + a[2] * 0.9]), 1), { round: 0.2, fold: 0 }, { ground: [Q(a)[0], Q([0, a[1] + a[2] * 0.9])[1], a[2] * U * 0.5] }); }
     if (slot === 'ring') { a = t.rg; add(im, pair([0.5, 0], [0.5, 1], Q([a[0], a[1] - 1.7]), Q([a[0], a[1] + 1.7]), 1), { round: 0.2, fold: 0.1 }); }
     return out;
   }
   function mk(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  /* Light that lives: mist winding round a sword or Relic, and the glow in a Guardian's chest. Everything is drawn in a small box round the thing itself. */
+  var LIGHT = (function () {
+    var T = 6.28318, S = {}, GR = '70,235,125';
+    function spr(k, st) { return S[k] || (S[k] = (function () { var c = mk(64, 64), g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); st.forEach(function (q) { r.addColorStop(q[0], q[1]); }); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c; })()); }
+    function mix(col, k) { return col.split(',').map(function (v) { return Math.round(+v + (255 - v) * k); }).join(','); }
+    function soft(col) { return spr('m' + col, [[0, 'rgba(' + col + ',.55)'], [0.35, 'rgba(' + col + ',.22)'], [1, 'rgba(' + col + ',0)']]); }
+    function hot(col) { return spr('h' + col, [[0, 'rgba(' + mix(col, 0.86) + ',.95)'], [0.25, 'rgba(' + mix(col, 0.48) + ',.45)'], [1, 'rgba(' + col + ',0)']]); }
+    function dab(c, im, X, Y, r, a) { if (a <= 0.004) return; c.globalAlpha = a > 1 ? 1 : a; c.drawImage(im, X - r, Y - r, r * 2, r * 2); }
+    function rnd(n) { var v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); }
+    /* a = guard (or foot), b = tip (or top), cover = hides what passes behind */
+    function mist(a, b, cover, col, ember, w) {
+      var W = cover.width, H = cover.height, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), pad = L * (w > 1 ? 0.85 : 0.36), x0 = Math.floor(Math.min(a[0], b[0]) - pad), y0 = Math.floor(Math.min(a[1], b[1]) - pad), bw = Math.ceil(Math.abs(dx) + pad * 2), bh = Math.ceil(Math.abs(dy) + pad * 2), k = Math.min(1, 420 / Math.max(bw, bh)), bk = mk(bw * k, bh * k), fr = mk(bw * k, bh * k), B = bk.getContext('2d'), R = fr.getContext('2d'), cut = mk(bw * k, bh * k);
+      cut.getContext('2d').drawImage(cover, -x0 * k, -y0 * k, W * k, H * k); a = [(a[0] - x0) * k, (a[1] - y0) * k]; L *= k; var ux = dx * k / L, uy = dy * k / L, nx = -uy, ny = ux, wide = w > 1, wv = Math.sqrt(w), lz = wide ? 0.085 : 0.035, gm = wide ? 2.1 : 1.5, gi = wide ? 2.9 : 1.9, m = soft(col), h = hot(col), N = 72;
+      return function (x, t) {
+        [B, R].forEach(function (c) { c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, bk.width, bk.height); c.globalCompositeOperation = 'lighter'; }); var i, f, q;
+        for (i = 0; i < 18; i++) { var s0 = i / 17; q = Math.sin(s0 * 7 + t * T) * 0.03 * L * w; dab(B, m, a[0] + ux * s0 * L + nx * q, a[1] + uy * s0 * L + ny * q, L * wv * (0.13 + 0.04 * Math.sin(s0 * 11 - t * T)), 0.58 * Math.sin(Math.PI * Math.min(1, s0 * 0.9 + 0.1))); }
+        for (q = 0; q < 4; q++) for (f = 0; f < 3; f++) for (i = 0; i <= N; i++) {
+          var s = i / N, z0 = (f - 1) * 0.8, ph = s * T * 1.35 - t * T + q * T / 4 + z0 * (0.16 + 0.3 * s), r = w * L * (0.05 + 0.115 * Math.pow(Math.sin(Math.PI * Math.min(1, s * 0.86 + 0.1)), 0.8)) * (1 + 0.14 * Math.sin(s * 6 + q * 2 + t * T) + z0 * 0.13 * Math.sin(s * 13 + f * 3 - t * T)), o = Math.sin(ph) * r, z = Math.cos(ph), al = s * L + z * lz * L, X = a[0] + ux * al + nx * o, Y = a[1] + uy * al + ny * o, u = s + f * 0.12, v = q + f * 0.7, n = 0.5 + 0.25 * Math.sin(u * 9 + v * 2.1 - t * T) + 0.25 * Math.sin(u * 17 - v * 1.3 + t * T * 2), li = (z > 0 ? 0.34 + 0.1 * z : 0.62) * Math.min(1, s * 7) * Math.min(1, (1 - s) * 5), c = z > 0 ? R : B;
+          if (i % 2 === 0) dab(c, m, X, Y, L * gm * (0.034 + 0.046 * n), (wide ? 0.42 : 0.4) * li * (0.3 + n)); dab(c, h, X, Y, L * gi * (0.0045 + 0.006 * n), li * (wide ? 0.62 : 0.42) * Math.max(0, n * 1.7 - 0.45));
+        }
+        B.globalAlpha = 1; B.globalCompositeOperation = 'destination-out'; B.drawImage(cut, 0, 0);
+        for (i = 0; i < 28; i++) { var l = (t * (1 + i % 2) + rnd(i)) % 1, e = 0.05 + 0.9 * rnd(i + 40), d = (rnd(i + 80) - 0.5) * 2 * (0.05 + 0.17 * l) * w * L + Math.sin(l * T + i) * 0.02 * L, P = a[0] + ux * (e + l * 0.12) * L + nx * d, Z = a[1] + uy * (e + l * 0.12) * L + ny * d + (ember ? -l * l * 0.08 : l * l * 0.06) * L, g = L * (0.007 + 0.013 * rnd(i + 9)); dab(R, h, P, Z, g * 1.9, Math.sin(Math.PI * l) * (0.65 + 0.35 * Math.sin(t * T * 3 + i))); }
+        x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1; x.imageSmoothingQuality = 'high'; x.drawImage(bk, x0, y0, bw, bh); x.drawImage(fr, x0, y0, bw, bh); x.restore();
+      };
+    }
+    /* m = [centre x, y, radius x, y, foot of the drop x, y] in % of the picture; gear = whatever is worn over it */
+    function chest(art, F, m, col, gear) {
+      var P = function (i, j) { return [F.x + m[i] / 100 * F.w, F.y + m[j] / 100 * F.h]; }, c0 = P(0, 1), t0 = P(4, 5), rx0 = m[2] / 100 * F.w, ry0 = m[3] / 100 * F.h, D0 = Math.max(Math.hypot(t0[0] - c0[0], t0[1] - c0[1]), rx0 * 1.5), pad = Math.max(D0 * 2.4, rx0 * 3.4), x0 = Math.floor(c0[0] - pad), y0 = Math.floor(c0[1] - pad), bw = Math.ceil(pad * 2), bh = bw, k = Math.min(1, 420 / bw), n = Math.ceil(bw * k);
+      var cx = (c0[0] - x0) * k, cy = (c0[1] - y0) * k, tx = (t0[0] - x0) * k, ty = (t0[1] - y0) * k, rx = rx0 * k, ry = ry0 * k, D = D0 * k, d1 = Math.hypot(tx - cx, ty - cy) || 1, draw = function (c) { c.drawImage(art, (F.x - x0) * k, (F.y - y0) * k, F.w * k, F.h * k); }, blur = function (im, r) { var q = Math.max(1, r / 1.6), s = mk(n / q, n / q), g = s.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, s.width, s.height); var o = mk(n, n), z = o.getContext('2d'); z.imageSmoothingQuality = 'high'; z.globalAlpha = 0.25; [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (e, i) { z.globalAlpha = 1 / (i + 1); z.drawImage(s, e[0] * r * 0.6, e[1] * r * 0.6, n, n); }); return o; };
+      var sh = mk(n, n), s = sh.getContext('2d'), nx = -(ty - cy) / d1, ny = (tx - cx) / d1; s.fillStyle = '#fff'; s.beginPath(); s.ellipse(cx, cy, rx * 0.95, ry * 0.95, 0.2, 0, 7); s.fill(); s.beginPath(); s.moveTo(cx + nx * rx * 0.6, cy + ny * rx * 0.6 + ry * 0.5); s.quadraticCurveTo(cx + (tx - cx) * 0.6 + nx * rx * 0.22, cy + (ty - cy) * 0.6, tx, ty); s.quadraticCurveTo(cx + (tx - cx) * 0.6 - nx * rx * 0.22, cy + (ty - cy) * 0.6, cx - nx * rx * 0.6, cy - ny * rx * 0.6 + ry * 0.5); s.fill(); sh = blur(sh, Math.max(1.2, rx * 0.12));
+      var em = mk(n, n), e = em.getContext('2d'); draw(e); e.globalCompositeOperation = 'multiply'; draw(e); e.globalCompositeOperation = 'destination-in'; e.drawImage(sh, 0, 0); var bl = blur(em, rx * 0.3);
+      var li = mk(n, n), l = li.getContext('2d'); draw(l); l.globalCompositeOperation = 'multiply'; l.fillStyle = 'rgb(' + col + ')'; l.fillRect(0, 0, n, n); l.globalCompositeOperation = 'destination-in'; draw(l); var g = l.createRadialGradient(cx, cy + D * 0.2, 0, cx, cy + D * 0.2, n / 2); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.3, 'rgba(0,0,0,.62)'); g.addColorStop(0.65, 'rgba(0,0,0,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)'); l.fillStyle = g; l.fillRect(0, 0, n, n);
+      var cut = null; if (gear) { cut = mk(n, n); cut.getContext('2d').drawImage(gear, -x0 * k, -y0 * k, gear.width * k, gear.height * k); } var bx = mk(n, n), B = bx.getContext('2d'), ms = soft(col), h = hot(col);
+      return function (x, t) {
+        var p = 0.5 - 0.5 * Math.cos(t * T), i, q; B.globalCompositeOperation = 'source-over'; B.globalAlpha = 1; B.clearRect(0, 0, n, n); B.globalCompositeOperation = 'lighter';
+        B.globalAlpha = 0.22 + 0.3 * p; B.drawImage(li, 0, 0); dab(B, ms, cx, cy + D * 0.15, D * (1.55 + 0.25 * p), 0.3 + 0.34 * p); B.globalAlpha = 0.38 + 0.34 * p; B.drawImage(bl, 0, 0); B.globalAlpha = 0.24 + 0.26 * p; B.drawImage(em, 0, 0);
+        for (i = 0; i < 26; i++) { var u = (i / 26 * 0.35 + t * 2) % 1, f = i / 26, a = -u * T * 1.6 + 2.2, z = u < 0.72 ? [cx + Math.cos(a) * rx * (0.12 + u * 1.05), cy + Math.sin(a) * ry * (0.12 + u * 1.05)] : [cx + (tx - cx) * (u - 0.72) / 0.28 * 0.96, cy + ry * 0.8 + (ty - cy - ry * 0.8) * (u - 0.72) / 0.28 * 0.96]; dab(B, h, z[0], z[1], rx * (0.08 + 0.12 * f), f * 0.3 * Math.sin(Math.PI * u)); }
+        for (q = 0; q < 5; q++) for (i = 0; i < 56; i++) { var v = i / 55, ph = q * T / 5 - t * T + v * 3.4, R = rx * (1.02 + v * (1.15 + 0.25 * Math.sin(q * 2.3 + t * T))), w = 0.5 + 0.3 * Math.sin(v * 11 + q * 3 - t * T * 2) + 0.2 * Math.sin(v * 23 + q), al = Math.sin(Math.PI * v) * w, X = cx + Math.cos(ph) * R, Y = cy + Math.sin(ph) * R * 0.86 - v * v * D * 0.35; if (i % 2) dab(B, ms, X, Y, rx * (0.22 + 0.3 * w), 0.6 * al); dab(B, h, X, Y, rx * (0.04 + 0.055 * w), 0.4 * al); }
+        for (i = 0; i < 26; i++) { var o = (t * (1 + i % 2) + rnd(i)) % 1, an = rnd(i + 50) * T, d = rx * (0.7 + o * 1.9 * rnd(i + 90)); dab(B, h, cx + Math.cos(an) * d + Math.sin(o * T + i) * rx * 0.12, cy + Math.sin(an) * d * 0.8 - o * D * 0.55, rx * (0.05 + 0.07 * rnd(i + 9)), Math.sin(Math.PI * o) * 0.95); }
+        if (cut) { B.globalCompositeOperation = 'destination-out'; B.globalAlpha = 0.8; B.drawImage(cut, 0, 0); }
+        x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1; x.imageSmoothingQuality = 'high'; x.drawImage(bx, x0, y0, bw, bh); x.restore();
+      };
+    }
+    return { mist: mist, chest: chest, C: { cedar: GR, poplar: GR, willow: GR, spruce: '60,165,255', ash: '255,120,34', oak: '255,190,50', birch: '255,190,50' } };
+  })();
   /* One figure on one canvas. set(pose, loadout) draws it; wear(item) and take(slot) play the animations. */
   function Figure(cv, opt) {
     opt = opt || {}; var me = { cv: cv, load: {}, k: '', busy: false }, x = cv.getContext('2d'), F = null, base = null, mask = null, tmp = null, sc = null, stamp = 0, raf = 0, dead = false, stop = null, glintT = 0, gearL = null;
@@ -273,43 +324,63 @@
       var c;
       if (slot === 'cloak') { c = clearT(); ps.forEach(function (p) { put(c, p); }); c.globalCompositeOperation = 'destination-out'; c.drawImage(mask, F.x, F.y, F.w, F.h); c.globalAlpha = 0.8; c.drawImage(mask, F.x, F.y, F.w, F.h); o.drawImage(tmp, 0, 0); return; }
       if (slot === 'greaves') ps.forEach(function (p) { if (!p.sole) return; o.save(); var mx = (p.sole[0] + p.ank[0]) / 2, my = Math.max(p.sole[1], p.ank[1]) + F.h * 0.022, r = F.h * 0.11; o.translate(mx, my); o.scale(1, 0.2); var g = o.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = g; o.fillRect(-r, -r, r * 2, r * 2); o.restore(); });
-      if (slot === 'shield' || slot === 'lantern') ps.forEach(function (p) { if (!p.ground) return; var r = p.ground[2] * 0.95; o.save(); o.translate(p.ground[0] + r * 0.12, p.ground[1] - r * 0.02); o.scale(1, 0.2); var g = o.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(0.45, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = g; o.fillRect(-r, -r, r * 2, r * 2); o.restore(); });
+      if (slot === 'shield' || slot === 'lantern' || slot === 'blade') ps.forEach(function (p) { if (!p.ground) return; var r = p.ground[2] * 0.95; o.save(); o.translate(p.ground[0] + r * 0.12, p.ground[1] - r * 0.02); o.scale(1, 0.2); var g = o.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(0.45, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = g; o.fillRect(-r, -r, r * 2, r * 2); o.restore(); });
       ps.forEach(function (p) {
         if (slot !== 'ring') [[0.03, 0.012, 0.55], [0.009, 0.004, 0.75]].forEach(function (q) { c = clearT(); c.shadowColor = 'rgba(0,0,0,1)'; c.shadowBlur = F.h * q[0]; c.shadowOffsetY = F.h * q[1]; put(c, p); c.shadowColor = 'transparent'; c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, F.x, F.y, F.w, F.h); o.globalAlpha = slot === 'blade' ? 0.3 : q[2]; o.drawImage(tmp, 0, 0); o.globalAlpha = 1; });
         put(o, p);
       });
     }
     function face(o, t, e) { var a = e || t.hd; if (!a) return; var c = clearT(), px = F.x + a[0] / 100 * F.w, py = F.y + a[1] / 100 * F.h, rx = a[2] / 100 * F.w, ry = a[3] / 100 * F.h; c.save(); c.translate(px, py); c.scale(rx, ry); var g = c.createRadialGradient(0, 0, 0, 0, 0, 1.18); g.addColorStop(0, '#000'); g.addColorStop(0.7, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-1.2, -1.2, 2.4, 2.4); c.restore(); c.globalCompositeOperation = 'source-in'; c.drawImage(base, F.x, F.y, F.w, F.h); c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, F.x, F.y, F.w, F.h); o.drawImage(tmp, 0, 0); }
-    function parts(load) { var ids = Object.keys(load).filter(function (s) { return BY[load[s]] && !BY[load[s]].soon; }); return Promise.all(ids.map(function (s) { return Promise.all(files(load[s]).map(pic)).then(function (ims) { ims.id = load[s]; return [s, ims]; }); })).then(function (a) { var o = {}; a.forEach(function (q) { o[q[0]] = q[1]; }); return o; }); }
+    function parts(load, k) { var ids = Object.keys(load).filter(function (s) { return BY[load[s]] && !BY[load[s]].soon; }); return Promise.all(ids.map(function (s) { return Promise.all(files(load[s]).map(pic)).then(function (ims) { ims.id = load[s]; return [s, ims]; }); })).then(function (a) { var o = {}; a.forEach(function (q) { o[q[0]] = q[1]; }); if (!o.blade || !anchors(k).HR) return o; return pic('guardians/gh_' + k + '.webp').then(function (h) { Object.defineProperty(o, 'hand', { value: h }); return o; }, function () { return o; }); }); }
+    function hand(o, h, t, front) { var r = t.HR, w = h.naturalWidth / 2; o.imageSmoothingQuality = 'high'; o.drawImage(h, front ? w : 0, 0, w, h.naturalHeight, F.x + r[0] / 100 * F.w, F.y + r[1] / 100 * F.h, r[2] / 100 * F.w, r[3] / 100 * F.h); }
     function render(ims, only) { // full picture, or only the gear
-      var c = mk(F.W, F.H), o = c.getContext('2d'), t = anchors(me.k); if (!only) o.drawImage(base, F.x, F.y, F.w, F.h);
-      ORDER.forEach(function (s) { if (s === 'face') { if (!only && (ims.armour || ims.amulet)) face(o, t); if (only && (ims.armour || ims.amulet) && t.hd) { o.save(); o.globalCompositeOperation = 'destination-out'; face(o, t); o.restore(); } return; } if (ims[s]) { var ps = place(s, ims[s], t, F, sc); if (only) { if (s === 'cloak') layer(o, s, ps); else ps.forEach(function (p) { put(o, p); }); } else { layer(o, s, ps); if (s === 'blade' && !ims.gauntlets && t.G1) face(o, t, t.hn || [t.G1[4] * 0.6 + t.G1[2] * 0.4, t.G1[5] * 0.6 + t.G1[3] * 0.4, 5.5, 6]); } } });
+      var c = mk(F.W, F.H), o = c.getContext('2d'), t = spots(me.k, ims), order = t.BG ? ORDER.filter(function (s) { return s !== 'blade'; }).reduce(function (a, s) { a.push(s); if (s === 'shield') a.push('blade'); return a; }, []) : ORDER; if (!only) { o.drawImage(base, F.x, F.y, F.w, F.h); if (ims.hand) hand(o, ims.hand, t, false); }
+      order.forEach(function (s) { if (s === 'face') { if (!only && (ims.armour || ims.amulet)) face(o, t); if (only && (ims.armour || ims.amulet) && t.hd) { o.save(); o.globalCompositeOperation = 'destination-out'; face(o, t); o.restore(); } return; } if (ims[s]) { var ps = place(s, ims[s], t, F, sc); if (only) { if (s === 'cloak') layer(o, s, ps); else ps.forEach(function (p) { put(o, p); }); } else layer(o, s, ps); if (s === 'blade' && !t.BG && !ims.gauntlets) { if (ims.hand) hand(o, ims.hand, t, true); else if (t.hn && !only) face(o, t, t.hn); } } });
       return c;
     }
-    function show(c) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, F.W, F.H); x.drawImage(c, 0, 0); }
+    /* the living light: chest, sword and Relic */
+    function aura(ims, gear) {
+      var t = spots(me.k, ims), Q = function (x, y) { return [F.x + x / 100 * F.w, F.y + y / 100 * F.h]; }, out = [], one = function (s) { var o = {}; o[s] = ims[s]; if (s === 'blade' && ims.hand) Object.defineProperty(o, 'hand', { value: ims.hand }); return render(o, true); };
+      if (t.ht) out.push(LIGHT.chest(base, F, t.ht, t.hc, gear));
+      if (ims.blade) { var a = Q(t.bl[0] + (t.bl[2] - t.bl[0]) * 0.23, t.bl[1] + (t.bl[3] - t.bl[1]) * 0.23), sp = SP[BY[ims.blade.id].sp].k; out.push(LIGHT.mist(a, Q(t.bl[2], t.bl[3]), t.BG ? bladeOnly(ims, t) : one('blade'), LIGHT.C[sp], sp === 'ash', 1)); }
+      if (ims.lantern) { var l = t.ln, sl = SP[BY[ims.lantern.id].sp].k; out.push(LIGHT.mist(Q(l[0], l[1] + l[2] * 0.88), Q(l[0], l[1] - l[2] * 0.08), one('lantern'), LIGHT.C[sl], sl === 'ash', 3.1)); }
+      return out;
+    }
+    function piece(ps, slot) { var c = mk(F.W, F.H), o = c.getContext('2d'); if (slot === 'cloak') layer(o, slot, ps); else ps.forEach(function (p) { put(o, p); }); return c; }
+    function bladeOnly(ims, t) { var c = mk(F.W, F.H), o = c.getContext('2d'); place('blade', ims.blade, t, F, sc).forEach(function (p) { put(o, p); }); return c; }
+    function lit(au) { if (!au) return; var k = still || opt.quiet ? 0.25 : (performance.now() / 3500) % 1; au.forEach(function (d) { d(x, k); }); }
+    function show(c, au) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, F.W, F.H); x.drawImage(c, 0, 0); lit(au); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
     me.set = function (k, load) {
       var my = ++stamp; if (stop) { stop(); stop = null; } me.busy = false;
-      return Promise.all([pic('guardians/gp_' + k + '.webp'), pic('guardians/gm_' + k + '.webp'), parts(load || {})]).then(function (a) {
-        if (dead || my !== stamp) return false; me.k = k; me.load = Object.assign({}, load); base = a[0]; mask = a[1]; frame(base); me.now = render(a[2]); gearL = Object.keys(a[2]).length ? render(a[2], true) : null; show(me.now); loop(); return true;
+      return Promise.all([pic('guardians/gp_' + k + '.webp'), pic('guardians/gm_' + k + '.webp'), parts(load || {}, k)]).then(function (a) {
+        if (dead || my !== stamp) return false; me.k = k; me.load = Object.assign({}, load); base = a[0]; mask = a[1]; frame(base); me.now = render(a[2]); gearL = Object.keys(a[2]).length ? render(a[2], true) : null; me.au = aura(a[2], gearL); show(me.now, me.au); loop(); return true;
       });
     };
     /* a slow gleam that runs over the gear every few seconds */
     function gleam(c, cover, k, col, a) { var g = clearT(), p = -0.3 + 1.6 * k, lg = g.createLinearGradient(F.W * (p - 0.16), 0, F.W * (p + 0.16), F.H * 0.25); g.drawImage(cover, 0, 0); g.globalCompositeOperation = 'source-in'; lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, col || 'rgba(255,250,225,.75)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = lg; g.fillRect(0, 0, F.W, F.H); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.drawImage(tmp, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
-    function loop() { clearTimeout(glintT); if (still || opt.quiet || !gearL) return; glintT = setTimeout(function () { if (dead || me.busy || !gearL || !cv.isConnected) return loop(); var t0 = 0, L = gearL, my = stamp; (function f(ts) { if (dead || me.busy || my !== stamp) return; if (!t0) t0 = ts || performance.now(); var k = ((ts || t0) - t0) / 1100; show(me.now); if (k < 1) { gleam(x, L, k, null, 0.55); requestAnimationFrame(f); } else loop(); })(0); }, 4200); }
+    var lastG = 0;
+    function loop() { // the light moves slowly all the time; a gleam crosses the gear every few seconds
+      clearTimeout(glintT); if (still || opt.quiet || dead || !(gearL || (me.au && me.au.length))) return; var my = stamp; lastG = performance.now();
+      (function f() {
+        if (dead || me.busy || my !== stamp) return; var t0 = performance.now(), r = cv.isConnected && !document.hidden ? cv.getBoundingClientRect() : null; if (!r || r.bottom < 0 || r.top > window.innerHeight || !r.width) { glintT = setTimeout(f, 500); return; }
+        show(me.now, me.au); var k = (t0 - lastG - 4200) / 1100; if (k > 1) lastG = t0; else if (k > 0 && gearL) gleam(x, gearL, k, null, 0.55);
+        var cost = performance.now() - t0; glintT = setTimeout(function () { requestAnimationFrame(f); }, Math.max(20, Math.min(220, cost * 2.4)));
+      })();
+    }
     var ez = { out: function (k) { return 1 - Math.pow(1 - k, 3); }, inn: function (k) { return k * k * k; }, io: function (k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; } };
     var ENTER = { crown: [0, -0.55, 1.5, -0.12], armour: [0, -0.06, 1.75, 0], gauntlets: [0.42, 0.1, 1.5, 0.5], greaves: [0.4, -0.05, 1.5, 0.4], shield: [0.55, -0.1, 1.7, 0.7], amulet: [0, -0.35, 2.4, 0.2], ring: [-0.1, -0.25, 6, 2.5], cloak: [0, 0, 1, 0], blade: [-0.42, -0.4, 1.35, 3.6], lantern: [-0.4, -0.25, 2, -0.5] };
     /* the accessory appears, flies to the Guardian and locks on */
     me.wear = function (id, o) {
       o = o || {}; var it = BY[id]; if (!it || it.soon) return Promise.resolve(false); var slot = it.slot, before = Object.assign({}, me.load), after = Object.assign({}, me.load); delete before[slot]; after[slot] = id;
       var my = ++stamp; if (stop) { stop(); stop = null; } clearTimeout(glintT); me.busy = true;
-      return Promise.all([parts(before), parts(after)]).then(function (a) {
-        if (dead || my !== stamp) return false; var A = render(a[0]), B = render(a[1]), ps = place(slot, a[1][slot], anchors(me.k), F, sc), solo = {}; solo[slot] = a[1][slot]; var cover = render(solo, true); me.load = after; me.now = B; gearL = render(a[1], true);
-        if (still || !ps.length) { show(B); me.busy = false; loop(); return true; }
-        return play(A, B, ps, cover, it, slot, o.fast ? 0.55 : 1, o.hit);
+      return Promise.all([parts(before, me.k), parts(after, me.k)]).then(function (a) {
+        if (dead || my !== stamp) return false; var A = render(a[0]), B = render(a[1]), ps = place(slot, a[1][slot], spots(me.k, a[1]), F, sc), cover = piece(ps, slot), au0 = me.au; me.load = after; me.now = B; gearL = render(a[1], true); me.au = aura(a[1], gearL);
+        if (still || !ps.length) { show(B, me.au); me.busy = false; loop(); return true; }
+        return play(A, B, ps, au0, cover, it, slot, o.fast ? 0.55 : 1, o.hit);
       });
     };
     function rgbOf(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
-    function play(A, B, ps, cover, it, slot, sp, onHit) {
+    function play(A, B, ps, au0, cover, it, slot, sp, onHit) {
       return new Promise(function (ok) {
         var E = ENTER[slot], c = rgbOf(it.c), cs = c.join(','), P = [], t0 = 0, lastT = 0, hit = false, T1 = 620 * sp, T2 = 640 * sp, T3 = 900 * sp, U = F.h, mid = [F.x + F.w * 0.5, F.y + F.h * 0.46], my = stamp;
         stop = function () { cancelAnimationFrame(raf); cv.style.scale = ''; cv.style.filter = ''; ok(false); };
@@ -318,7 +389,7 @@
         function item(p, i, dx, dy, rot, sc, al) { var s = p.c, M = p.M, co = Math.cos(rot) * sc, si = Math.sin(rot) * sc, X = s[0] + dx, Y = s[1] + dy; x.globalAlpha = al; x.setTransform(co, si, -si, co, X - co * s[0] + si * s[1], Y - si * s[0] - co * s[1]); x.transform(M[0], M[1], M[2], M[3], M[4], M[5]); x.shadowColor = 'rgba(' + cs + ',.95)'; x.shadowBlur = U * 0.05; x.imageSmoothingQuality = 'high'; x.drawImage(p.im, 0, 0); x.shadowBlur = 0; x.shadowColor = 'transparent'; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; }
         function f(ts) {
           if (dead || my !== stamp) return; if (!t0) { t0 = lastT = ts; } var t = ts - t0, dt = Math.min(50, ts - lastT); lastT = ts;
-          show(t < T1 + T2 ? A : B); x.globalCompositeOperation = 'source-over';
+          show(t < T1 + T2 ? A : B, t < T1 + T2 ? (it.slot === 'blade' || it.slot === 'lantern' ? (au0 || []).slice(0, 1) : au0) : me.au); x.globalCompositeOperation = 'source-over';
           if (t < T1 + T2) {
             var k1 = clamp(t / T1, 0, 1), k2 = clamp((t - T1) / T2, 0, 1), dim = 0.42 * ez.out(k1) * (1 - k2 * k2);
             // the scene dims a little so the accessory is the star
@@ -346,17 +417,17 @@
           for (var i = P.length - 1; i >= 0; i--) { var z = P[i]; z.l += dt; if (z.l > z.m) { P.splice(i, 1); continue; } z.x += z.vx * dt; z.y += z.vy * dt; z.vy += U * 0.0000006 * dt; z.vx *= 0.985; var al = 1 - z.l / z.m; if (z.leaf) { x.save(); x.translate(z.x, z.y); x.rotate(z.r + z.l / 200); x.fillStyle = 'rgba(' + cs + ',' + al + ')'; x.beginPath(); x.ellipse(0, 0, z.s * 3, z.s * 1.2, 0, 0, 6.283); x.fill(); x.restore(); } else { x.fillStyle = 'rgba(' + cs + ',' + al * 0.35 + ')'; x.beginPath(); x.arc(z.x, z.y, z.s * 3, 0, 6.283); x.fill(); x.fillStyle = 'rgba(255,245,215,' + al + ')'; x.beginPath(); x.arc(z.x, z.y, z.s, 0, 6.283); x.fill(); } }
           x.globalCompositeOperation = 'destination-out'; [[0, 1], [F.W, -1]].forEach(function (z) { var g = x.createLinearGradient(z[0], 0, z[0] + z[1] * F.W * 0.03, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(z[1] > 0 ? 0 : F.W * 0.97, 0, F.W * 0.03, F.H); });
           x.globalCompositeOperation = 'source-over';
-          if (t < T1 + T2 + T3) raf = requestAnimationFrame(f); else { cv.style.scale = ''; show(B); me.busy = false; stop = null; loop(); ok(true); }
+          if (t < T1 + T2 + T3) raf = requestAnimationFrame(f); else { cv.style.scale = ''; show(B, me.au); me.busy = false; stop = null; loop(); ok(true); }
         }
         raf = requestAnimationFrame(f); me.step = f;
       });
     }
     me.take = function (slot) { // lifts off and scatters into light
       var id = me.load[slot], it = BY[id]; if (!it) return Promise.resolve(false); var before = Object.assign({}, me.load); delete before[slot]; var my = ++stamp; if (stop) { stop(); stop = null; } me.busy = true;
-      return Promise.all([parts(before), parts(me.load)]).then(function (a) {
-        if (dead || my !== stamp) return false; var A = render(a[0]), ps = place(slot, a[1][slot], anchors(me.k), F, sc), solo = {}; solo[slot] = a[1][slot]; var cover = render(solo, true); me.load = before; me.now = A; gearL = Object.keys(a[0]).length ? render(a[0], true) : null;
-        if (still) { show(A); me.busy = false; return true; }
-        return new Promise(function (ok) { var t0 = 0; stop = function () { cancelAnimationFrame(raf); ok(false); }; (function f(ts) { if (dead || my !== stamp) return; if (ts && !t0) t0 = ts; var k = t0 ? clamp((ts - t0) / 520, 0, 1) : 0; show(A); x.globalAlpha = 1 - k; x.drawImage(cover, 0, -F.h * 0.07 * k); x.globalCompositeOperation = 'lighter'; x.globalAlpha = Math.sin(k * 3.14) * 0.7; x.drawImage(cover, 0, -F.h * 0.07 * k); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; if (k < 1) raf = requestAnimationFrame(f); else { me.busy = false; stop = null; loop(); ok(true); } })(0); });
+      return Promise.all([parts(before, me.k), parts(me.load, me.k)]).then(function (a) {
+        if (dead || my !== stamp) return false; var A = render(a[0]), ps = place(slot, a[1][slot], spots(me.k, a[1]), F, sc), cover = piece(ps, slot); me.load = before; me.now = A; gearL = Object.keys(a[0]).length ? render(a[0], true) : null; me.au = aura(a[0], gearL);
+        if (still) { show(A, me.au); me.busy = false; return true; }
+        return new Promise(function (ok) { var t0 = 0; stop = function () { cancelAnimationFrame(raf); ok(false); }; (function f(ts) { if (dead || my !== stamp) return; if (ts && !t0) t0 = ts; var k = t0 ? clamp((ts - t0) / 520, 0, 1) : 0; show(A, me.au); x.globalAlpha = 1 - k; x.drawImage(cover, 0, -F.h * 0.07 * k); x.globalCompositeOperation = 'lighter'; x.globalAlpha = Math.sin(k * 3.14) * 0.7; x.drawImage(cover, 0, -F.h * 0.07 * k); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; if (k < 1) raf = requestAnimationFrame(f); else { me.busy = false; stop = null; loop(); ok(true); } })(0); });
       });
     };
     me.kill = function () { dead = true; if (stop) stop(); cancelAnimationFrame(raf); clearTimeout(glintT); };

@@ -1,4 +1,4 @@
-import json,re
+import json,re,os
 from fit import T as M
 K=['oak','poplar','cedar','ash','spruce','birch','willow','maple'];OUT={}
 def der(hd,b,s,p,g1,g2,f1,f2,cu=1.2,bh=None,**kw):
@@ -169,4 +169,7 @@ import legs;legs.apply(A)
 import centre;centre.apply(A)
 import shield;shield.apply(A)
 import relic;relic.apply(A)
+if os.path.exists('/root/g/hold.json'):
+    import ground;ground.apply(A)
+import heart;heart.apply(A)
 if __name__=='__main__': json.dump(A,open('anchors.json','w'));print(len(A))

@@ -27,7 +27,7 @@ def apply(A):
         else:
             if up: d['SH']=[L(g[2],g[4],.15)+1,L(g[3],g[5],.05),32,8,.85]
             elif g[4]<70 and h1[0]-h1[4]>7 and h1[5]<75:                         # one fist planted: the free arm carries the shield, the planted one the blade
-                d['SH']=[L(h1[2],h1[4],.6),L(h1[3],h1[5],.6)+1,34,-10,.86];d['bl']=[g[4]+1,g[5]-6,g[4]+27,g[5]-13];d['hn']=[g[4],g[5]-7,4,6]
+                d['SH']=[L(g[2],g[4],.45)+1,min(L(g[3],g[5],.35),82),{'seedling':28,'sapling':30}.get(s,32),-10,.84]
             elif s in('ancient','mystic'): d['SH']=[L(g[2],g[4],.25)+1,L(g[3],g[5],.05),36,-14,.82]
             else: d['SH']=[L(g[2],g[4],.6)+1,L(g[3],g[5],.6),30,-6,.86]
         d['SH']=[round(v,2) for v in d['SH']]
