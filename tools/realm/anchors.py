@@ -166,4 +166,5 @@ r1=lambda v:round(v,1) if isinstance(v,float) else [r1(x) for x in v] if isinsta
 A={k:{a:(d1[a] if a in('cx','turn','aw') else r1(d1[a])) for a in d1} for k,d in OUT.items() for d1 in[conv(k,dict(d))]}
 import hands;hands.apply(A)
 import legs;legs.apply(A)
+import centre;centre.apply(A)
 if __name__=='__main__': json.dump(A,open('anchors.json','w'));print(len(A))
