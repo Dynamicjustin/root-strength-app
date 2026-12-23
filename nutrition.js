@@ -3,11 +3,11 @@
    Where food numbers come from (each list is asked on its own and never merged into one database):
    - foods/cnf.json: Canadian Nutrient File 2026, Health Canada (Open Government Licence - Canada). Works offline.
    - Open Food Facts (Open Database License) for barcodes and brands. Needs internet.
-   - USDA FoodData Central (public domain) for barcodes and brands. Needs internet and a key, see KEY below.
+   - foods/usda/: about 427,000 American products from USDA FoodData Central, October 2026 (public domain), split into small files that are
+     fetched one at a time. Needs internet, no key. Built by tools/foods/usda_pull.py and usda_build.py.
    Amounts are per 100 g (or 100 ml) in this order: */
 (function () {
   'use strict';
-  var KEY = 'DEMO_KEY'; // the shared USDA trial key: only a few searches an hour. Put your own free key from fdc.nal.usda.gov/api-key-signup here.
   var NUT = [['Calories', '', 0], ['Protein', 'g', 0], ['Carbohydrate', 'g', 0], ['Fat', 'g', 0], ['Fibre', 'g', 28], ['Sugars', 'g', 100], ['Saturated fat', 'g', 20], ['Trans fat', 'g', 0], ['Cholesterol', 'mg', 300], ['Sodium', 'mg', 2300], ['Potassium', 'mg', 3400], ['Calcium', 'mg', 1300], ['Iron', 'mg', 18]];
   var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Supper'], ['x', 'Snacks']];
   var S = window.RS_S;
@@ -114,18 +114,31 @@
     var f = { id: 'b' + clean(p.code), n: name, br: caps(String([].concat(p.brands || '')[0]).replace(/^[a-z]{2}:/, '').split(',')[0].replace(/^[^A-Z]+$/, function (x) { return x.replace(/-/g, ' ').toUpperCase(); })), src: 'Open Food Facts', m: sq ? [[(ss ? '1 serving: ' + ss.trim() : '1 serving (' + sq + (ml ? ' ml)' : ' g)')), sq]] : [], v: [kc, g('proteins'), g('carbohydrates'), g('fat'), g('fiber'), g('sugars'), g('saturated-fat'), g('trans-fat'), mg('cholesterol'), mg('sodium'), mg('potassium'), mg('calcium'), mg('iron')].map(r2) };
     if (ml) f.ml = 1; f.ok = !!name && kc != null; return check(f);
   }
-  var UN = [[1008, 2047, 2048], [1003], [1005], [1004], [1079], [2000, 1063], [1258], [1257], [1253], [1093], [1092], [1087], [1089]];
-  function fromUSDA(p) {
-    if (!p) return null; var by = {}; (p.foodNutrients || []).forEach(function (n) { by[n.nutrientId] = n.value; }); var u = String(p.servingSizeUnit || '').toLowerCase(), ml = u === 'ml' || u === 'mlt', sq = num(p.servingSize), hh = String(p.householdServingFullText || '').toLowerCase();
-    var f = { id: p.gtinUpc ? 'b' + clean(p.gtinUpc) : 'd' + p.fdcId, n: caps(p.description), br: caps(p.brandName || p.brandOwner || ''), src: 'USDA', m: sq ? [['1 serving' + (hh ? ': ' + hh : '') + ' (' + Math.round(sq * 10) / 10 + (ml ? ' ml' : ' g') + ')', sq]] : [], v: UN.map(function (ids) { for (var i = 0; i < ids.length; i++) if (by[ids[i]] != null) return r2(num(by[ids[i]])); return null; }) };
-    if (ml) f.ml = 1; f.ok = f.v[0] != null; return check(f);
+  /* the USDA list, hosted with the app. p/: products, b/: barcode to product, t/: search word to products */
+  var UD = {}, UV = '?v=2610';
+  function uget(f) { return UD[f] || (UD[f] = get('foods/usda/' + f + '.json' + UV).catch(function (e) { delete UD[f]; throw e; })); }
+  function fromUSDA(a) {
+    if (!a) return null; var n = a[2].split(','), sq = a[4], u = a[5] ? ' ml' : ' g', f = { id: 'b' + a[6], n: a[0], br: a[1], src: 'USDA', m: sq ? [['1 serving' + (a[3] ? ': ' + a[3] : '') + ' (' + sq + u + ')', sq]] : [], v: NUT.map(function (_, i) { return n[i] ? +n[i] : null; }) };
+    if (a[5]) f.ml = 1; f.ok = f.v[0] != null; return check(f);
+  }
+  function uitem(i, ab) { return uget('p/' + Math.floor(i / ab.ch)).then(function (l) { return fromUSDA(l && l[i % ab.ch]); }); }
+  function ucode(k) { return uget('about').then(function (ab) { return uget('b/' + (+k % ab.nb)).then(function (b) { return b && b[k] != null ? uitem(b[k], ab) : null; }); }); }
+  var DULL = / (with|and|of|in|the|an|or|for|to|on|from|by) /g;
+  function usearch(q) {
+    var w = (' ' + String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').replace(/[^a-z0-9]+/g, '  ') + ' ').replace(DULL, ' ').trim().split(/\s+/).filter(function (x) { return x.length > 1; }).map(stem); if (!w.length) return Promise.resolve([]);
+    return uget('about').then(function (ab) {
+      return Promise.all(w.map(function (x) { var k = x.slice(0, 2); if (ab.t.indexOf(k) < 0) return new Set(); return uget('t/' + k).then(function (t) { var out = new Set(); Object.keys(t).forEach(function (y) { if (y === x || x.length > 2 && y.indexOf(x) === 0) { var n = 0; t[y].split(' ').forEach(function (d) { n += parseInt(d, 36); out.add(n); }); } }); return out; }); })).then(function (sets) {
+        sets.sort(function (a, b) { return a.size - b.size; }); var ids = Array.from(sets[0]).filter(function (i) { return sets.every(function (z) { return z.has(i); }); }).sort(function (a, b) { return a - b; }).slice(0, 40); // shortest names first
+        return Promise.all(ids.map(function (i) { return uitem(i, ab); }));
+      });
+    });
   }
   function clean(c) { return String(c || '').replace(/\D/g, '').replace(/^0+/, ''); }
   function online(q) {
-    var e = encodeURIComponent(q.trim()), bad = 0, no = function () { bad++; return []; };
+    var bad = 0, no = function () { bad++; return []; };
     var a = get('https://search.openfoodfacts.org/search?page_size=24&langs=en,fr&fields=code,product_name,generic_name,brands,quantity,serving_size,serving_quantity,serving_quantity_unit,nutriments&q=' + encodeURIComponent(q.trim().replace(/["():\\*?~^\[\]{}\/]/g, ' ') + ' countries:"en:canada"')).then(function (j) { return ((j && j.hits) || []).map(function (p) { ['product_name', 'generic_name'].forEach(function (k) { var x = p[k]; if (x && typeof x === 'object') p[k] = x.en || x.main || x.fr || x[Object.keys(x)[0]]; }); var f = fromOFF(p); if (f && f.n) { f.ok = true; f.more = 1; } return f; }); }).catch(no);
-    var b = get('https://api.nal.usda.gov/fdc/v1/foods/search?api_key=' + KEY + '&dataType=Branded&pageSize=20&query=' + e).then(function (j) { return ((j && j.foods) || []).map(fromUSDA); }).catch(no);
-    return Promise.all([a, b]).then(function (r) { var seen = {}; return { bad: bad, list: r[0].concat(r[1]).filter(function (f) { var k = f && f.id; if (!f || !f.ok || seen[k]) return false; seen[k] = 1; return true; }) }; });
+    var b = usearch(q).catch(no);
+    return Promise.all([a, b]).then(function (r) { var seen = {}; return { bad: bad, list: r[0].concat(r[1]).filter(function (f) { if (!f || !f.ok) return false; var k = f.id, n = norm(f.n + ' ' + f.br) + Math.round((f.v[0] || 0) / 5); if (seen[k] || seen[n]) return false; seen[k] = seen[n] = 1; return true; }).slice(0, 40) }; }); // the same product in several pack sizes shows once
   }
   /* barcode numbers: check digit, and the short UPC-E form written out in full */
   function valid(c) { if (!/^\d{8}$|^\d{12,14}$/.test(c)) return false; var s = 0; for (var i = c.length - 2, k = 3; i >= 0; i--, k = 4 - k) s += c[i] * k; return (10 - s % 10) % 10 === +c[c.length - 1]; }
@@ -135,7 +148,7 @@
     var full = ('0000000000000' + k).slice(-13), down = 0, part = null;
     return get('https://world.openfoodfacts.org/api/v2/product/' + (k.length <= 8 ? ('00000000' + k).slice(-8) : full) + '.json?fields=' + OF).then(function (j) { var f = j && j.product ? fromOFF(j.product) : null; if (f) f.id = id; if (f && !f.ok) { part = f; f = null; } return f; }).catch(function () { down++; return null; }).then(function (f) {
       if (f && !f.warn) return f;
-      return get('https://api.nal.usda.gov/fdc/v1/foods/search?api_key=' + KEY + '&dataType=Branded&pageSize=10&query=' + ('000000000000' + k).slice(-12)).then(function (j) { var m = ((j && j.foods) || []).filter(function (p) { return clean(p.gtinUpc) === k; })[0], u = m ? fromUSDA(m) : null; return u && u.ok && !u.warn ? u : f; }).catch(function () { down++; return f; });
+      return ucode(k).then(function (u) { return u && u.ok && !u.warn ? u : f; }).catch(function () { down++; return f; });
     }).then(function (f) { if (f) { a.mine[id] = slim(f); var ks = Object.keys(a.mine).filter(function (x) { return a.mine[x].src !== 'You'; }); if (ks.length > 300) delete a.mine[ks[0]]; save(); return { food: f }; } return { none: true, down: down === 2, code: k, part: part }; });
   }
 
@@ -179,5 +192,5 @@
   }
 
   window.RS_F = { NUT: NUT, MEALS: MEALS, ACT: ACT, day: day, shift: shift, total: total, sum: sum, vals: vals, add: add, change: change, drop: drop, back: back, quick: quick, copy: copy, water: water, fav: fav, isFav: isFav, favs: function () { return db().fav; }, recent: function () { return db().rec; }, mine: mine, keepMine: keepMine, dropMine: dropMine,
-    calc: calc, goals: goals, setGoals: setGoals, target: target, load: load, ready: function () { return !!L; }, search: search, units: units, start: start, online: online, byCode: byCode, scan: scan, valid: valid, upce: upce, clean: clean, check: check, fromOFF: fromOFF, fromUSDA: fromUSDA, read: read, reader: reader, cur: null };
+    calc: calc, goals: goals, setGoals: setGoals, target: target, load: load, ready: function () { return !!L; }, search: search, units: units, start: start, online: online, byCode: byCode, scan: scan, valid: valid, upce: upce, clean: clean, check: check, fromOFF: fromOFF, ucode: ucode, usearch: usearch, read: read, reader: reader, cur: null };
 })();
