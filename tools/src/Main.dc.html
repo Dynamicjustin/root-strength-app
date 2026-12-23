@@ -116,59 +116,24 @@ function rsSpawn(P, g) {
   P.push({ x: g.x + Math.cos(a) * rr, y: g.y + Math.sin(a) * rr, vx: Math.cos(a) * (0.012 + Math.random() * 0.03) * s * 10, vy: (-0.01 - Math.random() * 0.02) * s * 10, l: 0, m: 1400 + Math.random() * 1800, sz: (0.6 + Math.random() * 1.7) * Math.max(0.7, s), ph: Math.random() * 6.283, fq: 0.0025 + Math.random() * 0.003, sw: (0.02 + Math.random() * 0.04) * s * 10, R: red ? RS_ER : RS_EB });
 }
 
-var RS_LEAF_COLS = [[255, 196, 60], [245, 160, 40], [230, 120, 30], [255, 214, 110], [205, 90, 28]];
-function rsRng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function rsBuildTree(CW, CH, u, d) {
+var RS_WOOD = {};
+function rsPic(n) { let p = RS_WOOD[n]; if (!p) { p = RS_WOOD[n] = new Image(); p.src = 'realm/' + n + '.webp'; } return p.complete && p.naturalWidth ? p : null; }
+/* the forest behind the emblem: a painted picture, fitted to the header and faded into the page */
+function rsBuildTree(CW, CH, d) {
+  const im = rsPic('home'); if (!im) return null;
   const c = document.createElement('canvas'); c.width = Math.round(CW * d); c.height = Math.round(CH * d);
-  const x = c.getContext('2d'), R = rsRng(7), tips = [], limbs = [];
-  x.setTransform(d, 0, 0, d, 0, 0);
-  let g = x.createRadialGradient(CW * 0.18, CH * 0.42, 0, CW * 0.18, CH * 0.42, CW * 0.75);
-  g.addColorStop(0, 'rgba(255,200,90,0.42)'); g.addColorStop(0.35, 'rgba(230,120,35,0.2)'); g.addColorStop(1, 'rgba(120,40,10,0)');
-  x.fillStyle = g; x.fillRect(0, 0, CW, CH);
-  function br(x0, y0, a, len, w, dep) {
-    const a2 = a + (R() - 0.5) * 0.5, x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len, mx = x0 + Math.cos(a2) * len * 0.5, my = y0 + Math.sin(a2) * len * 0.5;
-    limbs.push([x0, y0, mx, my, x1, y1, w]);
-    if (dep <= 0 || w < 0.6 * u) { tips.push([x1, y1]); return; }
-    if (dep < 3) tips.push([(x0 + x1) / 2, (y0 + y1) / 2]);
-    const n = R() < 0.35 ? 3 : 2;
-    for (let i = 0; i < n; i++) { const da = (i - (n - 1) / 2) * (0.45 + R() * 0.35) + (R() - 0.5) * 0.2; br(x1, y1, a + da - 0.08, len * (0.68 + R() * 0.12), w * 0.66, dep - 1); }
-  }
-  const tx = CW * 0.86;
-  limbs.push([tx + 6 * u, CH * 1.05, tx + 2 * u, CH * 0.7, tx - 6 * u, CH * 0.42, 22 * u]);
-  br(tx - 6 * u, CH * 0.45, -2.75, CW * 0.34, 11 * u, 5);
-  br(tx - 6 * u, CH * 0.42, -2.1, CW * 0.25, 9 * u, 5);
-  br(tx - 4 * u, CH * 0.42, -1.35, CW * 0.2, 8 * u, 5);
-  br(tx - 8 * u, CH * 0.55, -2.95, CW * 0.3, 8 * u, 4);
-  x.lineCap = 'round';
-  for (const L of limbs) {
-    x.lineWidth = L[6]; x.strokeStyle = '#24150D'; x.beginPath(); x.moveTo(L[0], L[1]); x.quadraticCurveTo(L[2], L[3], L[4], L[5]); x.stroke();
-    const o = L[6] * 0.25; x.lineWidth = Math.max(0.5, L[6] * 0.3); x.strokeStyle = 'rgba(255,150,70,0.25)'; x.beginPath(); x.moveTo(L[0] - o, L[1]); x.quadraticCurveTo(L[2] - o, L[3], L[4] - o, L[5]); x.stroke();
-  }
-  for (let pass = 0; pass < 2; pass++) {
-    for (const p of tips) {
-      const n = 5 + (R() * 6 | 0);
-      for (let i = 0; i < n; i++) {
-        const col = RS_LEAF_COLS[R() * RS_LEAF_COLS.length | 0], k = pass ? 1 : 0.55, a = pass ? 0.6 + R() * 0.35 : 0.5;
-        x.save(); x.translate(p[0] + (R() - 0.5) * 18 * u, p[1] + (R() - 0.5) * 14 * u); x.rotate(R() * 6.283);
-        rsLeafPath(x, (2.5 + R() * 2.5) * u); x.fillStyle = 'rgba(' + (col[0] * k | 0) + ',' + (col[1] * k | 0) + ',' + (col[2] * k | 0) + ',' + a + ')'; x.fill(); x.restore();
-      }
-    }
-  }
-  x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(10,8,6,0.2)'; x.fillRect(0, 0, CW, CH);
-  x.globalCompositeOperation = 'destination-in'; g = x.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.62, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, CW, CH);
-  x.globalCompositeOperation = 'source-over';
-  return { cv: c, CW, CH, tips: tips.filter((p) => p[1] < CH * 0.42) };
+  const x = c.getContext('2d'), k = Math.max(CW / im.naturalWidth, CH / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+  x.setTransform(d, 0, 0, d, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(im, (CW - w) / 2, 0, w, h);
+  x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.68, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, CW, CH);
+  const tips = []; for (let i = 0; i < 24; i++) tips.push([CW * (0.12 + 0.76 * i / 23), CH * (0.02 + 0.1 * Math.random())]);
+  return { cv: c, CW, CH, tips };
 }
-function rsLeafPath(x, s) { x.beginPath(); x.moveTo(0, -s); x.quadraticCurveTo(s * 0.62, -s * 0.1, 0, s); x.quadraticCurveTo(-s * 0.62, -s * 0.1, 0, -s); x.closePath(); }
-function rsDrawLeaf(x, px, py, rot, s, col, heat, side, alpha) {
-  if (s <= 0.2 || alpha <= 0) return;
-  x.save(); x.translate(px, py); x.rotate(rot); x.globalAlpha = Math.min(1, alpha);
-  const h = heat || 0, c = [col[0] * (1 - h) + 26 * h | 0, col[1] * (1 - h) + 13 * h | 0, col[2] * (1 - h) + 8 * h | 0];
-  if (h > 0) { x.shadowColor = side ? 'rgba(80,170,255,' + h + ')' : 'rgba(255,90,30,' + h + ')'; x.shadowBlur = 10 * h; }
-  rsLeafPath(x, s); x.fillStyle = 'rgb(' + c.join(',') + ')'; x.fill(); x.shadowBlur = 0;
-  if (h > 0) { x.lineWidth = 1.2; x.strokeStyle = side ? 'rgba(150,215,255,' + h + ')' : 'rgba(255,170,70,' + h + ')'; x.stroke(); }
-  x.beginPath(); x.moveTo(0, -s * 0.85); x.lineTo(0, s * 0.9); x.lineWidth = 0.6; x.strokeStyle = 'rgba(40,20,10,' + (0.5 * (1 - h)) + ')'; x.stroke();
-  x.restore();
+function rsDrawLeaf(x, px, py, rot, s, pic, heat, side, alpha, turn) {
+  const im = rsPic(pic); if (!im || s <= 0.2 || alpha <= 0) return;
+  const h = heat || 0, w = s * 2.4, t = im.naturalHeight / im.naturalWidth * w, f = Math.cos(turn);
+  x.save(); x.translate(px, py); x.rotate(rot); x.scale(1, (f < 0 ? -1 : 1) * Math.max(0.22, Math.abs(f))); x.globalAlpha = Math.min(1, alpha) * 0.92;
+  if (h > 0) { x.shadowColor = side ? 'rgba(80,170,255,' + h + ')' : 'rgba(255,90,30,' + h + ')'; x.shadowBlur = 14 * h; }
+  x.drawImage(im, -w / 2, -t / 2, w, t); x.restore();
 }
 function rsRel(el, stop) { let X = 0, Y = 0; while (el && el !== stop) { X += el.offsetLeft; Y += el.offsetTop; el = el.offsetParent; } return [X, Y]; }
 function rsMk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -244,13 +209,14 @@ class Component extends DCLogic {
     if (!cv || !img || !img.offsetWidth || !cv.offsetWidth) return;
     const W = img.offsetWidth, H = img.offsetHeight, u = W / 320, ox = rsRel(img, cv.offsetParent)[0] - rsRel(cv, cv.offsetParent)[0], oy = rsRel(img, cv.offsetParent)[1] - rsRel(cv, cv.offsetParent)[1], CW = cv.offsetWidth, CH = cv.offsetHeight, d = 2;
     if (cv.width !== Math.round(CW * d) || cv.height !== Math.round(CH * d)) { cv.width = Math.round(CW * d); cv.height = Math.round(CH * d); }
-    if (!e.sc || e.sc.CW !== CW || e.sc.CH !== CH) e.sc = rsBuildTree(CW, CH, u, d);
+    if (!e.sc || e.sc.CW !== CW || e.sc.CH !== CH) e.sc = rsBuildTree(CW, CH, d);
+    if (!e.sc) { if (e.still) e.to = setTimeout(() => { if (!e.dead) this.drawLeaves(0, 16); }, 300); return; }
     const S = e.sc, x = cv.getContext('2d');
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(S.cv, 0, 0);
     x.setTransform(d, 0, 0, d, 0, 0);
     if (!e.still) {
-      const fl = 0.06 + 0.04 * Math.sin(t * 0.009) + 0.03 * Math.sin(t * 0.023), gx = ox + 0.5 * W, gy = oy + 0.37 * H, gr = x.createRadialGradient(gx, gy, 0, gx, gy, CW * 0.6);
-      gr.addColorStop(0, 'rgba(255,120,40,' + fl + ')'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+      const fl = 0.10 + 0.06 * Math.sin(t * 0.0007) + 0.02 * Math.sin(t * 0.0019), gx = 0.42 * CW, gr = x.createRadialGradient(gx, 0, 0, gx, 0, CW * 0.7);
+      gr.addColorStop(0, 'rgba(255,190,95,' + fl + ')'); gr.addColorStop(1, 'rgba(255,190,95,0)');
       x.globalCompositeOperation = 'lighter'; x.fillStyle = gr; x.fillRect(0, 0, CW, CH); x.globalCompositeOperation = 'source-over';
     }
     x.translate(ox, oy);
@@ -261,7 +227,7 @@ class Component extends DCLogic {
     if (L.next <= 0 && L.fly.length < 14 && S.tips.length) {
       L.next = 450 + Math.random() * 900;
       const tp = S.tips[Math.random() * S.tips.length | 0];
-      L.fly.push({ x: tp[0] - ox, y: tp[1] - oy, vx: (Math.random() - 0.5) * 0.01 * u, vy: 0, rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 0.004, s: (4 + Math.random() * 2.5) * u, col: RS_LEAF_COLS[Math.random() * RS_LEAF_COLS.length | 0], ph: Math.random() * 6.283, tx: (0.22 + Math.random() * 0.6) * W });
+      L.fly.push({ x: tp[0] - ox, y: tp[1] - oy, vx: (Math.random() - 0.5) * 0.01 * u, vy: 0, rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 0.004, s: (4 + Math.random() * 3) * u, pic: Math.random() < 0.7 ? 'leaf1' : 'leaf2', ph: Math.random() * 6.283, tx: (0.22 + Math.random() * 0.6) * W });
     }
     const cx = 0.506 * W, cy = 0.371 * H, R = 0.257 * W, E = e.cv, bottom = CH - oy;
     for (let i = L.fly.length - 1; i >= 0; i--) {
@@ -286,7 +252,7 @@ class Component extends DCLogic {
       }
       if (f.y > bottom + 10) { L.fly.splice(i, 1); continue; }
       const heat = dist < R * 1.35 ? (R * 1.35 - dist) / (R * 0.35) : 0, alpha = Math.min(1, (bottom - f.y) / (30 * u));
-      rsDrawLeaf(x, f.x, f.y, f.rot, f.s * (1 - 0.35 * heat), f.col, heat, side, alpha);
+      rsDrawLeaf(x, f.x, f.y, f.rot, f.s * (1 - 0.35 * heat), f.pic, heat, side, alpha, t * 0.0016 + f.ph);
     }
   }
   drawFlame(t) {
