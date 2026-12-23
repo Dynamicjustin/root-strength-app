@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guardian attributes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Guardian attributes" class="rsf" style="margin: 0 16px; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+<h2>Attributes</h2>
+<svg role="img" aria-label="Attribute wheel. The list below has every number." viewBox="0 0 320 300" style="display: block; width: 100%; max-width: 340px; margin: 0 auto">
+<defs><radialGradient id="rpA" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFC46A" stop-opacity=".95"></stop><stop offset=".55" stop-color="#FF7A1F" stop-opacity=".78"></stop><stop offset="1" stop-color="#C8320A" stop-opacity=".62"></stop></radialGradient><radialGradient id="rpB" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF7A1F" stop-opacity=".34"></stop><stop offset="1" stop-color="#FF7A1F" stop-opacity="0"></stop></radialGradient><filter id="rpG" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<circle cx="160" cy="150" r="146" fill="url(#rpB)"></circle><circle cx="160" cy="150" r="122" fill="none" stroke="#B87B32" stroke-width="1.4"></circle><circle cx="160" cy="150" r="117" fill="none" stroke="#B87B32" stroke-opacity=".4"></circle>
+<sc-for list="{{ rings }}" as="r"><polygon points="{{ r }}" fill="none" stroke="#C98A3A" stroke-opacity=".34"></polygon></sc-for>
+<sc-for list="{{ spokes }}" as="k"><line x1="160" y1="150" x2="{{ k.x }}" y2="{{ k.y }}" stroke="#C98A3A" stroke-opacity=".34"></line></sc-for>
+<polygon class="rglow" points="{{ radar }}" fill="#FF7A1F" fill-opacity=".55" filter="url(#rpG)"></polygon>
+<polygon points="{{ radarB }}" fill="none" stroke="#7EF2A0" stroke-opacity=".8" stroke-dasharray="3 3"></polygon>
+<polygon points="{{ radar }}" fill="url(#rpA)" stroke="#FFD08A" stroke-width="2" stroke-linejoin="round"></polygon>
+<sc-for list="{{ spokes }}" as="k"><circle cx="{{ k.px }}" cy="{{ k.py }}" r="3.4" fill="#FFF3D0"></circle><circle cx="{{ k.ix }}" cy="{{ k.iy }}" r="21" fill="#0A0809" stroke="{{ k.c }}" stroke-opacity=".85" stroke-width="1.3"></circle><image href="{{ k.src }}" x="{{ k.hx }}" y="{{ k.hy }}" width="30" height="30"></image></sc-for>
+</svg>
+<div class="rpower"><img src="realm/laurel.webp" alt=""><span>GUARDIAN POWER<b>{{ power }}</b></span><img src="realm/laurel.webp" alt=""></div>
+<p style="margin: -2px 0 2px; text-align: center; font-size: 12px; color: #C9BBA0">{{ powerTxt }}</p>
+<div><sc-for list="{{ rows }}" as="a"><div class="rrow" style="--c: {{ a.c }}"><img src="{{ a.src }}" alt=""><span class="t"><b>{{ a.n }}</b><small>({{ a.tree }})</small><em>Lv. {{ a.lvl }}</em><u>{{ a.b }}</u></span><span class="b"><span class="rbar" role="img" aria-label="{{ a.aria }}"><i style="width: {{ a.w }}"></i></span><span>{{ a.xp }}</span></span></div></sc-for></div>
+<p style="margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: #C9BBA0">{{ note }}</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const R = window.RS_R, S = window.RS_S, m = S && S.me(); if (!R || !m) return { rings: [], spokes: [], rows: [] };
+    const n0 = (v) => Math.round(v).toLocaleString('en-US'), A = R.attrs(m), P = R.power(m), L = this.props.load, tb = L ? R.bonus({ load: L }) : null, bn = (a) => tb ? tb[a.k] : a.bonus, C = 160, Y = 150;
+    const top = Math.max(20, ...A.map(a => a.lvl * (1 + bn(a) / 100))), mx = Math.min(100, Math.ceil(top / 10) * 10 + 4), pt = (i, v, r) => { const n = -Math.PI / 2 + i * Math.PI / 4; return [C + Math.cos(n) * (r || 88) * v, Y + Math.sin(n) * (r || 88) * v]; }, poly = (f) => A.map((a, i) => pt(i, f(a, i)).map(v => v.toFixed(1)).join(',')).join(' ');
+    return {
+      rings: [0.25, 0.5, 0.75, 1].map(v => poly(() => v)), radar: poly(a => Math.max(0.05, a.lvl / mx)), radarB: poly(a => Math.min(1, Math.max(0.05, a.lvl * (1 + bn(a) / 100) / mx))),
+      spokes: A.map((a, i) => { const e = pt(i, 1), p = pt(i, Math.max(0.05, a.lvl / mx)), q = pt(i, 1, 121); return { x: e[0], y: e[1], px: p[0], py: p[1], ix: q[0], iy: q[1], hx: q[0] - 15, hy: q[1] - 15, c: a.c, src: 'realm/i_' + a.tree.toLowerCase() + '.webp' }; }),
+      power: n0(P.all), powerTxt: P.gear ? n0(P.base) + ' earned + ' + P.gear + ' from gear' : 'All of it earned by training',
+      rows: A.map(a => ({ n: a.n, tree: a.tree, c: a.c, lvl: a.lvl, b: bn(a) ? '+' + bn(a) + '%' : '', w: 'calc(' + Math.max(4, a.pct * 100).toFixed(1) + '% - 2px)', xp: n0(a.xp) + ' XP', src: 'realm/i_' + a.tree.toLowerCase() + '.webp', aria: a.lvl >= 100 ? 'Highest level' : n0(a.into) + ' of ' + n0(a.need) + ' XP to level ' + (a.lvl + 1) })),
+      note: this.props.trying ? 'The green percent shows what you would get with the gear you are trying on.' : 'Your level is what you earned by training. The green percent comes from your gear.'
+    };
+  }
+}
+</script>
+</body>
+</html>

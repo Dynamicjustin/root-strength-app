@@ -6,7 +6,7 @@ from html import escape
 SRC = os.path.join(os.path.dirname(__file__), 'src')
 OUT = os.path.join(os.path.dirname(__file__), '..')
 SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin', 'Market', 'Community']
-COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge', 'ExPicker']
+COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge', 'ExPicker', 'RealmPaths']
 EXT = {f.split('.')[0]: f for f in os.listdir(os.path.join(OUT, 'assets'))}
 
 
@@ -40,6 +40,8 @@ for name in SCREENS + COMPONENTS:
             shared = ' data-shared="1"' if name in COMPONENTS else ''
             styles.append(f'<style data-screen="{name}"{shared}>\n{css}\n</style>')
     defs[name] = {'title': title, 'tpl': tpl, 'script': script, 'component': name in COMPONENTS}
+
+styles.append('<style data-screen="Realm" data-shared="1">\n' + open(os.path.join(SRC, 'realm.css'), encoding='utf-8').read().strip() + '\n</style>')
 
 stamp = time.strftime('%Y%m%d%H%M%S')
 with open(os.path.join(OUT, 'screens.js'), 'w', encoding='utf-8') as f:
@@ -147,7 +149,7 @@ if ('serviceWorker' in navigator) {{
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
 files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'realm-data.js', 'realm.js', 'victory.js', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-         'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
+         'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['realm/' + f for f in sorted(os.listdir(os.path.join(OUT, 'realm')))] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
 sw = '''/* Root Strength service worker: always tries for the newest version first, falls back to the saved copy offline. */
 const CACHE = 'rs-''' + stamp + '''';
 const CORE = ''' + json.dumps(files) + ''';

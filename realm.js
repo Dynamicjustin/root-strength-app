@@ -436,7 +436,16 @@
   /* a still picture of any Guardian in its gear, for lists and thumbnails */
   function still(cv, g, load, i, max) { var f = Figure(cv, { quiet: true, max: max || 420 }); return f.set(key(g, i || 0), load || {}).then(function () { return f; }, function () { return f; }); }
 
-  window.RS_R = { PATHS: PATHS, PI: PI, ACTS: ACTS, DEF: DEF, cfg: cfg, setCfg: setCfg, SLOTS: SLOTS, GEAR: GEAR, get: function (id) { return BY[id]; }, RARE: RARE, price: price, of: of, mine: mine, edit: edit, total: total, level: level, levelOf: levelOf, cum: cum, award: award, rollup: rollup, workout: workout, selfLog: selfLog, sync: sync,
+  /* floating embers over a picture; stops by itself when off screen */
+  function sparks(cv) {
+    if (!cv || cv.__sp) return; cv.__sp = 1; if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var x = cv.getContext('2d'), P = [], last = 0, vis = false, raf = 0, W = 0, H = 0, dot = document.createElement('canvas'); dot.width = dot.height = 32; var d = dot.getContext('2d'), g = d.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(0.25, 'rgba(255,150,50,.85)'); g.addColorStop(1, 'rgba(255,70,10,0)'); d.fillStyle = g; d.fillRect(0, 0, 32, 32);
+    function add(any) { P.push({ x: Math.random() * W, y: any ? Math.random() * H : H + 6, v: 0.012 + Math.random() * 0.035, s: 2 + Math.random() * 5, p: Math.random() * 6.28, w: 0.0006 + Math.random() * 0.0016 }); }
+    function frame(t) { raf = 0; if (!vis || !cv.isConnected) return; var dt = Math.min(50, t - (last || t)); last = t; if (cv.width !== cv.clientWidth) { W = cv.width = cv.clientWidth; H = cv.height = cv.clientHeight; P = []; for (var i = 0; i < 26; i++) add(true); }
+      x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; for (var k = P.length - 1; k >= 0; k--) { var q = P[k]; q.y -= q.v * dt; if (q.y < -8) { P.splice(k, 1); add(false); continue; } x.globalAlpha = Math.max(0, Math.min(1, q.y / H * 1.5)) * (0.55 + 0.45 * Math.sin(t * 0.005 + q.p)); x.drawImage(dot, q.x + Math.sin(t * q.w + q.p) * 14 - q.s, q.y - q.s, q.s * 2, q.s * 2); } raf = requestAnimationFrame(frame); }
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis && !raf) { last = 0; raf = requestAnimationFrame(frame); } }).observe(cv);
+  }
+  window.RS_R = { sparks: sparks, PATHS: PATHS, PI: PI, ACTS: ACTS, DEF: DEF, cfg: cfg, setCfg: setCfg, SLOTS: SLOTS, GEAR: GEAR, get: function (id) { return BY[id]; }, RARE: RARE, price: price, of: of, mine: mine, edit: edit, total: total, level: level, levelOf: levelOf, cum: cum, award: award, rollup: rollup, workout: workout, selfLog: selfLog, sync: sync,
     attrs: attrs, power: power, bonus: bonus, sets: sets, owns: owns, canBuy: canBuy, buy: buy, equip: equip, remove: remove, BADGES: BADGES, badges: badges, wk: wk, Figure: Figure, still: still, key: key, embers: function () { var m = S.me(); return m ? (of(m), S.me().embers || 0) : 0; } };
   if (S.me()) { of(S.me()); sync(); rollup(); badges(); S.keep(); }
 })();
