@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Food</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
+<header style="padding: 48px 16px 10px; display: flex; align-items: center; gap: 12px"><button type="button" onClick="{{ back }}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; border: 1px solid #2A2C33; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></button><h1 style="margin: 0; flex: 1; min-width: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">{{ title }}</h1><button type="button" onClick="{{ star }}" aria-pressed="{{ isFav }}" aria-label="Favourite" style="width: 46px; height: 46px; border-radius: 23px; border: 1px solid #2A2C33; background: #16171B; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="{{ starFill }}" stroke="#FFB347" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.8 6.2.9-4.500 4.400 1.100 6.300L12 17.400 6.400 20.400l1.100-6.300L3 9.700l6.200-.9z"></path></svg></button></header>
+<sc-if value="{{ has }}"><section style="padding: 2px 20px 0; display: flex; flex-direction: column; gap: 5px"><h2 style="margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere">{{ name }}</h2><sc-if value="{{ sub }}"><p style="margin: 0; font-size: 14px; line-height: 1.4; color: #A3A8B3; overflow-wrap: anywhere">{{ sub }}</p></sc-if></section>
+<sc-if value="{{ warn }}"><p style="margin: 12px 16px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #7A5A14; background: #1C1606; font-size: 14px; line-height: 1.45; color: #FFE0A0">These numbers don't quite add up. People type them in, so check them against the label. If they're off, tap "Fix the numbers" below.</p></sc-if>
+<section aria-label="Amount" style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; gap: 8px; align-items: center"><button type="button" onClick="{{ less }}" aria-label="Less" style="width: 52px; height: 52px; border-radius: 26px; border: 1px solid #3A3C44; background: #16171B; color: #F2F3F5; font: 500 26px/1 Inter, system-ui, sans-serif; cursor: pointer; flex-shrink: 0">−</button><input inputmode="decimal" autocomplete="off" aria-label="How many" value="{{ qty }}" onInput="{{ setQty }}" onFocus="{{ all }}" style="flex: 1; width: 100%; min-width: 0; height: 48px; box-sizing: border-box; border-radius: 14px; border: 1px solid #3A3C44; background: #121317; color: #F2F3F5; padding: 0 14px; font: 600 16px Inter, system-ui, sans-serif; height: 52px; text-align: center; font-size: 22px"><button type="button" onClick="{{ more }}" aria-label="More" style="width: 52px; height: 52px; border-radius: 26px; border: 1px solid #3A3C44; background: #16171B; color: #F2F3F5; font: 500 26px/1 Inter, system-ui, sans-serif; cursor: pointer; flex-shrink: 0">+</button></div>
+<div role="group" aria-label="Serving" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ units }}" as="u"><button type="button" onClick="{{ u.pick }}" aria-pressed="{{ u.on }}" style="min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 1px solid {{ u.bd }}; background: {{ u.bg }}; color: #F2F3F5; font: 600 14px/1.25 Inter, system-ui, sans-serif; cursor: pointer; text-align: left; overflow-wrap: anywhere">{{ u.l }}</button></sc-for></div><p style="margin: 0 4px; font-size: 13px; color: #A3A8B3">{{ weighs }}</p></section>
+<section aria-label="What you get" style="margin: 14px 16px 0; padding: 14px; border-radius: 20px; border: 1px solid #7A3414; background: radial-gradient(ellipse 90% 120% at 50% 110%, rgba(255,90,31,0.32), rgba(120,30,8,0.14) 55%, #140B09 100%); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center"><sc-for list="{{ four }}" as="x"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">{{ x.v }}</span><span style="font-size: 13px; color: #E3D6D2; font-weight: 600">{{ x.n }}</span></div></sc-for></section>
+<section aria-label="Meal" style="padding: 14px 16px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ meals }}" as="m"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="min-height: 44px; padding: 0 2px; border-radius: 22px; border: 1px solid {{ m.bd }}; background: {{ m.bg }}; color: #F2F3F5; font: 700 13px Inter, system-ui, sans-serif; cursor: pointer">{{ m.n }}</button></sc-for></section>
+<div style="padding: 14px 16px 0"><button type="button" onClick="{{ go }}" style="width: 100%; min-height: 54px; box-sizing: border-box; border-radius: 27px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding: 0 20px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; border: 0; box-shadow: 0 0 22px rgba(255,45,31,0.35)">{{ goText }}</button><p role="status" style="margin: 8px 4px 0; font-size: 14px; color: #FFD9A8">{{ err }}</p></div>
+<section aria-label="Nutrition facts" style="padding: 12px 20px 0"><h2 style="margin: 0 0 4px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Nutrition facts</h2><p style="margin: 0 0 4px; font-size: 13px; color: #A3A8B3">For {{ forText }} · % Daily Value</p><sc-for list="{{ facts }}" as="r"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0 9px {{ r.pad }}px; border-bottom: 1px solid #1E2025; font-size: 15px"><span style="color: #E4E6EA; font-weight: {{ r.wt }}">{{ r.n }}</span><span style="font-weight: 600">{{ r.v }}<span style="display: inline-block; min-width: 52px; text-align: right; color: #A3A8B3">{{ r.p }}</span></span></div></sc-for></section>
+<div style="padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><button type="button" onClick="{{ fix }}" style="min-height: 46px; box-sizing: border-box; border-radius: 23px; border: 1px solid #3A3C44; background: #16171B; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 16px">{{ fixText }}</button><p style="margin: 0; font-size: 13px; line-height: 1.45; color: #A3A8B3">{{ source }}</p></div></sc-if>
+<sc-if value="{{ none }}"><p style="margin: 10px 20px; font-size: 15px; color: #C4C8D0">Pick a food first.</p></sc-if>
+</div>
+<dc-import name="TabBar" active="nutrition" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p); const F = window.RS_F, S = window.RS_S, c = F.cur; if (!c) { this.state = {}; return; }
+    this.units = F.units(c.f); let s = F.start(c.f); if (c.q && c.u != null) { const i = this.units.findIndex((u) => u.l === c.u); if (i >= 0) s = { q: c.q, i: i }; }
+    this.state = { q: String(s.q), i: s.i, meal: c.edit ? c.edit[1] : c.meal || S.nav('foodMeal') || 'x', err: '' };
+  }
+  renderVals() {
+    const F = window.RS_F, S = window.RS_S, c = F.cur, st = this.state; const bk = () => { location.hash = c && !c.edit ? 'Foods' : 'Nutrition'; };
+    if (!c) return { title: 'Food', back: bk, none: true, star: () => {}, starFill: 'none', isFav: 'false' };
+    const f = c.f, u = this.units[st.i], q = parseFloat(String(st.q).replace(',', '.')) || 0, g = q * u.g, v = F.vals(f, g), one = (x) => x == null ? '–' : x < 10 ? String(Math.round(x * 10) / 10) : Math.round(x).toLocaleString('en-US'), hide = !!(F.goals() || {}).hide, step = u.w ? 10 : q < 1 ? 0.25 : 0.5, put = (x) => this.setState({ q: String(Math.round(Math.max(0, x) * 100) / 100), err: '' });
+    const L = { on: '#FF5A36', bg: '#3A140C' }, liq = f.ml ? ' ml' : ' g', T = F.NUT, order = [[0, 0, 700], [3, 0, 700], [6, 14, 400], [7, 14, 400], [2, 0, 700], [4, 14, 400], [5, 14, 400], [1, 0, 700], [8, 0, 700], [9, 0, 700], [10, 0, 400], [11, 0, 400], [12, 0, 400]], dv = (i) => { const d = T[i][2]; return !d || v[i] == null ? '' : Math.round(v[i] / d * 100) + '%'; }, name = (m) => F.MEALS.filter((x) => x[0] === m)[0][1];
+    return {
+      has: true, title: c.edit ? 'Change amount' : 'Add food', back: bk, name: f.n, sub: [f.br, f.sub].filter(Boolean).join(' · '), warn: !!f.warn, isFav: String(F.isFav(f.id)), starFill: F.isFav(f.id) ? '#FFB347' : 'none', star: () => { F.fav(Object.assign({}, f)); this.forceUpdate(); },
+      qty: st.q, setQty: (e) => this.setState({ q: e.target.value, err: '' }), all: (e) => { try { e.target.select(); } catch (x) {} }, less: () => put(q - step), more: () => put(q + step),
+      units: this.units.map((x, i) => ({ l: x.w ? (f.ml ? 'Millilitres' : 'Grams') : x.l, on: String(i === st.i), bd: i === st.i ? L.on : '#2A2C33', bg: i === st.i ? L.bg : '#16171B', pick: () => this.setState({ i: i, q: x.w ? String(Math.round(g) || 100) : u.w ? '1' : st.q, err: '' }) })), weighs: u.w ? '' : 'That is ' + Math.round(g * 10) / 10 + liq + '.',
+      four: [[hide ? '–' : one(v[0] == null ? null : Math.round(v[0])), 'Calories'], [one(v[1]) + (v[1] == null ? '' : 'g'), 'Protein'], [one(v[2]) + (v[2] == null ? '' : 'g'), 'Carbs'], [one(v[3]) + (v[3] == null ? '' : 'g'), 'Fat']].map(([a, n]) => ({ v: a, n })),
+      meals: F.MEALS.map(([m, n]) => ({ n, on: String(m === st.meal), bd: m === st.meal ? L.on : '#2A2C33', bg: m === st.meal ? L.bg : '#16171B', pick: () => this.setState({ meal: m }) })),
+      goText: c.edit ? 'Save' : 'Add to ' + name(st.meal), err: st.err, go: () => { if (!(q > 0)) return this.setState({ err: 'Type how much you had.' }); if (g > 5000) return this.setState({ err: 'That is more than 5 kg. Check the amount.' }); const d = c.edit ? c.edit[0] : S.nav('foodDay') || S.day(), ok = c.edit ? F.change(d, c.edit[1], c.edit[2], st.meal, f, g, q, u.l) : F.add(d, st.meal, f, g, q, u.l); if (!ok) return this.setState({ err: "This phone's storage is full, so it couldn't be saved." }); S.nav('foodMeal', st.meal); S.nav('foodQ', ''); S.nav('foodMsg', f.n + (c.edit ? ' updated.' : ' added to ' + name(st.meal) + '.')); F.cur = null; location.hash = 'Nutrition'; },
+      forText: u.w ? st.q + liq : st.q + ' × ' + u.l, facts: order.filter(([i]) => !(hide && i === 0)).map(([i, pad, wt]) => ({ n: T[i][0], pad, wt, v: v[i] == null ? 'not listed' : (i === 0 ? Math.round(v[i]) : one(v[i])) + (T[i][1] ? ' ' + T[i][1] : ''), p: i === 6 && v[6] != null ? Math.round((v[6] + (v[7] || 0)) / 20 * 100) + '%' : dv(i) })),
+      fixText: f.src === 'You' ? 'Edit this food' : 'Fix the numbers', fix: () => { F.draft = { from: f }; location.hash = 'FoodNew'; },
+      source: f.src === 'You' ? 'Made by you. Saved on this phone.' : 'From ' + (f.src === 'Health Canada' ? 'the Canadian Nutrient File, Health Canada, 2026.' : f.src === 'USDA' ? 'USDA FoodData Central.' : 'Open Food Facts, a list volunteers build. openfoodfacts.org, Open Database License.')
+    };
+  }
+}
+</script>
+</body>
+</html>

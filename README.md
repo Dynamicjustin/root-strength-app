@@ -45,3 +45,10 @@ it opens, so close and reopen it to see changes.
 ### Logging fields
 Cardio exercises have one line per round (`x.ln` in `exercises.js`): time, distance, metres, incline, level, floors, jumps or calories, whichever fits the machine. Stretches and holds (`t:'sec'`) have sets, seconds and an optional weight. Distances are stored in km; `RS_S.dist()` holds the member's km/mi choice.
 The 3D guides for the multi hip machine, treadmill, rowing machine and cable flies are in `tools/form3d/more-new.src.js` and `more-machine.src.js`.
+
+### Nutrition
+- `nutrition.js`: diary, goals, food search, online lookups and the camera scanner (`RS_F`). Diaries are kept on the phone under `rootStrength.food.MEMBER`. The USDA key at the top is the shared trial key; put your own free one there.
+- `foods/cnf.json`: 5,993 foods from the Canadian Nutrient File 2026, Health Canada (Open Government Licence - Canada). Rebuild with `tools/foods/mk.py`; everyday names are in `tools/foods/pop.txt`.
+- `scan/`: zxing-wasm 3.1.9 (MIT), which reads the barcodes on the phone.
+- Open Food Facts data is under the Open Database License: ask it live, keep the credit line, and never merge it into another food database.
+- Screens: `Nutrition`, `Foods`, `Food`, `FoodNew`, `FoodGoals` in `tools/src/`.

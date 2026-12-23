@@ -168,6 +168,14 @@ input::placeholder{color:#8B909A}
 .rsUp{animation:rsUp .28s ease-out}
 @media (prefers-reduced-motion:reduce){.rsUp{animation:none}}
 </style>
+<style data-screen="Nutrition">
+@keyframes nuHeat{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+.nuFill{animation:nuHeat 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.nuFill{animation:none}}
+</style>
+<style data-screen="Foods">
+.nuT::-webkit-scrollbar{display:none}
+</style>
 <style data-screen="AvatarFigure" data-shared="1">
 .zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
 @media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
@@ -242,16 +250,17 @@ input::placeholder{color:#8B909A}
 <button type="button" id="rs-install-go" hidden>Install</button>
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
-<script src="guardians.js?v=20261223110008"></script>
-<script src="exercises.js?v=20261223110008"></script>
-<script src="store.js?v=20261223110008"></script>
-<script src="realm-data.js?v=20261223110008"></script>
-<script src="realm.js?v=20261223110008"></script>
-<script src="victory.js?v=20261223110008"></script>
-<script src="sauna.js?v=20261223110008"></script>
-<script src="screens.js?v=20261223110008"></script>
-<script src="engine.js?v=20261223110008"></script>
-<script src="seedling.js?v=20261223110008"></script>
+<script src="guardians.js?v=20261223114515"></script>
+<script src="exercises.js?v=20261223114515"></script>
+<script src="store.js?v=20261223114515"></script>
+<script src="realm-data.js?v=20261223114515"></script>
+<script src="realm.js?v=20261223114515"></script>
+<script src="victory.js?v=20261223114515"></script>
+<script src="sauna.js?v=20261223114515"></script>
+<script src="nutrition.js?v=20261223114515"></script>
+<script src="screens.js?v=20261223114515"></script>
+<script src="engine.js?v=20261223114515"></script>
+<script src="seedling.js?v=20261223114515"></script>
 <script>
 (function () {
   var bar = document.getElementById('rs-install'), go = document.getElementById('rs-install-go'), x = document.getElementById('rs-install-x'), msg = document.getElementById('rs-install-msg'), deferred = null;

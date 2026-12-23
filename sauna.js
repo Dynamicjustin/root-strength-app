@@ -1,5 +1,5 @@
 /* The sauna gauge: a half ring of charcoal that really glows. The coals are painted by tools/ember_gauge.py; here the heat moves, crack by crack.
-   RS_SAUNA.gauge(coalsCanvas, sparksCanvas, share 0..1) -> stop() */
+   RS_SAUNA.gauge(coalsCanvas, sparksCanvas, share 0..1) -> stop(); stop.set(share) moves the heat to a new mark */
 (function () {
   var PX = 40, IW = 320, IH = 200, CW = IW + PX * 2, CH = IH + PX * 2, CX = 160 + PX, CY = 172 + PX, R = 128, PI = Math.PI;
   var FS = 'precision highp float;uniform sampler2D A,B;uniform float t,P;uniform vec2 S;' +
@@ -39,7 +39,7 @@
     var x = cv.getContext('2d'); return { draw: function (t, P) { var k = cv.width / CW; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, CW, CH); x.drawImage(coal, PX, PX, IW, IH); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(6,4,4,.55)'; x.fillRect(0, 0, CW, CH); x.globalCompositeOperation = 'source-over'; if (P <= 0) return; x.save(); x.beginPath(); x.moveTo(CX, CY); x.lineTo(PX, CY + 40); x.lineTo(PX, CY); x.arc(CX, CY, R + 30, PI, PI + P * PI); x.closePath(); x.clip(); x.drawImage(lit, PX, PX, IW, IH); x.restore(); }, lost: function () { return false; }, free: function () {} };
   }
   function gauge(cv, sp, share) {
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, dead = false, raf = 0, E = null, t0 = 0, last = 0, Q = [], next = 300, fine = 1, slow = 0, x = sp.getContext('2d');
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, dead = false, raf = 0, E = null, t0 = 0, last = 0, Q = [], next = 300, fine = 1, slow = 0, at = 0, x = sp.getContext('2d');
     function size(c) { var d = Math.max(2, Math.min(3, window.devicePixelRatio || 1)) * (c === cv ? fine : 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (w && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; } return w; }
     function sparks(dt, t, P) { // thin sparks: few, small, bright only for a moment
       var k = sp.width / CW; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, CW, CH); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; next -= dt;
@@ -51,13 +51,14 @@
     function step(ts) {
       if (dead) return; raf = requestAnimationFrame(step); if (last && ts - last < 30) return; var b = cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > window.innerHeight || !b.width) return;
       var gap = last ? ts - last : 33, dt = Math.min(60, gap); slow = gap > 55 && gap < 400 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 12 && fine > 0.5) { fine *= 0.75; slow = 0; } last = ts; // a slow phone draws fewer dots, not fewer frames
-      if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 2200), P = share * (1 - Math.pow(1 - k, 3)); size(cv); size(sp); if (!E.lost()) E.draw((ts - t0) / 1000, P); sparks(dt, (ts - t0) / 1000, P);
+      if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 2200), P = k < 1 ? share * (1 - Math.pow(1 - k, 3)) : at + (share - at) * Math.min(1, dt / 450); at = P; size(cv); size(sp); if (!E.lost()) E.draw((ts - t0) / 1000, P); sparks(dt, (ts - t0) / 1000, P);
     }
     img('coal').then(function (coal) { if (dead) return; try { E = engine(cv); } catch (e) { E = null; }
       if (E) return img('heat').then(function (h) { if (dead) return; E.tex(0, coal); E.tex(1, h); });
       return img('lit').then(function (l) { if (!dead) { if (cv.getContext('2d')) E = flat(cv, coal, l); } }); }).then(function () {
       if (dead || !E) return; if (still) { size(cv); E.draw(3, share); if (E.draw && window.ResizeObserver) { var ro = new ResizeObserver(function () { if (dead) return ro.disconnect(); if (size(cv)) E.draw(3, share); }); ro.observe(cv); } } else raf = requestAnimationFrame(step); }).catch(function () {});
-    return function () { dead = true; cancelAnimationFrame(raf); if (E) E.free(); };
+    function stop() { dead = true; cancelAnimationFrame(raf); if (E) E.free(); }
+    stop.set = function (v) { if (v === share) return; share = v; if (still && E && !dead) { size(cv); E.draw(3, share); } }; return stop;
   }
   window.RS_SAUNA = { gauge: gauge };
 })();

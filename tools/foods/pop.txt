@@ -1,0 +1,171 @@
+129 Egg, fried
+130 Egg, hard-boiled
+133 Eggs, scrambled
+132 Egg, poached
+125 Egg, whole
+126 Egg white, liquid
+6605 Egg white, cooked
+842 Chicken breast, roasted, no skin|grilled baked
+839 Chicken breast, roasted, with skin
+854 Chicken thigh, roasted, no skin
+851 Chicken thigh, roasted, with skin
+848 Chicken drumstick, roasted, no skin|leg
+633 Chicken wing, roasted, meat only
+2687 Ground beef, lean, cooked|hamburger mince
+2694 Ground beef, medium, cooked|hamburger mince
+2700 Ground beef, regular, cooked|hamburger mince
+6146 Sirloin steak, lean, cooked|beef grilled
+1803 Pork chop, lean, cooked|grilled
+5407 Bacon, pan-fried|cooked strips
+1148 Ham, sliced|deli lunch
+5180 Turkey breast, roasted
+3183 Salmon, Atlantic, baked|farmed grilled
+7078 Salmon, sockeye, canned
+3081 Tuna, light, canned in water|flaked
+3139 Cod, baked
+3151 Pickerel (walleye), baked|fish
+3580 Venison, roasted|deer game
+5716 Ground bison, cooked|buffalo
+3588 Moose, roasted|game
+1167 Smoked pork sausage|farmer kielbasa garlic
+1199 Breakfast sausage, cooked|links
+1185 Wiener, beef|hot dog frankfurter
+4086 Beef jerky
+3418 Tofu, firm
+61 Milk, 2%
+113 Milk, 3.25% (whole)|homo
+63 Milk, 1%
+114 Milk, skim
+4711 Chocolate milk, 1%
+7801 Almond milk, unsweetened|beverage
+5241 Soy milk, plain|beverage
+7469 Greek yogurt, plain, 2%|yogourt
+6979 Greek yogurt, plain, fat free|0% yogourt
+6964 Yogurt, vanilla|yogourt
+120 Cottage cheese, 2%
+107 Cottage cheese, 1%
+119 Cheddar cheese
+111 Mozzarella, part skim|cheese
+28 Cream cheese
+139 Sour cream, 14%
+118 Butter
+150 Coffee cream, 10%|half and half
+4066 White bread|toast slice
+4067 Whole wheat bread|toast slice brown
+3671 Bagel, plain
+3900 English muffin
+3985 Hamburger or hot dog bun|roll
+3708 Pita, white
+4082 Bannock
+4523 White rice, cooked|long grain
+4497 Brown rice, cooked
+4464 Pasta, cooked|spaghetti macaroni noodles penne
+4517 Whole wheat pasta, cooked|spaghetti noodles
+7141 Macaroni and cheese, from a box|kraft dinner kd mac
+1465 Oatmeal, large flake, cooked|oats porridge
+4421 Oats, dry|rolled oatmeal
+1475 Cheerios|cereal
+1242 Corn Flakes|cereal
+1247 Shreddies|cereal
+5917 Quinoa, cooked
+2478 Potato, baked, with skin
+2422 Potato, boiled
+5278 Mashed potatoes|potato
+2435 French fries, oven baked|potato
+2241 Sweet potato, baked|yam
+7697 Perogies|pierogi pyrogy
+6772 Poutine
+2375 Broccoli, cooked|boiled steamed
+2374 Broccoli, raw
+2380 Carrots, raw
+2388 Corn, sweet, raw|cob
+2390 Corn, canned|niblets
+2412 Green peas, cooked
+2371 Green beans, cooked
+2213 Spinach, raw
+2116 Romaine lettuce|salad
+2460 Tomato, raw
+2363 Cucumber
+2484 Red pepper, raw|bell sweet
+2401 Onion, raw
+2399 Mushrooms, white, raw
+1511 Avocado
+2385 Cauliflower, raw
+2361 Cabbage, raw
+2386 Celery, raw
+1991 Asparagus, cooked
+2226 Zucchini, cooked
+1704 Banana
+1696 Apple, with skin
+1616 Orange
+1749 Strawberries
+1705 Blueberries
+1747 Raspberries
+1691 Watermelon
+1734 Pineapple
+1603 Mango
+1728 Peach
+1731 Pear
+1585 Kiwi
+5401 Dates, Medjool
+1745 Raisins
+1723 Orange juice
+1495 Apple juice
+2873 Coffee, black|brewed
+2909 Tea, black|brewed
+5288 Cola|pop coke pepsi soda
+2926 Diet cola|pop coke zero pepsi soda
+2943 Beer, 5%|alcohol
+2850 Red wine|alcohol
+2933 Water
+7175 Energy drink
+3414 Peanut butter, smooth
+6289 Peanut butter, natural
+2536 Almonds, dry roasted|nuts
+2590 Walnuts|nuts
+2546 Cashews, dry roasted|nuts
+4130 Trail mix
+2511 Chia seeds
+4870 Hummus
+3393 Lentils, cooked|boiled
+7061 Chickpeas, canned, rinsed|garbanzo
+3377 Black beans, cooked|boiled
+7081 Kidney beans, canned
+3248 Baked beans, canned
+422 Olive oil
+451 Canola oil
+531 Mayonnaise|mayo
+2494 Ketchup
+5330 Ranch dressing
+1017 Barbecue sauce|bbq
+3403 Soy sauce
+1025 Salsa
+1001 Beef gravy, canned
+4294 Honey
+4326 Maple syrup
+4318 Sugar, white
+4295 Jam
+6425 Pizza, cheese, regular crust|slice
+7096 Pizza, pepperoni, thin crust|slice
+4644 Hot dog in a bun
+6756 Turkey sub on white bread|submarine sandwich
+7098 Soft taco with beef
+4590 Bean and beef burrito
+6742 Lasagna with meat sauce, homemade
+3391 Chili with beans, canned
+935 Chicken noodle soup|ready to serve
+7413 Tomato soup|ready to serve
+7035 Chicken nuggets
+3935 Pancake, homemade
+3998 Waffle, frozen
+4124 Puffed rice cake|rice cakes
+4407 Potato chips
+5501 Popcorn, oil-popped
+3872 Soda crackers|saltine
+4186 Milk chocolate|bar
+4010 Chocolate chip cookie, homemade
+3916 Blueberry muffin
+3893 Doughnut, plain cake|donut
+4163 Vanilla ice cream
+7231 Whey protein powder|shake
+6601 Granola bar, chocolate chip|chewy

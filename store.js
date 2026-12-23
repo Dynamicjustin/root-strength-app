@@ -144,7 +144,7 @@
       put(m);
     });
   }
-  function remove(id) { saveAll(members().filter(function (m) { return m.id !== id; })); }
+  function remove(id) { saveAll(members().filter(function (m) { return m.id !== id; })); write('food.' + id, null); }
 
   /* ---- sound ---- */
   var ac = null;
