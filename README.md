@@ -44,4 +44,4 @@ it opens, so close and reopen it to see changes.
 
 ### Logging fields
 Cardio exercises have one line per round (`x.ln` in `exercises.js`): time, distance, metres, incline, level, floors, jumps or calories, whichever fits the machine. Stretches and holds (`t:'sec'`) have sets, seconds and an optional weight. Distances are stored in km; `RS_S.dist()` holds the member's km/mi choice.
-The 3D guides for the Matrix Multi Hip machine, treadmill, rowing machine and cable flies are in `tools/form3d/more-new.src.js` and `more-machine.src.js`.
+The 3D guides for the multi hip machine, treadmill, rowing machine and cable flies are in `tools/form3d/more-new.src.js` and `more-machine.src.js`.
