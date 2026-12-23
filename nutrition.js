@@ -16,14 +16,30 @@
   var C = null, cid = null;
   function who() { var m = S.me(); return m ? m.id : 'guest'; }
   function db() { var id = who(); if (!C || cid !== id) { cid = id; C = S.read('food.' + id, null) || {}; ['days', 'mine', 'fav', 'rec'].forEach(function (k) { C[k] = C[k] || (k === 'days' || k === 'mine' ? {} : []); }); } return C; }
-  function save() {
-    var d = db(), k = Object.keys(d.days).sort(); while (k.length > 400) delete d.days[k.shift()];
-    S.write('food.' + cid, d); // S.write is silent when the phone is full, so check that it was kept
-    try { return !!localStorage.getItem('rootStrength.food.' + cid); } catch (e) { return false; }
+  /* The diary keeps every day. After 60 days an entry drops its spare detail (it can be rebuilt); if the phone's space gets tight,
+     the oldest days shrink to one total per meal, which is about 100 letters a day, so many years fit. */
+  function tidy(d) {
+    var k = Object.keys(d.days).sort(), old = shift(S.day(), -60), x = d.days[S.day()], g = d.goals && target(S.day()); if (x && g) x.t = [g.k, g.p, g.c, g.f];
+    k.forEach(function (q) { var y = d.days[q]; if (q < old && !y.z) { y.z = 1; MEALS.forEach(function (m) { (y[m[0]] || []).forEach(function (e) { delete e.f; }); }); } });
+    if (k.length > 90) for (var i = 0; JSON.stringify(d.days).length > ROOM && i < k.length - 60; i += 30) k.slice(i, i + 30).forEach(function (q) { squash(d.days[q]); });
   }
+  var ROOM = 1700000;
+  function squash(y) { if (y.z === 2) return; y.z = 2; MEALS.forEach(function (m) { var l = y[m[0]] || []; if (l.length > 1) y[m[0]] = [{ id: 'q', n: m[1] + ', ' + l.length + ' foods', q: 1, u: '', g: 0, v: sum(l).map(r2) }]; }); }
+  function whole(e) { return e.f || (e.g > 0 && e.id !== 'q' ? { id: e.id, n: e.n, br: e.br, v: e.v.map(function (n) { return n == null ? null : r2(n * 100 / e.g); }), m: e.u && !/^m?[gl]$/.test(e.u) ? [[e.u, e.g / (e.q || 1)]] : [], ml: e.u === 'ml' ? 1 : 0, src: 'Your diary' } : null); }
+  function save() {
+    var d = db(), ok = function () { try { return JSON.parse(localStorage.getItem('rootStrength.food.' + cid)).n === d.n; } catch (e) { return false; } }; tidy(d); d.n = (d.n || 0) + 1;
+    S.write('food.' + cid, d); if (ok()) return true; // S.write is silent when the phone is full, so check that it was kept
+    Object.keys(d.days).sort().slice(0, -30).forEach(function (q) { squash(d.days[q]); }); S.write('food.' + cid, d); return ok();
+  }
+  function pref(k, v) { var a = db(); a.pref = a.pref || {}; if (v !== undefined) { a.pref[k] = v; save(); } return a.pref[k]; }
+  function has(d) { var x = db().days[d]; return !!x && MEALS.some(function (m) { return (x[m[0]] || []).length; }); }
+  function first() { return Object.keys(db().days).filter(has).sort()[0] || ''; }
+  function streak() { var d = S.day(), n = 0; if (!has(d)) d = shift(d, -1); while (has(d)) { n++; d = shift(d, -1); } return n; }
+  /* the goal as it was on that day, so looking back stays fair after goals change */
+  function aim(d) { var x = db().days[d]; return x && x.t && d < S.day() ? { k: x.t[0], p: x.t[1], c: x.t[2], f: x.t[3], up: false, more: 0 } : target(d); }
   function shift(d, n) { var p = d.split('-'); return S.day(new Date(+p[0], p[1] - 1, +p[2] + n, 12).getTime()); }
   function day(d) { var x = db().days[d]; if (!x) return { b: [], l: [], s: [], x: [], w: 0 }; MEALS.forEach(function (m) { x[m[0]] = x[m[0]] || []; }); return x; }
-  function open(d) { var a = db(); if (!a.days[d]) a.days[d] = { b: [], l: [], s: [], x: [], w: 0 }; return day(d); }
+  function open(d) { var a = db(); if (!a.days[d]) a.days[d] = { b: [], l: [], s: [], x: [], w: 0 }; if (a.days[d].z === 1) a.days[d].z = 0; return day(d); }
   function vals(food, g) { return food.v.map(function (n) { return n == null ? null : Math.round(n * g) / 100; }); }
   function sum(list) { return NUT.map(function (_, i) { return list.reduce(function (a, e) { return a + (e.v[i] || 0); }, 0); }); }
   function total(d) { var x = day(d); return sum(x.b.concat(x.l, x.s, x.x)); }
@@ -192,5 +208,5 @@
   }
 
   window.RS_F = { NUT: NUT, MEALS: MEALS, ACT: ACT, day: day, shift: shift, total: total, sum: sum, vals: vals, add: add, change: change, drop: drop, back: back, quick: quick, copy: copy, water: water, fav: fav, isFav: isFav, favs: function () { return db().fav; }, recent: function () { return db().rec; }, mine: mine, keepMine: keepMine, dropMine: dropMine,
-    calc: calc, goals: goals, setGoals: setGoals, target: target, load: load, ready: function () { return !!L; }, search: search, units: units, start: start, online: online, byCode: byCode, scan: scan, valid: valid, upce: upce, clean: clean, check: check, fromOFF: fromOFF, ucode: ucode, usearch: usearch, read: read, reader: reader, cur: null };
+    aim: aim, whole: whole, has: has, first: first, streak: streak, pref: pref, calc: calc, goals: goals, setGoals: setGoals, target: target, load: load, ready: function () { return !!L; }, search: search, units: units, start: start, online: online, byCode: byCode, scan: scan, valid: valid, upce: upce, clean: clean, check: check, fromOFF: fromOFF, ucode: ucode, usearch: usearch, read: read, reader: reader, cur: null };
 })();
