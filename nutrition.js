@@ -111,7 +111,7 @@
   function fromOFF(p) {
     if (!p) return null; var n = p.nutriments || {}, g = function (k) { return num(n[k + '_100g']); }, mg = function (k) { var x = g(k); return x == null ? null : r2(x * 1000); }, kc = g('energy-kcal'); if (kc == null && g('energy') != null) kc = Math.round(g('energy') / 4.184);
     var name = caps(p.product_name_en || p.product_name || p.generic_name), sq = num(p.serving_quantity), ss = String(p.serving_size || ''), ml = /\d\s*(ml|cl|l)\b/i.test(ss) || (!ss && /\d\s*(ml|cl|l)\b/i.test(p.quantity || '')) || p.serving_quantity_unit === 'ml';
-    var f = { id: 'b' + clean(p.code), n: name, br: caps(String([].concat(p.brands || '')[0]).split(',')[0]), src: 'Open Food Facts', m: sq ? [[(ss ? '1 serving: ' + ss.trim() : '1 serving (' + sq + (ml ? ' ml)' : ' g)')), sq]] : [], v: [kc, g('proteins'), g('carbohydrates'), g('fat'), g('fiber'), g('sugars'), g('saturated-fat'), g('trans-fat'), mg('cholesterol'), mg('sodium'), mg('potassium'), mg('calcium'), mg('iron')].map(r2) };
+    var f = { id: 'b' + clean(p.code), n: name, br: caps(String([].concat(p.brands || '')[0]).replace(/^[a-z]{2}:/, '').split(',')[0].replace(/^[^A-Z]+$/, function (x) { return x.replace(/-/g, ' ').toUpperCase(); })), src: 'Open Food Facts', m: sq ? [[(ss ? '1 serving: ' + ss.trim() : '1 serving (' + sq + (ml ? ' ml)' : ' g)')), sq]] : [], v: [kc, g('proteins'), g('carbohydrates'), g('fat'), g('fiber'), g('sugars'), g('saturated-fat'), g('trans-fat'), mg('cholesterol'), mg('sodium'), mg('potassium'), mg('calcium'), mg('iron')].map(r2) };
     if (ml) f.ml = 1; f.ok = !!name && kc != null; return check(f);
   }
   var UN = [[1008, 2047, 2048], [1003], [1005], [1004], [1079], [2000, 1063], [1258], [1257], [1253], [1093], [1092], [1087], [1089]];
@@ -123,7 +123,7 @@
   function clean(c) { return String(c || '').replace(/\D/g, '').replace(/^0+/, ''); }
   function online(q) {
     var e = encodeURIComponent(q.trim()), bad = 0, no = function () { bad++; return []; };
-    var a = get('https://world.openfoodfacts.org/cgi/search.pl?action=process&json=1&page_size=24&sort_by=unique_scans_n&tagtype_0=countries&tag_contains_0=contains&tag_0=canada&search_terms=' + e + '&fields=' + OF).then(function (j) { return ((j && j.products) || []).map(fromOFF); }).catch(no);
+    var a = get('https://search.openfoodfacts.org/search?page_size=24&langs=en,fr&fields=code,product_name,generic_name,brands,quantity,serving_size,serving_quantity,serving_quantity_unit,nutriments&q=' + encodeURIComponent(q.trim().replace(/["():\\*?~^\[\]{}\/]/g, ' ') + ' countries:"en:canada"')).then(function (j) { return ((j && j.hits) || []).map(function (p) { ['product_name', 'generic_name'].forEach(function (k) { var x = p[k]; if (x && typeof x === 'object') p[k] = x.en || x.main || x.fr || x[Object.keys(x)[0]]; }); var f = fromOFF(p); if (f && f.n) { f.ok = true; f.more = 1; } return f; }); }).catch(no);
     var b = get('https://api.nal.usda.gov/fdc/v1/foods/search?api_key=' + KEY + '&dataType=Branded&pageSize=20&query=' + e).then(function (j) { return ((j && j.foods) || []).map(fromUSDA); }).catch(no);
     return Promise.all([a, b]).then(function (r) { var seen = {}; return { bad: bad, list: r[0].concat(r[1]).filter(function (f) { var k = f && f.id; if (!f || !f.ok || seen[k]) return false; seen[k] = 1; return true; }) }; });
   }
