@@ -311,13 +311,28 @@
   })();
   /* One figure on one canvas. set(pose, loadout) draws it; wear(item) and take(slot) play the animations. */
   function Figure(cv, opt) {
-    opt = opt || {}; var me = { cv: cv, load: {}, k: '', busy: false }, x = cv.getContext('2d'), F = null, base = null, mask = null, tmp = null, sc = null, stamp = 0, raf = 0, dead = false, stop = null, glintT = 0, gearL = null;
+    opt = opt || {}; var me = { cv: cv, load: {}, k: '', busy: false }, x = cv.getContext('2d'), F = null, base = null, mask = null, tmp = null, sc = null, stamp = 0, raf = 0, dead = false, stop = null, glintT = 0, gearL = null, halo = null;
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function frame(im) {
       var W = im.naturalWidth, H = im.naturalHeight, tw = W + H * (MG.l + MG.r), k = Math.min(1, (opt.max || 1250) / tw); F = { w: W * k, h: H * k, x: H * MG.l * k, y: H * MG.t * k }; F.W = Math.round(tw * k); F.H = Math.round(H * (1 + MG.t + MG.b) * k);
       if (cv.width !== F.W || cv.height !== F.H) { cv.width = F.W; cv.height = F.H; } cv.naturalWidth = F.W; cv.naturalHeight = F.H; cv.__in = [F.x / F.W, F.y / F.H, F.w / F.W, F.h / F.H];
       tmp = mk(F.W, F.H); if (sc) sc.free(); sc = GLW.scene(im, F.W, F.H, F); if (!sc) throw new Error('This phone cannot draw the gear');
     }
+    /* the painted patch of forest behind him fades away, so he stands in whatever is behind the picture (gc_ files, made by tools/guardian_cut.py) */
+    function cutOut(im, cut) { if (!cut) return im; var c = mk(im.naturalWidth, im.naturalHeight), o = c.getContext('2d'); o.drawImage(im, 0, 0); o.globalCompositeOperation = 'destination-in'; o.imageSmoothingQuality = 'high'; o.drawImage(cut, 0, 0, c.width, c.height); return c; }
+    /* the aura: a soft light in his colour that follows his outline and fades out before the edge of the picture. Made once, small, and only its strength moves */
+    function haloOf(cut) {
+      if (!cut || !opt.glow) return null; var k = 90 / F.W, w = 90, h = Math.round(F.H * k), out = [];
+      [[2.6, 0.62], [7.5, 0.6]].forEach(function (q) { // near and wide
+        var a = mk(w, h), o = a.getContext('2d'), n = 40, tot = 0, i; o.globalCompositeOperation = 'lighter';
+        for (i = 0; i < n; i++) tot += Math.exp(-2 * (i + 0.5) / n);
+        for (i = 0; i < n; i++) { var r = q[0] * 1.9 * Math.sqrt((i + 0.5) / n), t = i * 2.39996; o.globalAlpha = Math.exp(-2 * (i + 0.5) / n) / tot; o.drawImage(cut, F.x * k + Math.cos(t) * r, F.y * k + Math.sin(t) * r, F.w * k, F.h * k); }
+        o.globalAlpha = 1; o.globalCompositeOperation = 'source-in'; o.fillStyle = opt.glow(); o.fillRect(0, 0, w, h); o.globalCompositeOperation = 'destination-in';
+        [[w, 0], [0, h]].forEach(function (e) { var g = o.createLinearGradient(0, 0, e[0], e[1]), y = e[1] ? 0.14 : 0.1; g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(y, '#000'); g.addColorStop(1 - y, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = g; o.fillRect(0, 0, w, h); });
+        out.push([a, q[1]]);
+      }); return out;
+    }
+    function glowUp() { if (!halo) return; var p = still ? 0.5 : 0.5 + 0.5 * Math.sin(performance.now() / 900); x.globalCompositeOperation = 'lighter'; x.imageSmoothingQuality = 'high'; halo.forEach(function (q, i) { x.globalAlpha = q[1] * (i ? 0.6 + 0.4 * p : 0.85 + 0.15 * p); x.drawImage(q[0], 0, 0, F.W, F.H); }); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
     function clearT() { var c = tmp.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; c.clearRect(0, 0, F.W, F.H); return c; }
     function put(c, p) { c.setTransform(p.M[0], p.M[1], p.M[2], p.M[3], p.M[4], p.M[5]); c.imageSmoothingQuality = 'high'; c.drawImage(p.im, 0, 0); c.setTransform(1, 0, 0, 1, 0, 0); }
     function layer(o, slot, ps) { // draws one accessory with the contact shadow it throws on the body
@@ -349,11 +364,11 @@
     function piece(ps, slot) { var c = mk(F.W, F.H), o = c.getContext('2d'); if (slot === 'cloak') layer(o, slot, ps); else ps.forEach(function (p) { put(o, p); }); return c; }
     function bladeOnly(ims, t) { var c = mk(F.W, F.H), o = c.getContext('2d'); place('blade', ims.blade, t, F, sc).forEach(function (p) { put(o, p); }); return c; }
     function lit(au) { if (!au) return; var k = still || opt.quiet ? 0.25 : (performance.now() / 3500) % 1; au.forEach(function (d) { d(x, k); }); }
-    function show(c, au) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, F.W, F.H); x.drawImage(c, 0, 0); lit(au); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+    function show(c, au) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, F.W, F.H); glowUp(); x.drawImage(c, 0, 0); lit(au); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
     me.set = function (k, load) {
       var my = ++stamp; if (stop) { stop(); stop = null; } me.busy = false;
-      return Promise.all([pic('guardians/gp_' + k + '.webp'), pic('guardians/gm_' + k + '.webp'), parts(load || {}, k)]).then(function (a) {
-        if (dead || my !== stamp) return false; me.k = k; me.load = Object.assign({}, load); base = a[0]; mask = a[1]; frame(base); me.now = render(a[2]); gearL = Object.keys(a[2]).length ? render(a[2], true) : null; me.au = aura(a[2], gearL); show(me.now, me.au); loop(); return true;
+      return Promise.all([pic('guardians/gp_' + k + '.webp'), pic('guardians/gm_' + k + '.webp'), parts(load || {}, k), pic('guardians/gc_' + k + '.webp').catch(function () { return null; })]).then(function (a) {
+        if (dead || my !== stamp) return false; me.k = k; me.load = Object.assign({}, load); base = a[0]; mask = a[1]; frame(base); base = cutOut(base, a[3]); halo = haloOf(a[3]); me.now = render(a[2]); gearL = Object.keys(a[2]).length ? render(a[2], true) : null; me.au = aura(a[2], gearL); show(me.now, me.au); loop(); return true;
       });
     };
     /* a slow gleam that runs over the gear every few seconds */

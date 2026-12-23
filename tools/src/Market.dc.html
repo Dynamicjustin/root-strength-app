@@ -21,7 +21,7 @@ body{margin:0}
 <div id="rsShop" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column; gap: 16px; padding: 2px 0 22px">
 <section aria-label="Your Guardian trying on gear" class="rsf" style="flex-shrink: 0; margin: 4px 16px 0; height: 364px; background: radial-gradient(70% 46% at 50% 74%, {{ wash }}, transparent 72%), linear-gradient(180deg, rgba(6,5,8,.25), rgba(6,5,8,.62))">
 <canvas ref="{{ fx }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
-<canvas ref="{{ cv }}" role="img" aria-label="{{ alt }}" style="position: absolute; left: 0; top: 34px; width: 100%; height: 276px; object-fit: contain; transform: scale(1.14); transform-origin: 50% 88%; -webkit-mask-image: radial-gradient(56% 54% at 50% 52%, #000 66%, transparent 100%); mask-image: radial-gradient(56% 54% at 50% 52%, #000 66%, transparent 100%)"></canvas>
+<canvas ref="{{ cv }}" role="img" aria-label="{{ alt }}" style="position: absolute; left: 0; top: 34px; width: 100%; height: 276px; object-fit: contain; transform: scale(1.14); transform-origin: 50% 88%;"></canvas>
 <div style="position: absolute; left: 16px; top: 14px; right: 120px; pointer-events: none"><span class="rhead" style="display: block; font-size: 29px; line-height: 1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis">{{ gName }}</span><span style="display: block; font: 700 13px Cinzel, Georgia, serif; letter-spacing: .05em; text-transform: uppercase; color: #FFE3B0; text-shadow: 0 1px 4px #000">{{ gTitle }}</span></div>
 <div class="rwreath" style="position: absolute; right: 12px; top: 10px; width: 100px; height: 82px"><small>LEVEL</small><b style="font-size: 30px">{{ lvl }}</b></div>
 <sc-if value="{{ trying }}"><button type="button" class="rchip" onClick="{{ reset }}" style="position: absolute; left: 12px; top: 70px">Back to my gear</button></sc-if>
@@ -47,7 +47,7 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { tree: 'all', kind: 'all', id: null, pose: 0, tryL: null, note: '', tab: 'shop' };
     this.fx = (el) => { window.RS_R && window.RS_R.sparks && window.RS_R.sparks(el); };
-    this.cv = (el) => { if (!el || el.__f || !window.RS_R) return; el.__f = true; this.fig = window.RS_R.Figure(el, { max: 1000 }); this.sync(); }; }
+    this.cv = (el) => { if (!el || el.__f || !window.RS_R) return; el.__f = true; this.fig = window.RS_R.Figure(el, { max: 1000, glow: () => window.RS_G.color(window.RS_G.load()) }); this.sync(); }; }
   componentDidMount() { const G = window.RS_G; if (window.RS_APP && !(G && G.load())) window.location.hash = 'Species'; }
   componentDidUpdate() { this.sync(); }
   componentWillUnmount() { this.fig && this.fig.kill(); this.fig = null; }

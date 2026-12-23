@@ -160,15 +160,11 @@
       var top = b.y + b.h * 0.1, gy = b.y + b.h * 0.93;
       x.globalCompositeOperation = 'lighter';
       // a body glow for every action, stronger for the big moves
-      glow(cx, cy, U * (n === 4 ? 0.62 : 0.5), c, [0.1, 0.12, 0.12, 0.1, 0.16][n] + 0.06 * pu);
+      glow(cx, cy, U * (n === 4 ? 0.62 : 0.5), c, 0.05 + 0.03 * pu);
       if (n === 0) { // Ready: calm glow, a few drifting leaves, slow breathing
         if (im && !still) im.style.scale = String(1 + 0.012 * Math.sin(T / 900));
       }
-      if (n === 1) { // Focus: a glowing ring at his feet and leaves flowing around him
-        x.save(); x.translate(cx, gy - b.h * 0.05); x.scale(1, 0.24);
-        x.lineWidth = 3 + 2 * pu; x.strokeStyle = 'rgba(' + shade(c, 0.4) + ',' + (0.35 + 0.3 * pu) + ')'; x.shadowColor = 'rgb(' + c + ')'; x.shadowBlur = 16;
-        x.beginPath(); x.arc(0, 0, U * (0.36 + 0.03 * pu), 0, 6.283); x.stroke();
-        x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, U * (0.46 + 0.05 * Math.sin(T / 500)), 0, 6.283); x.stroke(); x.restore(); x.shadowBlur = 0;
+      if (n === 1) { // Focus: leaves flowing around him, slow breathing
         if (im && !still) im.style.scale = String(1 + 0.01 * Math.sin(T / 1100));
       }
       if (n === 2) { // Power strike: rocks fly out of the ground, light radiates from the top, the picture shakes on impact
@@ -202,9 +198,9 @@
         var FXS = [0.12, 0.2, 0.28, 0.36, 0.64, 0.72, 0.8, 0.88];
         for (var f = 0; f < FXS.length; f++) {
           var fx0 = b.x + b.w * FXS[f], fh = b.h * (0.4 + 0.4 * Math.abs(Math.sin(T / 120 + f * 2.3))), fw = b.w * 0.06;
-          x.save(); x.translate(fx0 + Math.sin(T / 90 + f) * fw * 0.6, gy - fh * 0.5); x.scale(1, fh / (fw * 2)); glow(0, 0, fw, c, 0.28); x.restore();
+          x.save(); x.translate(fx0 + Math.sin(T / 90 + f) * fw * 0.6, gy - fh * 0.5); x.scale(1, fh / (fw * 2)); glow(0, 0, fw, c, 0.13); x.restore();
         }
-        glow(cx, cy, U * (0.5 + 0.06 * Math.sin(T / 70)), c, 0.12 + 0.1 * Math.random());
+        glow(cx, cy, U * (0.5 + 0.06 * Math.sin(T / 70)), c, 0.05 + 0.03 * Math.random());
         if (im && !still) im.style.translate = ((Math.random() - 0.5) * 3) + 'px ' + ((Math.random() - 0.5) * 3) + 'px';
       }
       x.globalCompositeOperation = 'source-over';
