@@ -53,4 +53,5 @@ The 3D guides for the multi hip machine, treadmill, rowing machine and cable fli
 - `scan/`: zxing-wasm 3.1.9 (MIT), which reads the barcodes on the phone.
 - `label.js` (`RS_L`): reads the Nutrition Facts table from a photo, on the phone. `label/` holds tesseract.js 7.0.0 with its English data (Apache 2.0). It is fetched the first time somebody takes a label photo; raise `V` in `label.js` if those files change. Numbers it can't back up are marked for the person to check.
 - Open Food Facts data is under the Open Database License: ask it live, keep the credit line, and never merge it into another food database.
+- The Nutrition gauge and the three small bars (snow, ice, ember) are drawn in `sauna.js` (`RS_SAUNA.gauge(..., "green")` and `RS_SAUNA.bar`).
 - Screens: `Nutrition`, `Foods`, `Food`, `FoodNew`, `FoodGoals` in `tools/src/`.
