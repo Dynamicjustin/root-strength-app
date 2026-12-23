@@ -152,7 +152,7 @@ if ('serviceWorker' in navigator) {{
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
 files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-         'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['sauna/' + f for f in sorted(os.listdir(os.path.join(OUT, 'sauna')))] + ['realm/' + f for f in sorted(os.listdir(os.path.join(OUT, 'realm')))] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
+         'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['sauna/' + f for f in sorted(os.listdir(os.path.join(OUT, 'sauna')))] + ['gauges/' + f for f in sorted(os.listdir(os.path.join(OUT, 'gauges')))] + ['realm/' + f for f in sorted(os.listdir(os.path.join(OUT, 'realm')))] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
 sw = '''/* Root Strength service worker: always tries for the newest version first, falls back to the saved copy offline. */
 const CACHE = 'rs-''' + stamp + '''';
 const CORE = ''' + json.dumps(files) + ''';
