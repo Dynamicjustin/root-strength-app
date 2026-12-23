@@ -51,5 +51,6 @@ The 3D guides for the multi hip machine, treadmill, rowing machine and cable fli
 - `foods/cnf.json`: 5,993 foods from the Canadian Nutrient File 2026, Health Canada (Open Government Licence - Canada). Rebuild with `tools/foods/mk.py`; everyday names are in `tools/foods/pop.txt`.
 - `foods/usda/`: about 427,000 American products from USDA FoodData Central, October 2026 (public domain), split into small files. To update: download the Branded Foods JSON zip, then `tools/foods/usda_pull.py ZIP b.jsonl` and `tools/foods/usda_build.py b.jsonl foods/usda`, and raise `UV` in `nutrition.js`. Do not put a USDA API key in this public code; they shut off keys they find.
 - `scan/`: zxing-wasm 3.1.9 (MIT), which reads the barcodes on the phone.
+- `label.js` (`RS_L`): reads the Nutrition Facts table from a photo, on the phone. `label/` holds tesseract.js 7.0.0 with its English data (Apache 2.0). It is fetched the first time somebody takes a label photo; raise `V` in `label.js` if those files change. Numbers it can't back up are marked for the person to check.
 - Open Food Facts data is under the Open Database License: ask it live, keep the credit line, and never merge it into another food database.
 - Screens: `Nutrition`, `Foods`, `Food`, `FoodNew`, `FoodGoals` in `tools/src/`.
