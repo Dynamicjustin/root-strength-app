@@ -16,15 +16,16 @@ input[type=range]{accent-color:#FF5A36}
 </helmet>
 <div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
 <div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column">
-<section aria-label="Live sauna status" style="padding: 52px 20px 18px; background: radial-gradient(ellipse 80% 90% at 50% 40%, rgba(255,60,20,0.5) 0%, rgba(120,10,4,0.2) 45%, rgba(0,0,0,0) 75%); display: flex; flex-direction: column; align-items: center; gap: 6px">
+<section aria-label="Live sauna status" style="padding: 52px 20px 18px; background: radial-gradient(ellipse 80% 90% at 50% 40%, rgba(190,48,14,0.26) 0%, rgba(90,14,5,0.14) 45%, rgba(0,0,0,0) 75%); display: flex; flex-direction: column; align-items: center; gap: 6px">
 <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Sauna</h1>
 <span style="font-size: 12px; font-weight: 700; color: #9BF0BF; display: flex; align-items: center; gap: 6px; background: rgba(8,9,11,0.6); border-radius: 14px; padding: 6px 10px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3DDC84"></span>LIVE FROM HARVIA</span>
 </div>
-<div style="position: relative; width: 220px; height: 150px">
-<canvas ref="{{ gaugeCv }}" aria-hidden="true" style="position: absolute; left: -20px; top: -30px; width: 260px; height: 190px; pointer-events: none"></canvas>
-<div style="position: absolute; left: 0; right: 0; top: 52px; display: flex; flex-direction: column; align-items: center">
-<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 64px; line-height: 0.9">82°</span>
+<div role="img" aria-label="Sauna is 82 degrees" style="position: relative; width: min(320px, 100%); aspect-ratio: 320 / 200; margin: 2px 0 6px">
+<canvas ref="{{ gaugeCv }}" aria-hidden="true" style="position: absolute; left: -12.5%; top: -20%; width: 125%; height: 140%; pointer-events: none"></canvas>
+<canvas ref="{{ sparkCv }}" aria-hidden="true" style="position: absolute; left: -12.5%; top: -20%; width: 125%; height: 140%; pointer-events: none"></canvas>
+<div style="position: absolute; left: 0; right: 0; bottom: 14%; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 74px; line-height: 0.9">82°</span>
 <span style="font-size: 13px; color: #E4E6EA; font-weight: 600">Ready · set to 85°C</span>
 </div>
 </div>
@@ -74,57 +75,11 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { slot: '6:30', temp: 78, pack: 0 };
-    this.g = { P: [], last: 0, acc: 0 };
-    this.gaugeCv = (el) => { this.g.cv = el; };
-    this.tick = this.tick.bind(this);
+    const start = () => { if (this.stop || !this.a || !this.b || !window.RS_SAUNA) return; this.stop = window.RS_SAUNA.gauge(this.a, this.b, (SN_LIVE - SN_MIN) / (SN_MAX - SN_MIN)); };
+    this.gaugeCv = (el) => { if (el) { this.a = el; start(); } };
+    this.sparkCv = (el) => { if (el) { this.b = el; start(); } };
   }
-  componentDidMount() {
-    this.g.still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    this.g.t0 = performance.now();
-    if (this.g.still) { this.drawGauge(1e9, 16); this.g.to = setTimeout(() => this.drawGauge(1e9, 16), 300); }
-    else this.g.raf = requestAnimationFrame(this.tick);
-  }
-  componentWillUnmount() { this.g.dead = true; cancelAnimationFrame(this.g.raf); clearTimeout(this.g.to); }
-  tick(ts) {
-    if (this.g.dead) return;
-    const dt = this.g.last ? Math.min(50, ts - this.g.last) : 16; this.g.last = ts;
-    this.drawGauge(ts - this.g.t0, dt);
-    this.g.raf = requestAnimationFrame(this.tick);
-  }
-  drawGauge(t, dt) {
-    const g = this.g, cv = g.cv; if (!cv || !cv.offsetWidth) return;
-    const W = cv.offsetWidth, H = cv.offsetHeight, d = 2;
-    if (cv.width !== W * d || cv.height !== H * d) { cv.width = W * d; cv.height = H * d; }
-    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
-    const cx = 130, cy = 165, R = 90, a0 = Math.PI, grow = g.still ? 1 : Math.min(1, t / 1400), ease = 1 - Math.pow(1 - grow, 3);
-    const p = Math.max(0, Math.min(1, (SN_LIVE - SN_MIN) / (SN_MAX - SN_MIN))) * ease, a1 = a0 + p * Math.PI;
-    x.lineCap = 'round';
-    x.lineWidth = 14; x.strokeStyle = '#24262C'; x.beginPath(); x.arc(cx, cy, R, a0, 2 * Math.PI); x.stroke();
-    if (p <= 0) return;
-    const fl = g.still ? 0 : Math.sin(t * 0.013) * 0.5 + Math.sin(t * 0.031) * 0.5;
-    const gr = x.createLinearGradient(cx - R, 0, cx + R, 0); gr.addColorStop(0, '#FFB347'); gr.addColorStop(0.55, '#FF6A2A'); gr.addColorStop(1, '#E0361C');
-    x.globalCompositeOperation = 'lighter';
-    x.lineWidth = 22 + 3 * fl; x.strokeStyle = 'rgba(255,80,20,0.22)'; x.shadowColor = '#FF4A1A'; x.shadowBlur = 18; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke(); x.shadowBlur = 0;
-    x.globalCompositeOperation = 'source-over';
-    x.lineWidth = 14; x.strokeStyle = gr; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke();
-    x.globalCompositeOperation = 'lighter';
-    if (!g.still) for (let k = 0; k < 3; k++) { const b = a0 + ((t * 0.00035 + k / 3) % 1) * p * Math.PI; x.lineWidth = 5; x.strokeStyle = 'rgba(255,230,170,0.5)'; x.beginPath(); x.arc(cx, cy, R, Math.max(a0, b - 0.22), b); x.stroke(); }
-    x.lineWidth = 3; x.strokeStyle = 'rgba(255,240,200,' + (0.45 + 0.2 * fl) + ')'; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke();
-    if (!g.still) {
-      g.acc += dt * 0.7 * p;
-      while (g.acc > 1 && g.P.length < 260) { g.acc--; const a = a0 + Math.random() * p * Math.PI, r = R + (Math.random() - 0.5) * 10, sp = 0.01 + Math.random() * 0.03; g.P.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.02 - Math.random() * 0.03, l: 0, m: 350 + Math.random() * 550, s: 2 + Math.random() * 3.5, ph: Math.random() * 6.283 }); }
-      for (let i = g.P.length - 1; i >= 0; i--) {
-        const q = g.P[i]; q.l += dt; const k = q.l / q.m; if (k >= 1) { g.P.splice(i, 1); continue; }
-        q.x += q.vx * dt + Math.sin(t * 0.01 + q.ph) * 0.08; q.y += q.vy * dt; q.vy -= 0.00004 * dt;
-        const gc = k < 0.3 ? 230 - k * 300 : Math.max(20, 140 - (k - 0.3) * 160), bc = k < 0.3 ? 150 - k * 400 : 20, al = (1 - k) * (k < 0.1 ? k / 0.1 : 1) * 0.7;
-        x.fillStyle = 'rgba(255,' + (gc | 0) + ',' + (bc | 0) + ',' + al + ')'; x.beginPath(); x.arc(q.x, q.y, q.s * (1 - k * 0.6), 0, 6.283); x.fill();
-      }
-    }
-    const hx = cx + Math.cos(a1) * R, hy = cy + Math.sin(a1) * R, hr = 16 + 3 * fl, hg = x.createRadialGradient(hx, hy, 0, hx, hy, hr);
-    hg.addColorStop(0, 'rgba(255,245,220,0.95)'); hg.addColorStop(0.3, 'rgba(255,170,60,0.7)'); hg.addColorStop(1, 'rgba(255,60,20,0)');
-    x.fillStyle = hg; x.beginPath(); x.arc(hx, hy, hr, 0, 6.283); x.fill();
-    x.globalCompositeOperation = 'source-over';
-  }
+  componentWillUnmount() { if (this.stop) this.stop(); this.stop = null; }
   renderVals() {
     const st = this.state;
     const times = ['5:45', '6:30', '7:15', '8:00', '8:45', '9:30', '10:15', '11:00'];
@@ -132,7 +87,7 @@ class Component extends DCLogic {
     const t = st.temp;
     const M = window.RS_S && window.RS_S.me();
     return {
-      gaugeCv: this.gaugeCv,
+      gaugeCv: this.gaugeCv, sparkCv: this.sparkCv,
       temp: t, bookLabel: 'Book ' + st.slot + ' PM · use 1 token',
       have: M ? 'You have ' + (M.tokens || 0) : '',
       packs: [['Single token', 1, 20, 15], ['5 tokens', 5, 80, 60], ['10 tokens', 10, 150, 110], ['20 tokens', 20, 250, 200]].map(([name, n, all, mem]) => { const on = st.pack === n; return { name, price: '$' + all, member: '$' + mem + ' members', each: n > 1 ? '$' + (all / n).toFixed(2).replace('.00', '') + ' a visit' : 'One visit', on: String(on), bd: on ? '#FF8A2A' : '#3A1D16', bg: on ? '#3A1A10' : '#241310', pick: () => this.setState({ pack: n }) }; }),

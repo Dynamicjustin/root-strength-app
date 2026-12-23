@@ -22,6 +22,7 @@ it opens, so close and reopen it to see changes.
 - exercises.js: the exercise library, how-to text, grip setups and ready-made programs
 - store.js: members, points, tokens, workouts and admin tools (saved on this device only; see the note at the top)
 - victory.js: the finish-a-workout celebration
+- sauna.js: the glowing coal gauge on the Sauna page. Its pictures in sauna/ are painted by tools/ember_gauge.py (needs gcc)
 - form3d.js: the 3D Form & Placement guide (hands and full body). Source in tools/form3d/ (bundle main.src.js with esbuild, `--loader:.glb=binary --loader:.bin=binary`).
   Uses three.js and the WebXR Input Profiles generic hand, both MIT licensed.
 - tools/form3d/body3d.bin: the 3D body, its joints and muscle areas. Made by tools/form3d/build_body.py from the MakeHuman base mesh (CC0).
