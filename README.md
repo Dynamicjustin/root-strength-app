@@ -25,7 +25,7 @@ it opens, so close and reopen it to see changes.
 - form3d.js: the 3D Form & Placement guide (hands and full body). Source in tools/form3d/ (bundle main.src.js with esbuild, `--loader:.glb=binary --loader:.bin=binary`).
   Uses three.js and the WebXR Input Profiles generic hand, both MIT licensed.
 - tools/form3d/body3d.bin: the 3D body, its joints and muscle areas. Made by tools/form3d/build_body.py from the MakeHuman base mesh (CC0).
-- exercises/: NAME.mp4 (full size), NAME_s.mp4 (thumbnail), NAME.webp (still), NAME_t.webp (264x198 list picture, quality 74; every list row needs one). Lists show the small picture and only play clips for rows on screen (`RS_X.thumb`); long lists use `key-by` so unchanged rows are kept
+- exercises/: (when replacing clips, raise `CV` in exercises.js) NAME.mp4 (full size), NAME_s.mp4 (thumbnail), NAME.webp (still), NAME_t.webp (264x198 list picture, quality 74; every list row needs one). Lists show the small picture and only play clips for rows on screen (`RS_X.thumb`); long lists use `key-by` so unchanged rows are kept
 - tools/newscreens.py writes the training, path, celebration and admin screens; then run tools/build.py
 - assets/: logo, coins and Boreal Crown images
 - tools/form3d/db3d.src.js: the dumbbell lifts and the pull-up (one entry per lift: props, pose, steps, camera).
