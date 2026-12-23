@@ -48,14 +48,14 @@ class Component extends DCLogic {
   constructor(p) { super(p); this.state = { big: null, ang: 0 }; }
   renderVals() {
     const S = window.RS_S, X = window.RS_X, x = X.get(S.nav('ex')) || X.list[0], u = S.unit(), live = S.read('session', null), me = S.me(), h = ((me && me.hist[x.id]) || []).slice(-6).reverse(), b = S.best(x.id);
-    const one = (q) => x.t ? q.r + ' ' + x.t : S.show(q.w, u) + ' × ' + q.r;
+    const one = (q) => X.said(x, q, S), far = x.ln == null ? null : ((me && me.hist[x.id]) || []).reduce((a, e) => e.sets.reduce((c, q) => { const v = q.d || (q.m || 0) / 1000 || q.r / 1e6; return !c || v > c[0] ? [v, q] : c; }, a), null), long = x.t === 'sec' ? ((me && me.hist[x.id]) || []).reduce((a, e) => e.sets.reduce((c, q) => Math.max(c, q.r || 0), a), 0) : 0;
     return {
       x: rsV(x), back: () => { window.location.hash = S.nav('exBack') === 'Workout' ? 'Workout' : S.nav('exBack') === 'Program' ? 'Program' : 'Library'; }, zoom: () => this.setState({ big: x.id, ang: 0 }), form: () => rsForm(x.id),
       noClipText: x.f ? 'Demo clip coming soon. The 3D form guide is ready.' : x.g,
-      facts: [['Works', x.m], ['Level', x.lvl], ['Best', b && !x.t ? S.show(b, u) + ' ' + u : 'Not set yet']].map(([k, v]) => ({ k, v })),
+      facts: [['Works', x.m], ['Level', x.lvl], ['Best', far ? X.said(x, far[1], S) : long ? long + ' sec' : b && !x.t ? S.show(b, u) + ' ' + u : 'Not set yet']].map(([k, v]) => ({ k, v })),
       how: x.how.map((t, i) => ({ n: i + 1, t })), noHist: !h.length, hist: h.map(e => ({ d: new Date(e.d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), s: e.sets.map(one).join(',  ') })),
       addLabel: live ? 'Add to my workout' : 'Start with this',
-      add: () => { S.sound.wake(); const it = { id: x.id, sets: 3, reps: x.t ? 1 : x.rl ? 30 : 8, rest: 90 }; if (live) { live.ex.push({ id: x.id, rest: 90, goal: it.reps, sets: [0, 1, 2].map(() => ({ w: '', r: '', done: false })) }); S.write('session', live); } else S.start(x.name, [it], null); window.location.hash = 'Workout'; },
+      add: () => { S.sound.wake(); const it = { id: x.id, ...X.begin(x.id) }; if (live) { live.ex.push({ id: x.id, rest: it.rest, goal: it.reps, sets: Array.from({ length: it.sets }, () => ({ w: '', r: '', done: false })) }); S.write('session', live); } else S.start(x.name, [it], null); window.location.hash = 'Workout'; },
       big: rsBig(this)
     };
   }

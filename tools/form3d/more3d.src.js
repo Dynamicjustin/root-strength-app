@@ -4,3 +4,4 @@ import './more-core.src.js';
 import './more-power.src.js';
 import './more-machine.src.js';
 import './more-move.src.js';
+import './more-new.src.js';

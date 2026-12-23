@@ -82,6 +82,8 @@
   /* ---- workouts ---- */
   function unit() { return read('unit', 'lb'); }
   function setUnit(u) { write('unit', u); }
+  function dist() { return read('dist', 'km'); }
+  function setDist(u) { write('dist', u); }
   function toLb(w, u) { return u === 'kg' ? w * 2.20462 : w; }
   function show(lb, u) { return u === 'kg' ? Math.round(lb / 2.20462 * 2) / 2 : Math.round(lb * 2) / 2; }
   function last(ex) { var m = me(), h = m && m.hist[ex]; return h && h.length ? h[h.length - 1] : null; }
@@ -95,7 +97,9 @@
     var m = me(); if (!m) return null;
     var u = unit(), before = info(m.points), done = 0, vol = 0, pbs = [], logs = {};
     s.ex.forEach(function (e) {
-      var x = window.RS_X.get(e.id), sets = e.sets.filter(function (q) { return q.done; }).map(function (q) { return { w: toLb(parseFloat(q.w) || 0, u), r: parseFloat(q.r) || 0 }; });
+      var x = window.RS_X.get(e.id), sets = e.sets.filter(function (q) { return q.done; }).map(function (q) { 
+        var o = { w: toLb(parseFloat(q.w) || 0, u), r: x.t === 'min' ? window.RS_X.mins(q.r) : parseFloat(q.r) || 0 };
+        (x.ln || '').split('').forEach(function (k) { var v = parseFloat(q[k]) || 0; if (v) o[k] = k === 'd' && dist() === 'mi' ? v * 1.609344 : v; }); return o; });
       if (!sets.length) return; done += sets.length;
       var b = best(e.id), top = 0; sets.forEach(function (q) { if (!x.t) { vol += q.w * q.r; if (q.r > 0) top = Math.max(top, q.w); } });
       if (!x.t && b > 0 && top > b + 0.01 && pbs.indexOf(e.id) < 0) pbs.push(e.id);
@@ -164,7 +168,7 @@
     if (cb) btn(no || 'Cancel', 'border:1px solid #3A3C44;background:transparent;color:#F2F3F5'); var y = btn(yes || 'OK', 'border:0;background:#E0361C;color:#fff', cb); o.appendChild(b); o.onkeydown = function (e) { if (e.key === 'Escape') { o.remove(); } }; document.body.appendChild(o); y.focus();
   }
   window.RS_S = { ask: ask, read: read, write: write, day: day, CYCLE: CYCLE, TIERS: TIERS, info: info, members: members, get: get, patch: patch, me: me, seen: seen, join: join, byUser: byUser, suggestUser: suggestUser, signIn: signIn, signOut: signOut, keep: keep, setPath: setPath, path: path,
-    KINDS: KINDS, say: say, give: give, undo: undo, gifts: gifts, giftsSeen: giftsSeen, unit: unit, setUnit: setUnit, show: show, toLb: toLb, last: last, best: best, prev: prev, start: start, finish: finish,
+    KINDS: KINDS, say: say, give: give, undo: undo, gifts: gifts, giftsSeen: giftsSeen, unit: unit, setUnit: setUnit, dist: dist, setDist: setDist, show: show, toLb: toLb, last: last, best: best, prev: prev, start: start, finish: finish,
     customs: customs, saveCustom: saveCustom, dropCustom: dropCustom, program: program, setProgram: setProgram, current: current, admin: admin, unlockDoor: unlockDoor, addSamples: addSamples, remove: remove, sound: sound,
     nav: function (k, v) { try { if (v === undefined) return sessionStorage.getItem('rs.' + k); sessionStorage.setItem('rs.' + k, v); } catch (e) { return null; } } };
   if (me()) { seen(); var m0 = me(), g0 = read('guardian', null); if (g0) { syncGuardian(m0); keep(); } }
