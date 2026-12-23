@@ -37,6 +37,8 @@ it opens, so close and reopen it to see changes.
 
 ## Seedling pop-ups
 `seedling.js` pops a random seedling up on the Sauna page (shivers, robe and hat on, points to the Sauna tokens bundles) and on the Guardians pages (sprouts and waves). Each visit shows a different one of the eight. Clips are in `seedlings/`: colour in the top half, see-through mask in the bottom half, plus the last frame as `.webp` for phones that can't play them or have reduced motion on. The lines he says are at the top of `seedling.js`.
+`NAME_protein.mp4` (480x720, same colour-over-mask layout) plays with "Way to Go!!!" the first time each day that somebody's food reaches their protein goal.
+- videos/: clips on the Videos tab (`tools/src/Videos.dc.html`; add a line to `RS_VIDS` for a new one).
 - realm/: art for the Boreal Realm look (forest backdrop, path icons, wreaths). The look itself is `tools/src/realm.css` (frames `.rsf`, tabs `.rtabs`, gear tiles `.rgear`, shop cards `.rcard`, bars `.rbar`), shared by Guardian, Marketplace and Community. The attributes wheel and list is one component, `tools/src/RealmPaths.dc.html`.
 
 ### Guardian cut-outs

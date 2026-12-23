@@ -1,6 +1,7 @@
 /* Root Strength: the seedling that pops up on the Sauna page (shivers, robe and hat on, asks for sauna tokens)
    and on the Guardians pages (sprouts and waves). A different one of the eight each visit; no repeats until all have had a turn.
-   Clips are seedlings/NAME_sauna.mp4 and NAME_wave.mp4: colour in the top half, see-through mask in the bottom half. NAME_*.webp is the last frame. */
+   A third one, 'protein', comes up with its shaker when somebody reaches the day's protein goal (nutrition.js sends 'rs-protein').
+   Clips are seedlings/NAME_sauna.mp4, NAME_wave.mp4 and NAME_protein.mp4: colour in the top half, see-through mask in the bottom half. NAME_*.webp is the last frame. */
 (function () {
   'use strict';
   const SITE = window.RS_SEED_SITE || null; // set on the website: { buy: 'id of the token bundles', button, sauna: 'page', wave: 'page' }
@@ -61,14 +62,16 @@
 .rsd-mark{animation:rsdMark 1s ease-in-out 5}
 @keyframes rsdMark{0%,100%{box-shadow:0 0 0 0 rgba(255,138,42,0)}50%{box-shadow:0 0 0 4px #FF8A2A,0 0 28px 6px rgba(255,106,42,.6)}}
 
+.rsd.prot .rsd-clip{width:220px;height:326px}.rsd.prot .rsd-up{width:212px;height:318px;right:2px;bottom:-14px}.rsd.prot .rsd-x{bottom:282px}.rsd.prot .rsd-fig>*{filter:none}
+.rsd.prot .rsd-say{right:196px;bottom:150px}.rsd.prot .rsd-bub{font:800 25px/1.05 'Saira Condensed',Inter,sans-serif;padding:13px 16px}.rsd.prot .rsd-bub small{display:block;margin-top:6px;font:600 13px/1.35 Inter,system-ui,sans-serif}
 .rsd.site{left:auto;right:max(0px,calc(50vw - 640px));transform:none;font-family:Saira,system-ui,sans-serif}.rsd.site .rsd-go{font-family:inherit}.rsd.site .rsd-x{bottom:200px}
-@media (max-width:359px){.rsd-clip{width:176px}.rsd-up{width:170px;height:170px}.rsd-say{right:150px}.rsd-x{bottom:160px}}
+@media (max-width:359px){.rsd.prot .rsd-clip{width:176px;height:262px}.rsd.prot .rsd-up{width:170px;height:255px}.rsd.prot .rsd-say{right:158px;bottom:120px}.rsd.prot .rsd-x{bottom:222px}.rsd.prot .rsd-bub{font-size:21px;padding:11px 12px}.rsd-clip{width:176px}.rsd-up{width:170px;height:170px}.rsd-say{right:150px}.rsd-x{bottom:160px}}
 @media (prefers-reduced-motion:reduce){.rsd *{animation:none!important;transition:none!important}.rsd-mark{animation:none;box-shadow:0 0 0 4px #FF8A2A}}`;
   document.head.appendChild(css);
 
   /* plays a packed clip on a see-through canvas */
-  function player(src, poster) {
-    const cv = document.createElement('canvas'), v = document.createElement('video'); cv.width = cv.height = 600; cv.setAttribute('aria-hidden', 'true');
+  function player(src, w, h) {
+    const cv = document.createElement('canvas'), v = document.createElement('video'); cv.width = w || 600; cv.height = h || 600; cv.setAttribute('aria-hidden', 'true');
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.preload = 'auto'; v.src = src;
     const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); let raf = 0, dead = false, tex;
     if (gl) {
@@ -93,9 +96,9 @@
   function close(now) { const L = live; if (!L) return; if (now) { L.end(); return; } L.leave(); }
   function pop(kind) {
     close(true);
-    const name = next(kind), base = 'seedlings/' + name + '_' + kind, calm = still(), sauna = kind === 'sauna', el = document.createElement('div'), timers = []; let done = false, P = null, asked = false, leaving = false;
+    const name = next(kind), base = 'seedlings/' + name + '_' + kind, calm = still(), sauna = kind === 'sauna', protein = kind === 'protein', el = document.createElement('div'), timers = []; let done = false, P = null, asked = false, leaving = false;
     const wait = (ms) => new Promise((r) => timers.push(setTimeout(() => { if (!done) r(); }, ms)));
-    el.className = SITE ? 'rsd site' : 'rsd'; el.style.setProperty('--g', sauna ? 'rgba(120,190,255,.34)' : 'rgba(61,220,132,.32)');
+    el.className = (SITE ? 'rsd site' : 'rsd') + (protein ? ' prot' : ''); el.style.setProperty('--g', sauna ? 'rgba(120,190,255,.34)' : protein ? 'rgba(0,0,0,0)' : 'rgba(61,220,132,.32)');
     el.innerHTML = '<div class="rsd-clip"><div class="rsd-glow"></div><div class="rsd-up"><div class="rsd-fig"></div></div></div><div class="rsd-say"><div class="rsd-bub"><span role="status"></span></div></div><button type="button" class="rsd-x" aria-label="Close the seedling"><span aria-hidden="true">&times;</span></button>';
     const fig = el.querySelector('.rsd-fig'), clip = el.querySelector('.rsd-clip'), text = el.querySelector('[role=status]'), bub = el.querySelector('.rsd-bub');
     const say = (t) => { el.classList.remove('talk'); timers.push(setTimeout(() => { if (done || leaving && !t) return; text.textContent = t; if (t) el.classList.add('talk'); }, text.textContent ? 170 : 0)); };
@@ -120,7 +123,7 @@
       if (bar && !bar.hidden && !bar.classList.contains('top')) y = Math.max(y, window.innerHeight - bar.getBoundingClientRect().top + 4); el.style.bottom = Math.round(y) + 'px'; };
     const run = async () => {
       let moving = !calm;
-      if (moving) { P = player(base + '.mp4'); fig.append(P.v, P.cv); document.body.appendChild(el); try { await Promise.all([P.wake().catch((e) => { if (e.name !== 'AbortError') throw e; }), P.ready]); } catch (e) { moving = false; } if (done) return; }
+      if (moving) { P = protein ? player(base + '.mp4', 480, 720) : player(base + '.mp4'); fig.append(P.v, P.cv); document.body.appendChild(el); try { await Promise.all([P.wake().catch((e) => { if (e.name !== 'AbortError') throw e; }), P.ready]); } catch (e) { moving = false; } if (done) return; }
       if (!moving) { P && P.stop(); P = null; const im = new Image(); im.alt = ''; im.src = base + '.webp'; try { await im.decode(); } catch (e) { return L.end(); } if (done) return; fig.replaceChildren(im); document.body.appendChild(el); }
       seat(); timers.push(setInterval(seat, 400)); void el.offsetWidth; el.classList.add('in');
       const upTo = async (s) => { while (!done && P.v.currentTime < s && !P.v.ended) await wait(40); };
@@ -133,6 +136,10 @@
         } else await wait(300);
         await ask(); await wait(8500); if (asked) return; if (el.contains(document.activeElement)) await wait(6000); if (asked) return;
         asked = true; const g = bub.querySelector('.rsd-go'); g && g.remove(); say(pick(LINES.bye)); await wait(2600); L.leave();
+      } else if (protein) { // the whole clip, then off he goes
+        if (moving) P.v.play().catch(() => {}); await wait(500); say('Way to Go!!!'); const b = document.createElement('small'); b.textContent = 'You hit your protein goal today.'; await wait(180); text.after(b);
+        if (moving) { const t0 = Date.now(); while (!done && !P.v.ended && Date.now() - t0 < 16000) await wait(60); await wait(700); } else await wait(6000);
+        L.leave();
       } else {
         if (moving) { P.v.play().catch(() => {}); await upTo(2.2); say(pick(LINES.hi)); await upTo(4.95); await wait(900); } else { say(pick(LINES.hi)); await wait(4500); }
         L.leave();
@@ -150,6 +157,7 @@
     else go(k === 'sauna' ? 900 : 700);
   }
   window.addEventListener('hashchange', route);
+  window.addEventListener('rs-protein', () => { clearTimeout(t); t = setTimeout(() => { if (!document.hidden) pop('protein'); }, 900); }); // after the diary page has opened
   document.addEventListener('visibilitychange', () => { if (document.hidden) close(true); });
   window.RS_SEED = { pop, close };
   route();

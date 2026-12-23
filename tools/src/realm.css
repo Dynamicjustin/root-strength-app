@@ -53,4 +53,5 @@
 @keyframes rPulse{50%{opacity:.6}}
 .rglow{animation:rPulse 3.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.rglow{animation:none}}
-@media (max-width:350px){.rtab{font-size:14.5px}.rtabs a svg{display:none}header .rhead{font-size:22px!important}}
+.rtabs.four .rtab{flex-direction:column;gap:3px;min-height:54px;padding:4px 2px;font-size:15px;line-height:1}
+@media (max-width:350px){.rtab{font-size:14.5px}.rtabs:not(.four) a svg{display:none}.rtabs.four .rtab{font-size:13.5px;letter-spacing:0}header .rhead{font-size:22px!important}}

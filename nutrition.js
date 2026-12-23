@@ -31,6 +31,8 @@
     S.write('food.' + cid, d); if (ok()) return true; // S.write is silent when the phone is full, so check that it was kept
     Object.keys(d.days).sort().slice(0, -30).forEach(function (q) { squash(d.days[q]); }); S.write('food.' + cid, d); return ok();
   }
+  /* the first time a day's food reaches the protein goal, a seedling pops up to cheer (seedling.js). Once a day. */
+  function cheer(d) { var x = db().days[d], g = target(d); if (d !== S.day() || !x || x.ch || !g || !(g.p > 0) || total(d)[1] < g.p - 0.5) return; x.ch = 1; save(); try { window.dispatchEvent(new Event('rs-protein')); } catch (e) {} }
   function pref(k, v) { var a = db(); a.pref = a.pref || {}; if (v !== undefined) { a.pref[k] = v; save(); } return a.pref[k]; }
   function has(d) { var x = db().days[d]; return !!x && MEALS.some(function (m) { return (x[m[0]] || []).length; }); }
   function first() { return Object.keys(db().days).filter(has).sort()[0] || ''; }
@@ -45,12 +47,12 @@
   function total(d) { var x = day(d); return sum(x.b.concat(x.l, x.s, x.x)); }
   function slim(f) { var o = { id: f.id, n: f.n, v: f.v, m: f.m, src: f.src }; if (f.br) o.br = f.br; if (f.ml) o.ml = 1; if (f.warn) o.warn = 1; if (f.sub) o.sub = f.sub; return o; }
   function touch(f, q, u) { var a = db(); a.rec = [Object.assign(slim(f), { q: q, u: u })].concat(a.rec.filter(function (r) { return r.id !== f.id; })).slice(0, 60); }
-  function add(d, meal, f, g, q, u) { open(d)[meal].push({ id: f.id, n: f.n, br: f.br, g: g, q: q, u: u, v: vals(f, g), f: slim(f) }); touch(f, q, u); return save(); }
-  function change(d, meal, i, to, f, g, q, u) { var x = open(d), e = { id: f.id, n: f.n, br: f.br, g: g, q: q, u: u, v: vals(f, g), f: slim(f) }; if (to === meal) x[meal][i] = e; else { x[meal].splice(i, 1); x[to].push(e); } touch(f, q, u); return save(); }
+  function add(d, meal, f, g, q, u) { open(d)[meal].push({ id: f.id, n: f.n, br: f.br, g: g, q: q, u: u, v: vals(f, g), f: slim(f) }); touch(f, q, u); var ok = save(); cheer(d); return ok; }
+  function change(d, meal, i, to, f, g, q, u) { var x = open(d), e = { id: f.id, n: f.n, br: f.br, g: g, q: q, u: u, v: vals(f, g), f: slim(f) }; if (to === meal) x[meal][i] = e; else { x[meal].splice(i, 1); x[to].push(e); } touch(f, q, u); var ok = save(); cheer(d); return ok; }
   function drop(d, meal, i) { var e = open(d)[meal].splice(i, 1)[0]; save(); return e; }
   function back(d, meal, i, e) { open(d)[meal].splice(i, 0, e); save(); }
-  function quick(d, meal, n, v) { open(d)[meal].push({ id: 'q', n: n || 'Quick add', q: 1, u: '', g: 0, v: v }); return save(); }
-  function copy(from, to, meal) { var a = day(from)[meal]; open(to)[meal] = day(to)[meal].concat(JSON.parse(JSON.stringify(a))); save(); return a.length; }
+  function quick(d, meal, n, v) { open(d)[meal].push({ id: 'q', n: n || 'Quick add', q: 1, u: '', g: 0, v: v }); var ok = save(); cheer(d); return ok; }
+  function copy(from, to, meal) { var a = day(from)[meal]; open(to)[meal] = day(to)[meal].concat(JSON.parse(JSON.stringify(a))); save(); cheer(to); return a.length; }
   function water(d, n) { open(d).w = Math.max(0, Math.min(30, n)); save(); }
   function isFav(id) { return db().fav.some(function (f) { return f.id === id; }); }
   function fav(f) { var a = db(), on = isFav(f.id); a.fav = on ? a.fav.filter(function (x) { return x.id !== f.id; }) : [slim(f)].concat(a.fav); save(); return !on; }
