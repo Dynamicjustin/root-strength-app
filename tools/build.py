@@ -100,6 +100,7 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 <button type="button" id="rs-install-go" hidden>Install</button>
 <button type="button" id="rs-install-x" aria-label="Not now">&times;</button>
 </div>
+<script src="demo.js?v={digest('demo.js')}"></script>
 <script src="guardians.js?v={digest('guardians.js')}"></script>
 <script src="exercises.js?v={digest('exercises.js')}"></script>
 <script src="store.js?v={digest('store.js')}"></script>
@@ -110,12 +111,13 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 <script src="nutrition.js?v={digest('nutrition.js')}"></script>
 <script src="label.js?v={digest('label.js')}"></script>
 <script src="screens.js?v={digest('screens.js')}"></script>
+<script>window.RS_DEMO && RS_DEMO.seed();</script>
 <script src="engine.js?v={digest('engine.js')}"></script>
 <script src="seedling.js?v={digest('seedling.js')}"></script>
 <script>
 (function () {{
   var bar = document.getElementById('rs-install'), go = document.getElementById('rs-install-go'), x = document.getElementById('rs-install-x'), msg = document.getElementById('rs-install-msg'), deferred = null;
-  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
+  if (window.RS_DEMO || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
   var forced = /[?&]install=1/.test(location.search), dismissed = false;
   try {{ dismissed = localStorage.getItem('rootStrength.installDismissed') === '1'; }} catch (e) {{}}
   if (dismissed && !forced) return;
@@ -135,7 +137,7 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 (function () {{
   var busy = false;
   function check() {{
-    if (busy || document.visibilityState !== 'visible' || !window.fetch) return;
+    if (window.RS_DEMO || busy || document.visibilityState !== 'visible' || !window.fetch) return;
     busy = true;
     fetch('version.json?t=' + Date.now(), {{ cache: 'no-store' }}).then(function (r) {{ return r.ok ? r.json() : null; }}).then(function (j) {{
       busy = false;
@@ -146,7 +148,7 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
   window.addEventListener('pageshow', check);
   setTimeout(check, 3000);
 }})();
-if ('serviceWorker' in navigator) {{
+if ('serviceWorker' in navigator && !window.RS_DEMO) {{
   window.addEventListener('load', function () {{
     navigator.serviceWorker.register('sw.js').then(function (r) {{ r.update(); }}).catch(function () {{}});
   }});
@@ -157,7 +159,7 @@ if ('serviceWorker' in navigator) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'guardians.js', 'exercises.js', 'store.js', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+files = ['./', 'index.html', 'demo.js', 'guardians.js', 'exercises.js', 'store.js', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
          'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['sauna/' + f for f in sorted(os.listdir(os.path.join(OUT, 'sauna')))] + ['gauges/' + f for f in sorted(os.listdir(os.path.join(OUT, 'gauges')))] + ['realm/' + f for f in sorted(os.listdir(os.path.join(OUT, 'realm')))] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
 CLIPV = re.search(r"CV = '\?v=(\d+)'", open(os.path.join(OUT, 'exercises.js'), encoding='utf-8').read())[1]
 core = {f: digest('index.html' if f == './' else f) for f in files}
