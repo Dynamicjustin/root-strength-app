@@ -1,5 +1,5 @@
 /* Root Strength exercise library: every exercise, its animation, how-to text and its Form & Hand Placement setup.
-   To add an exercise: put NAME.mp4 (tablets), NAME_m.mp4 (phones, 1080 wide), NAME_s.mp4 (lists), NAME.webp and NAME_t.webp (264x198) in exercises/ (keep them 4:3, the player crops to that), then add a line to X below with clip: 'NAME'. */
+   To add exercises from GIFs, use tools/import_exercises.py (see README, New packs). To add one by hand: put NAME.mp4 (tablets), NAME_m.mp4 (phones, 1080 wide), NAME_s.mp4 (lists), NAME.webp and NAME_t.webp (264x198) in exercises/ (keep them 4:3, the player crops to that), then add a line to X below with clip: 'NAME'. */
 (function () {
   'use strict';
   // Grip setups. x = middle of the hand, in metres from the centre of the bar.
@@ -613,6 +613,16 @@
       how: ['Kneel with one foot flat in front.', 'Push your knee forward over your toes.', 'Come back and repeat.'],
       f: { bar: 'none', noHands: true }, bad: ['Heel lifting.', 'Knee caving in.', 'Bouncing hard.'] }
   ];
+  /* exercises that came in packs (tools/import_exercises.py). An id that is already here is never replaced. */
+  (window.RS_X_PACKS || []).forEach(function (p) { if (!X.some(function (x) { return x.id === p.id; })) X.push(p); });
+  /* Equipment and type for the exercises above. Packs carry their own (eq, ty). First match wins. */
+  var CABLE = ' woodchop pallof lat-pulldown cable-row straight-arm-pulldown face-pull cable-crossover cable-fly-mid cable-fly-low triceps-pushdown cable-curl ', MACH = ' machine-chest-press pec-deck leg-press hack-squat leg-extension leg-curl hip-abduction hip-adduction seated-calf-raise row-erg treadmill bike air-bike elliptical stair-climber ski-erg incline-walk ',
+    DB = ' goblet-squat reverse-lunge lateral-lunge sl-rdl calf-raise zottman-curl wrist-curl suitcase-carry ', BAR = ' front-squat hip-thrust sumo-deadlift good-morning close-grip-bench upright-row landmine-press t-bar-row power-clean ', OTHER = ' russian-twist ab-wheel ball-slam battle-ropes sled-push jump-rope foam-roll ', KB = ' kb-swing kb-clean turkish-getup ',
+    BODY = ' pull-up plank hip-flow dead-bug bird-dog side-plank hollow-hold crunch bicycle-crunch mountain-climber hang-knee hang-leg push-up incline-push-up diamond-push-up dip bench-dip chin-up inverted-row bw-squat walking-lunge glute-bridge sl-glute-bridge wall-sit back-extension nordic-curl box-jump ';
+  function on(l, id) { return l.indexOf(' ' + id + ' ') >= 0; }
+  function kit(x) { return on(CABLE, x.id) ? 'Cable' : on(MACH, x.id) || x.id.indexOf('matrix-') === 0 ? 'Machine' : on(DB, x.id) || x.id.indexOf('db-') === 0 ? 'Dumbbell' : on(KB, x.id) ? 'Kettlebell' : x.id === 'band-pull-apart' ? 'Band' : on(OTHER, x.id) ? 'Other' : on(BAR, x.id) ? 'Barbell' : on(BODY, x.id) || x.g === 'Recovery' ? 'Bodyweight' : 'Barbell'; }
+  function type(x) { return x.g === 'Recovery' ? 'Mobility' : x.g === 'Cardio' ? 'Cardio' : x.g === 'Power' ? 'Power' : x.g === 'Core' ? 'Core' : /curl|fly|raise|extension|crusher|kickback|shrug|pushdown|pulldown|crossover|pullover|adduction|abduction|flexion|pec deck|face pull|skull/i.test(x.name) && !/lat pulldown|back extension/i.test(x.name) ? 'Isolation' : 'Compound'; }
+  X.forEach(function (x) { x.eq = x.eq || kit(x); x.ty = x.ty || type(x); });
   X.forEach(function (x) { x.c = x.c || S; if (x.f) x.wrap = x.wrapD || T.wrap; });
   var by = {}; X.forEach(function (x) { by[x.id] = x; });
   function d(id, sets, reps, rest) { return { id: id, sets: sets, reps: reps, rest: rest }; }
@@ -626,11 +636,11 @@
       { name: 'Day B', sub: 'Pull focus', ex: [d('hex-deadlift', 3, 6, 150), d('push-press', 3, 6, 120), d('bent-row', 3, 8, 120), d('close-curl', 2, 12, 60)] },
       { name: 'Day C', sub: 'Balance', ex: [d('lunge', 3, 10, 90), d('pin-press', 3, 6, 120), d('rack-pull', 3, 6, 150), d('skull-crusher', 2, 12, 60)] } ] }
   ];
-  function search(q, cat) {
+  function search(q, cat, eq) {
     var ws = (q || '').toLowerCase().split(/[\s-]+/).filter(Boolean);
     return X.filter(function (x) {
-      if (cat && cat !== 'All' && x.g !== cat && x.c !== cat) return false;
-      var t = (x.name + ' ' + x.m + ' ' + x.g + ' ' + (x.alt || '') + ' ' + x.lvl).toLowerCase().replace(/-/g, ' ');
+      if (cat && cat !== 'All' && x.g !== cat && x.c !== cat || eq && eq !== 'All' && x.eq !== eq) return false;
+      var t = (x.name + ' ' + x.m + ' ' + x.g + ' ' + (x.alt || '') + ' ' + x.lvl + ' ' + x.eq + ' ' + x.ty).toLowerCase().replace(/-/g, ' ');
       return ws.every(function (w) { return t.indexOf(w) >= 0; });
     });
   }
@@ -697,7 +707,7 @@
     if (!window.IntersectionObserver) return setTimeout(function () { el.click(); }, 0);
     el.__io = o = new IntersectionObserver(function (es) { if (el.isConnected && es[es.length - 1].isIntersecting) el.click(); }, { root: el.parentNode.closest('[style*="overflow-y: auto"]'), rootMargin: '1400px 0px' }); o.observe(el);
   }
-  window.RS_X = { list: X, FN: FN, said: said, pace: pace, mins: mins, mmss: mmss, begin: begin, get: function (id) { return by[id]; }, PROGRAMS: PROGRAMS, search: search, cats: ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Power', 'Cardio', 'Recovery'],
+  window.RS_X = { list: X, FN: FN, said: said, pace: pace, mins: mins, mmss: mmss, begin: begin, get: function (id) { return by[id]; }, PROGRAMS: PROGRAMS, search: search, cats: ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Power', 'Cardio', 'Recovery'], kits: ['All'].concat(['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Kettlebell', 'Band', 'Bench', 'Bodyweight', 'Other'].filter(function (k) { return X.some(function (x) { return x.eq === k; }); })),
     clip: function (n) { return BASE + n + (Math.min(screen.width, screen.height) > 600 ? '' : '_m') + '.mp4' + CV; }, small: function (n) { return BASE + n + '_s.mp4' + CV; }, poster: function (n) { return BASE + n + '.webp'; }, tiny: function (n) { return BASE + n + '_t.webp'; }, thumb: thumb, more: more,
     /* keeps a muted looping video playing only while it is on screen */
     play: function (el) {

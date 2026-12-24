@@ -41,7 +41,10 @@ input[type=search]::-webkit-search-cancel-button{filter:invert(1)}
 <div style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; flex-shrink: 0">
 <sc-for list="{{ chips }}" as="c"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="flex-shrink: 0; min-height: 40px; padding: 0 15px; border-radius: 20px; border: 1px solid {{ c.border }}; background: {{ c.bg }}; color: {{ c.fg }}; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">{{ c.label }}</button></sc-for>
 </div>
-<sc-if value="{{ none }}"><p style="margin: 10px 0; font-size: 14px; color: #C4C8D0">No exercise matches that. Try a muscle, like chest or biceps.</p></sc-if>
+<div role="group" aria-label="Equipment" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; flex-shrink: 0">
+<sc-for list="{{ kits }}" as="c"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="flex-shrink: 0; min-height: 40px; padding: 0 13px; border-radius: 12px; border: 1px solid {{ c.border }}; background: {{ c.bg }}; color: {{ c.fg }}; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">{{ c.label }}</button></sc-for>
+</div>
+<sc-if value="{{ none }}"><p style="margin: 10px 0; font-size: 14px; color: #C4C8D0">No exercise matches that. Try a muscle, like chest or biceps, or pick Any equipment.</p></sc-if>
 <sc-for list="{{ shown }}" as="ex" key-by="ex.id">
 <div style="display: flex; align-items: stretch; background: #121317; border: 1px solid #23252B; border-radius: 16px; overflow: hidden; flex-shrink: 0">
 <button type="button" onClick="{{ ex.zoom }}" aria-label="{{ ex.zoomLabel }}" style="position: relative; width: 116px; height: 88px; padding: 0; border: 0; background: #000; cursor: pointer; flex-shrink: 0"><sc-if value="{{ ex.hasClip }}"><span ref="{{ ex.thumb }}" data-clip="{{ ex.small }}" data-pic="{{ ex.tiny }}" aria-hidden="true" style="display: block; width: 116px; height: 88px; border-radius: 0px; background: #000; pointer-events: none; position: relative; overflow: hidden; flex-shrink: 0"></span></sc-if><sc-if value="{{ ex.noClip }}"><span style="width: 116px; height: 88px; border-radius: 0px; background: #1C1D22; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="{{ ex.tone }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ ex.icon }}"></path></svg></span></sc-if><sc-if value="{{ ex.hasClip }}"><span aria-hidden="true" style="position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 12px; background: rgba(8,9,11,0.78); display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"></path></svg></span></sc-if></button>
@@ -68,10 +71,11 @@ function rsBig(c) { const X = window.RS_X, b = c.state.big, x = b && X.get(b); i
 function rsForm(id) { window.RS_S.nav('ex', id); window.RS_S.nav('formBack', window.location.hash.slice(1) || 'Library'); window.location.hash = 'Form'; }
 function rsOpen(id) { window.RS_S.nav('ex', id); window.RS_S.nav('exBack', window.location.hash.slice(1) || 'Library'); window.location.hash = 'Exercise'; }
 function rsChips(c) { return window.RS_X.cats.map(k => { const on = k === c.state.cat; return { label: k, on: String(on), bg: on ? '#F2F3F5' : '#16171B', fg: on ? '#0B0B0D' : '#E4E6EA', border: on ? '#F2F3F5' : '#2A2C33', pick: () => c.setState({ cat: k, n: 20 }) }; }); }
+function rsKits(c) { return window.RS_X.kits.map(k => { const on = k === c.state.eq; return { label: k === 'All' ? 'Any equipment' : k, on: String(on), bg: on ? '#1F8FFF' : '#0F1014', fg: on ? '#04121F' : '#C4C8D0', border: on ? '#1F8FFF' : '#2A2C33', pick: () => c.setState({ eq: k, n: 20 }) }; }); }
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { cat: 'All', q: '', big: null, ang: 0, n: 20 }; }
+  constructor(p) { super(p); this.state = { cat: 'All', eq: 'All', q: '', big: null, ang: 0, n: 20 }; }
   renderVals() {
-    const S = window.RS_S, X = window.RS_X, s = this.state, live = S.read('session', null), cur = S.current(), shown = X.search(s.q, s.cat);
+    const S = window.RS_S, X = window.RS_X, s = this.state, live = S.read('session', null), cur = S.current(), shown = X.search(s.q, s.cat, s.eq);
     const start = (n, items, prog) => { S.sound.wake(); const go = () => { S.start(n, items, prog); window.location.hash = 'Workout'; }; if (live && live.ex.some(e => e.sets.some(q => q.done))) S.ask('You have a workout in progress. Start a new one and drop it?', 'Start new', go); else go(); };
     const open = (id) => { S.nav('prog', id); window.location.hash = 'Program'; }, n = S.customs().length;
     return {
@@ -79,7 +83,7 @@ class Component extends DCLogic {
       empty: () => start('My workout', [], null),
       cur: cur ? { on: true, name: X.PROGRAMS.includes(cur.p) ? cur.p.name : 'My program', day: cur.p.days[cur.day].name, c: (cur.p.c || '#F5C451') + '88', glow: (cur.p.c || '#F5C451') + '55', list: cur.p.days[cur.day].ex.map(e => X.get(e.id).name.replace(/^(Flat |EZ-Bar |Barbell )+/, '')).join(', '), open: () => open(cur.p.id), start: () => start(cur.p.name + ': ' + cur.p.days[cur.day].name, cur.p.days[cur.day].ex, { id: cur.p.id, day: cur.day }) } : { on: false },
       progs: X.PROGRAMS.map(p => ({ name: p.name, sub: p.days.length + ' days', glow: p.c + '77', bd: cur && cur.p.id === p.id ? p.c : '#2A2C33', open: () => open(p.id) })).concat([{ name: 'Custom', sub: n ? n + ' saved' : 'Build your own', glow: '#F5C45166', bd: cur && !X.PROGRAMS.includes(cur.p) ? '#F5C451' : '#2A2C33', open: () => open('custom') }]),
-      q: s.q, setQ: (e) => this.setState({ q: e.target.value, n: 20 }), chips: rsChips(this), none: !shown.length,
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value, n: 20 }), chips: rsChips(this), kits: rsKits(this), none: !shown.length,
       more: shown.length > s.n && (() => this.setState({ n: this.state.n + 8 })), moreRef: X.more,
       shown: shown.slice(0, s.n).map(x => { const v = rsV(x); return { ...v, open: () => rsOpen(x.id), zoom: () => x.clip ? this.setState({ big: x.id, ang: 0 }) : rsOpen(x.id), zoomLabel: (x.clip ? 'Expand the animation: ' : 'Open ') + x.name }; }),
       big: rsBig(this)

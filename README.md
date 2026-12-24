@@ -57,3 +57,21 @@ The 3D guides for the multi hip machine, treadmill, rowing machine and cable fli
 - Open Food Facts data is under the Open Database License: ask it live, keep the credit line, and never merge it into another food database.
 - The Nutrition gauge and the three small bars (snow, ice, ember) are drawn in `sauna.js` with the strips in `gauges/` (made by `tools/gauge_strips.py`) (`RS_SAUNA.gauge(..., "green")` and `RS_SAUNA.bar`).
 - Screens: `Nutrition`, `Foods`, `Food`, `FoodNew`, `FoodGoals`, `FoodLog` (calendar) in `tools/src/`.
+
+### Avatar wardrobe, views and packs
+- `avatar.js` stacks the pieces. Everything shares one 700 x 1500 space, feet at the bottom. Views: `b` front, `h` portrait (the same space, 3x), `k` back, `l` left. Right is the left view flipped, so it has no files.
+- A piece is two files in `av/`: `{m|f}{view}_{name}.webp` (colour) and `_m.webp` (four masks on top of each other: cover, skin, tint, alpha). `packs/avatar.js` says where each one goes and what it is.
+- Layer order, back to front: body, face, lashes, eyebrows, cropped top, shoes, bottoms, top, ring, gloves, watch, bracelet, necklace, then the body shape is applied, then beard, hair, glasses, headband, earrings, hat. In the side view a cropped top goes over the bottoms so the arm stays in front.
+- Fit: a piece is placed once on the standard body. `av/*.bin` then bends everything worn to the build, so no piece needs four versions. The four builds blend (`look.mix`), which is how the in-between shapes work. `RS_AV.dials(size, muscle)` makes a blend.
+- `tools/avatar/fit.py` holds the front rules and body points, `turn.py` the back and side rules, `smooth_shapes.py` is for new body shapes (run once).
+
+### New packs
+Avatar pictures: copy an entry in `tools/packs/avatar_2026_12.json` as a pattern, then
+`python3 tools/import_avatar.py ASSET_FOLDER tools/packs/avatar_NAME.json` and `python3 tools/build.py`. The new pieces show up in the avatar maker by themselves. A new kind of thing (say, scarves) needs one new rule in `fit.py`.
+Exercise GIFs: copy an entry in `tools/packs/exercises_2026_12.json`, then
+`python3 tools/import_exercises.py GIF_FOLDER tools/packs/exercises_NAME.json --check`, again without `--check`, and `python3 tools/build.py`. It refuses duplicates. Every exercise has equipment (`eq`) and type (`ty`).
+Never change an `id` once it is live: saved avatars and workout logs use it.
+
+### Progress avatar
+- `body.js` (`RS_BODY`) and `tools/src/Progress.dc.html`. Off until a member turns it on; check-ins are kept on the phone under `rootStrength.body.MEMBER`. The rules for what changes the shape are at the top of `body.js`. It never touches the Guardian, points or tiers.
+- A gym scale can hand over a reading with `window.dispatchEvent(new CustomEvent('rs-scale', { detail: { kg: 80.2, fat: 24.1, mus: 34.5 } }))`. It only counts when the signed-in member has turned the feature on.

@@ -1,0 +1,1945 @@
+[
+{
+"id": "ankle_length_chinos",
+"file": "pants/ankle_length_chinos.png",
+"slot": "bot",
+"name": "Chinos",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "straight_jeans",
+"hem": 1300
+},
+{
+"id": "baggy_fleece_sweatpants",
+"file": "pants/baggy_fleece_sweatpants.png",
+"slot": "bot",
+"name": "Baggy sweats",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "baggy_jeans",
+"plain": 1
+},
+{
+"id": "bootcut_yoga_pants",
+"file": "pants/bootcut_yoga_pants.png",
+"slot": "bot",
+"name": "Yoga bootcut",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "slim_jeans",
+"plain": 1
+},
+{
+"id": "cargo_joggers",
+"file": "pants/cargo_joggers.png",
+"slot": "bot",
+"name": "Cargo joggers",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "baggy_jeans",
+"plain": 1,
+"hem": 1326
+},
+{
+"id": "cargo_relaxed",
+"file": "pants/cargo_relaxed.png",
+"slot": "bot",
+"name": "Relaxed cargo",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "baggy_jeans"
+},
+{
+"id": "carpenter_jeans",
+"file": "pants/carpenter_jeans.png",
+"slot": "bot",
+"name": "Carpenter jeans",
+"rule": "pants",
+"group": "Jeans",
+"tint": "jeanC",
+"back": "baggy_jeans"
+},
+{
+"id": "contour_compression_leggings",
+"file": "pants/contour_compression_leggings.png",
+"slot": "bot",
+"name": "Contour leggings",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "slim_jeans",
+"plain": 1
+},
+{
+"id": "cuffed_boyfriend_jeans",
+"file": "pants/cuffed_boyfriend_jeans.png",
+"slot": "bot",
+"name": "Boyfriend jeans",
+"rule": "pants",
+"group": "Jeans",
+"tint": "jeanC",
+"back": "straight_jeans"
+},
+{
+"id": "distressed_skinny_jeans",
+"file": "pants/distressed_skinny_jeans.png",
+"slot": "bot",
+"name": "Ripped skinny",
+"rule": "pants",
+"group": "Jeans",
+"tint": "jeanC",
+"back": "slim_jeans"
+},
+{
+"id": "drawstring_joggers",
+"file": "pants/drawstring_joggers.png",
+"slot": "bot",
+"name": "Drawstring joggers",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "baggy_jeans",
+"plain": 1,
+"hem": 1326
+},
+{
+"id": "dress_trousers",
+"file": "pants/dress_trousers.png",
+"slot": "bot",
+"name": "Dress trousers",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "straight_jeans"
+},
+{
+"id": "high_waist_flared_jeans",
+"file": "pants/high_waist_flared_jeans.png",
+"slot": "bot",
+"name": "Flared jeans",
+"rule": "pants",
+"group": "Jeans",
+"tint": "jeanC",
+"back": "slim_jeans"
+},
+{
+"id": "piped_track_pants",
+"file": "pants/piped_track_pants.png",
+"slot": "bot",
+"name": "Track pants",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "tapered_jeans"
+},
+{
+"id": "reinforced_hiking_trousers",
+"file": "pants/reinforced_hiking_trousers.png",
+"slot": "bot",
+"name": "Hiking pants",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "tapered_jeans"
+},
+{
+"id": "slim_corduroy_trousers",
+"file": "pants/slim_corduroy_trousers.png",
+"slot": "bot",
+"name": "Corduroys",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "tapered_jeans"
+},
+{
+"id": "wide_leg_palazzo",
+"file": "pants/wide_leg_palazzo.png",
+"slot": "bot",
+"name": "Palazzo",
+"rule": "pants",
+"group": "Pants",
+"tint": "botC",
+"back": "straight_jeans",
+"plain": 1
+},
+{
+"id": "cargo_utility_shorts",
+"file": "shorts/cargo_utility_shorts.png",
+"slot": "bot",
+"name": "Utility cargo",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "chino_shorts",
+"file": "shorts/chino_shorts.png",
+"slot": "bot",
+"name": "Chino shorts",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "cuffed_denim_shorts",
+"file": "shorts/cuffed_denim_shorts.png",
+"slot": "bot",
+"name": "Cuffed denim",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "jeanC",
+"back": "basketball_shorts"
+},
+{
+"id": "distressed_denim_cutoffs",
+"file": "shorts/distressed_denim_cutoffs.png",
+"slot": "bot",
+"name": "Denim cutoffs",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "jeanC",
+"back": "basketball_shorts"
+},
+{
+"id": "drawstring_boardshorts",
+"file": "shorts/drawstring_boardshorts.png",
+"slot": "bot",
+"name": "Board shorts",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "elastic_mesh_training_shorts",
+"file": "shorts/elastic_mesh_training_shorts.png",
+"slot": "bot",
+"name": "Mesh training",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "high_waist_biker_shorts",
+"file": "shorts/high_waist_biker_shorts.png",
+"slot": "bot",
+"name": "Biker shorts",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "compression_shorts",
+"wide": 0.8,
+"hem": 915
+},
+{
+"id": "long_mesh_shorts",
+"file": "shorts/long_mesh_shorts.png",
+"slot": "bot",
+"name": "Long mesh",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "seamed_fitted_shorts",
+"file": "shorts/seamed_fitted_shorts.png",
+"slot": "bot",
+"name": "Seamed fitted",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "compression_shorts",
+"wide": 0.8,
+"hem": 915
+},
+{
+"id": "split_hem_shorts",
+"file": "shorts/split_hem_shorts.png",
+"slot": "bot",
+"name": "Split hem",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "two_in_one_running_shorts",
+"file": "shorts/two_in_one_running_shorts.png",
+"slot": "bot",
+"name": "2-in-1 running",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "utility_hiking_shorts",
+"file": "shorts/utility_hiking_shorts.png",
+"slot": "bot",
+"name": "Hiking shorts",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "a_line_midi_skirt",
+"file": "skirts/a_line_midi_skirt.png",
+"slot": "bot",
+"name": "A-line midi",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "button_front_denim_mini",
+"file": "skirts/button_front_denim_mini.png",
+"slot": "bot",
+"name": "Button denim mini",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "jeanC",
+"back": "denim_mini_skirt",
+"only": "f"
+},
+{
+"id": "handkerchief_skirt",
+"file": "skirts/handkerchief_skirt.png",
+"slot": "bot",
+"name": "Handkerchief",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "layered_ruffle_skirt",
+"file": "skirts/layered_ruffle_skirt.png",
+"slot": "bot",
+"name": "Ruffle",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "midi_pencil_skirt",
+"file": "skirts/midi_pencil_skirt.png",
+"slot": "bot",
+"name": "Pencil",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "pleated_maxi_skirt",
+"file": "skirts/pleated_maxi_skirt.png",
+"slot": "bot",
+"name": "Pleated maxi",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "pleated_tennis_skirt",
+"file": "skirts/pleated_tennis_skirt.png",
+"slot": "bot",
+"name": "Tennis",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "tennis_skort",
+"only": "f"
+},
+{
+"id": "ruched_mini_skirt",
+"file": "skirts/ruched_mini_skirt.png",
+"slot": "bot",
+"name": "Ruched mini",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "side_tie_wrap_skirt",
+"file": "skirts/side_tie_wrap_skirt.png",
+"slot": "bot",
+"name": "Side-tie wrap",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "slit_denim_maxi_skirt",
+"file": "skirts/slit_denim_maxi_skirt.png",
+"slot": "bot",
+"name": "Denim maxi",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "jeanC",
+"back": "mirror",
+"only": "f",
+"soft": 0
+},
+{
+"id": "utility_cargo_midi_skirt",
+"file": "skirts/utility_cargo_midi_skirt.png",
+"slot": "bot",
+"name": "Cargo midi",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "wrap_athletic_skort",
+"file": "skirts/wrap_athletic_skort.png",
+"slot": "bot",
+"name": "Wrap skort",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "mirror",
+"only": "f"
+},
+{
+"id": "basketball_shorts",
+"file": "turnarounds/basketball_shorts_front.png",
+"slot": "bot",
+"name": "Basketball",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "basketball_shorts"
+},
+{
+"id": "compression_shorts",
+"file": "turnarounds/compression_shorts_front.png",
+"slot": "bot",
+"name": "Compression",
+"rule": "shorts",
+"group": "Shorts",
+"tint": "botC",
+"back": "compression_shorts",
+"wide": 0.8,
+"hem": 915
+},
+{
+"id": "denim_mini_skirt",
+"file": "turnarounds/denim_mini_skirt_front.png",
+"slot": "bot",
+"name": "Denim mini",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "jeanC",
+"back": "denim_mini_skirt",
+"only": "f"
+},
+{
+"id": "tennis_skort",
+"file": "turnarounds/tennis_skort_front.png",
+"slot": "bot",
+"name": "Tennis skort",
+"rule": "skirt",
+"group": "Skirts",
+"tint": "botC",
+"back": "tennis_skort",
+"only": "f"
+},
+{
+"id": "ballet_flats",
+"file": "footwear/ballet_flats.png",
+"slot": "shoe",
+"name": "Ballet flats",
+"rule": "shoes",
+"tint": "shoeC",
+"open": [
+0.22,
+0.6,
+0.42
+]
+},
+{
+"id": "canvas_high_tops",
+"file": "footwear/canvas_high_tops.png",
+"slot": "shoe",
+"name": "Canvas high tops",
+"rule": "shoes",
+"tint": "shoeC",
+"tall": 1,
+"keep": "white"
+},
+{
+"id": "canvas_low_tops",
+"file": "footwear/canvas_low_tops.png",
+"slot": "shoe",
+"name": "Canvas low tops",
+"rule": "shoes",
+"tint": "shoeC",
+"keep": "white"
+},
+{
+"id": "chelsea_ankle_boots",
+"file": "footwear/chelsea_ankle_boots.png",
+"slot": "shoe",
+"name": "Chelsea boots",
+"rule": "shoes",
+"tint": "shoeC",
+"tall": 1
+},
+{
+"id": "chunky_streetwear_sneakers",
+"file": "footwear/chunky_streetwear_sneakers.png",
+"slot": "shoe",
+"name": "Chunky sneakers",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "court_tennis_shoes",
+"file": "footwear/court_tennis_shoes.png",
+"slot": "shoe",
+"name": "Court shoes",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "cross_training_sneakers",
+"file": "footwear/cross_training_sneakers.png",
+"slot": "shoe",
+"name": "Cross trainers",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "cushioned_running_sneakers",
+"file": "footwear/cushioned_running_sneakers.png",
+"slot": "shoe",
+"name": "Cushioned runners",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "dress_brogues",
+"file": "footwear/dress_brogues.png",
+"slot": "shoe",
+"name": "Dress brogues",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "flat_powerlifting_shoes",
+"file": "footwear/flat_powerlifting_shoes.png",
+"slot": "shoe",
+"name": "Powerlifting flats",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "hiking_boots",
+"file": "footwear/hiking_boots.png",
+"slot": "shoe",
+"name": "Hiking boots",
+"rule": "shoes",
+"tint": "shoeC",
+"tall": 1
+},
+{
+"id": "indoor_soccer_shoes",
+"file": "footwear/indoor_soccer_shoes.png",
+"slot": "shoe",
+"name": "Indoor soccer",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "olympic_lifting_shoes",
+"file": "footwear/olympic_lifting_shoes.png",
+"slot": "shoe",
+"name": "Olympic lifters",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "platform_sneakers",
+"file": "footwear/platform_sneakers.png",
+"slot": "shoe",
+"name": "Platform sneakers",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "retro_suede_runners",
+"file": "footwear/retro_suede_runners.png",
+"slot": "shoe",
+"name": "Suede runners",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "slip_on_knit_trainers",
+"file": "footwear/slip_on_knit_trainers.png",
+"slot": "shoe",
+"name": "Knit slip-ons",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "slip_on_loafers",
+"file": "footwear/slip_on_loafers.png",
+"slot": "shoe",
+"name": "Loafers",
+"rule": "shoes",
+"tint": "shoeC",
+"open": [
+0.12,
+0.56,
+0.22
+]
+},
+{
+"id": "trail_running_sneakers",
+"file": "footwear/trail_running_sneakers.png",
+"slot": "shoe",
+"name": "Trail runners",
+"rule": "shoes",
+"tint": "shoeC"
+},
+{
+"id": "cropped_pullover_hoodie",
+"file": "tops/cropped_pullover_hoodie.png",
+"slot": "top",
+"name": "Cropped hoodie",
+"rule": "top",
+"tint": "topC",
+"cx": 248,
+"use": "sl",
+"plus": "hood",
+"src": {
+"NS": [
+143,
+92
+],
+"HS": [
+163,
+42
+],
+"HT": [
+248,
+12
+],
+"S": [
+100,
+118
+],
+"A1": [
+78,
+165
+],
+"E": [
+45,
+255
+],
+"F": [
+22,
+330
+],
+"CO": [
+20,
+435
+],
+"CI": [
+72,
+450
+],
+"EI": [
+135,
+285
+],
+"AP": [
+142,
+190
+],
+"W": [
+160,
+288
+],
+"H": [
+165,
+320
+],
+"HC": [
+248,
+328
+],
+"NC": [
+248,
+112
+]
+},
+"hole": [
+[
+172,
+60
+],
+[
+200,
+78
+],
+[
+230,
+97
+],
+[
+248,
+106
+],
+[
+266,
+97
+],
+[
+296,
+78
+],
+[
+324,
+60
+],
+[
+330,
+-30
+],
+[
+166,
+-30
+]
+]
+},
+{
+"id": "fitted_long_sleeve_top",
+"file": "tops/fitted_long_sleeve_top.png",
+"slot": "top",
+"name": "Long sleeve",
+"rule": "top",
+"tint": "topC",
+"cx": 242,
+"use": "sl",
+"src": {
+"NS": [
+190,
+20
+],
+"S": [
+115,
+52
+],
+"A1": [
+84,
+100
+],
+"E": [
+57,
+245
+],
+"F": [
+33,
+330
+],
+"CO": [
+13,
+420
+],
+"CI": [
+50,
+430
+],
+"EI": [
+103,
+262
+],
+"AP": [
+140,
+150
+],
+"W": [
+162,
+245
+],
+"H": [
+127,
+360
+],
+"HC": [
+242,
+385
+],
+"NC": [
+242,
+48
+]
+},
+"hole": [
+[
+192,
+10
+],
+[
+196,
+24
+],
+[
+207,
+36
+],
+[
+242,
+46
+],
+[
+277,
+36
+],
+[
+289,
+24
+],
+[
+293,
+10
+],
+[
+293,
+-30
+],
+[
+192,
+-30
+]
+]
+},
+{
+"id": "oversized_tee",
+"file": "tops/oversized_tee.png",
+"slot": "top",
+"name": "Oversized tee",
+"rule": "top",
+"tint": "topC",
+"cx": 227,
+"use": "ss",
+"src": {
+"NS": [
+178,
+16
+],
+"S": [
+112,
+50
+],
+"A1": [
+72,
+110
+],
+"SO": [
+13,
+214
+],
+"SI": [
+102,
+272
+],
+"AP": [
+123,
+165
+],
+"W": [
+113,
+300
+],
+"H": [
+97,
+428
+],
+"HC": [
+227,
+438
+],
+"NC": [
+227,
+50
+]
+},
+"hole": [
+[
+182,
+10
+],
+[
+186,
+22
+],
+[
+198,
+36
+],
+[
+227,
+42
+],
+[
+257,
+36
+],
+[
+269,
+22
+],
+[
+273,
+10
+],
+[
+273,
+-30
+],
+[
+182,
+-30
+]
+]
+},
+{
+"id": "racerback_workout_tank",
+"file": "tops/racerback_workout_tank.png",
+"slot": "top",
+"name": "Racerback",
+"rule": "top",
+"tint": "topC",
+"cx": 144,
+"use": "tk",
+"src": {
+"TO": [
+55,
+28
+],
+"TI": [
+80,
+15
+],
+"AM": [
+51,
+90
+],
+"AP": [
+30,
+165
+],
+"W": [
+58,
+280
+],
+"H": [
+14,
+420
+],
+"HC": [
+144,
+446
+],
+"NC": [
+144,
+133
+]
+},
+"hole": [
+[
+80,
+8
+],
+[
+84,
+45
+],
+[
+96,
+96
+],
+[
+114,
+126
+],
+[
+144,
+139
+],
+[
+174,
+126
+],
+[
+192,
+96
+],
+[
+204,
+45
+],
+[
+208,
+8
+],
+[
+208,
+-30
+],
+[
+80,
+-30
+]
+]
+},
+{
+"id": "sports_crop_tank",
+"file": "tops/sports_crop_tank.png",
+"slot": "top",
+"name": "Sports crop",
+"rule": "top",
+"tint": "topC",
+"cx": 155,
+"use": "tk",
+"plus": "crop",
+"src": {
+"TO": [
+50,
+30
+],
+"TI": [
+85,
+15
+],
+"AM": [
+46,
+100
+],
+"AP": [
+13,
+180
+],
+"B": [
+39,
+268
+],
+"H": [
+48,
+298
+],
+"HC": [
+155,
+303
+],
+"NC": [
+155,
+108
+]
+},
+"hole": [
+[
+84,
+8
+],
+[
+88,
+40
+],
+[
+104,
+80
+],
+[
+126,
+98
+],
+[
+155,
+103
+],
+[
+184,
+98
+],
+[
+206,
+80
+],
+[
+222,
+40
+],
+[
+226,
+8
+],
+[
+226,
+-30
+],
+[
+84,
+-30
+]
+]
+},
+{
+"id": "zip_up_track_jacket",
+"file": "tops/zip_up_track_jacket.png",
+"slot": "top",
+"name": "Track jacket",
+"rule": "top",
+"tint": "topC",
+"cx": 243,
+"use": "sl",
+"src": {
+"NS": [
+186,
+60
+],
+"S": [
+120,
+82
+],
+"A1": [
+88,
+140
+],
+"E": [
+57,
+250
+],
+"F": [
+30,
+340
+],
+"CO": [
+13,
+445
+],
+"CI": [
+56,
+455
+],
+"EI": [
+110,
+270
+],
+"AP": [
+143,
+172
+],
+"W": [
+163,
+280
+],
+"H": [
+124,
+405
+],
+"HC": [
+243,
+420
+],
+"NC": [
+243,
+86
+]
+},
+"hole": [
+[
+197,
+10
+],
+[
+198,
+26
+],
+[
+212,
+42
+],
+[
+243,
+48
+],
+[
+274,
+42
+],
+[
+289,
+26
+],
+[
+291,
+10
+],
+[
+291,
+-40
+],
+[
+197,
+-40
+]
+]
+},
+{
+"id": "short_faux_hawk",
+"file": "hair_male/short_faux_hawk.png",
+"slot": "hair",
+"name": "Faux hawk",
+"rule": "hair",
+"tint": "hairC",
+"only": "m",
+"width": 206,
+"turn": "short",
+"line": 80
+},
+{
+"id": "shoulder_length_layered_hair",
+"file": "hair_male/shoulder_length_layered_hair.png",
+"slot": "hair",
+"name": "Shoulder length",
+"rule": "hair",
+"tint": "hairC",
+"only": "m",
+"width": 246,
+"turn": "long"
+},
+{
+"id": "slicked_back_undercut",
+"file": "hair_male/slicked_back_undercut.png",
+"slot": "hair",
+"name": "Slicked back",
+"rule": "hair",
+"tint": "hairC",
+"only": "m",
+"width": 206,
+"turn": "short"
+},
+{
+"id": "textured_crew_cut",
+"file": "hair_male/textured_crew_cut.png",
+"slot": "hair",
+"name": "Crew cut",
+"rule": "hair",
+"tint": "hairC",
+"only": "m",
+"width": 202,
+"turn": "short",
+"stub": 1
+},
+{
+"id": "tight_afro",
+"file": "hair_male/tight_afro.png",
+"slot": "hair",
+"name": "Tight afro",
+"rule": "hair",
+"tint": "hairC",
+"only": "m",
+"width": 244,
+"turn": "round",
+"coil": 1
+},
+{
+"id": "wavy_side_sweep",
+"file": "hair_male/wavy_side_sweep.png",
+"slot": "hair",
+"name": "Wavy side sweep",
+"rule": "hair",
+"tint": "hairC",
+"only": "m",
+"width": 226,
+"turn": "short",
+"line": 82,
+"mid": 0.52
+},
+{
+"id": "braided_crown_updo",
+"file": "hair_female/braided_crown_updo.png",
+"slot": "hair",
+"name": "Braided crown",
+"rule": "hair",
+"tint": "hairC",
+"only": "f",
+"width": 206,
+"turn": "short"
+},
+{
+"id": "double_space_buns",
+"file": "hair_female/double_space_buns.png",
+"slot": "hair",
+"name": "Space buns",
+"rule": "hair",
+"tint": "hairC",
+"only": "f",
+"width": 252,
+"turn": "buns"
+},
+{
+"id": "high_curly_ponytail",
+"file": "hair_female/high_curly_ponytail.png",
+"slot": "hair",
+"name": "Curly ponytail",
+"rule": "hair",
+"tint": "hairC",
+"only": "f",
+"width": 232,
+"turn": "pony",
+"mid": 0.47,
+"coil": 1
+},
+{
+"id": "layered_wolf_cut",
+"file": "hair_female/layered_wolf_cut.png",
+"slot": "hair",
+"name": "Wolf cut",
+"rule": "hair",
+"tint": "hairC",
+"only": "f",
+"width": 238,
+"turn": "long"
+},
+{
+"id": "long_beach_waves",
+"file": "hair_female/long_beach_waves.png",
+"slot": "hair",
+"name": "Beach waves",
+"rule": "hair",
+"tint": "hairC",
+"only": "f",
+"width": 246,
+"turn": "long"
+},
+{
+"id": "side_swept_pixie",
+"file": "hair_female/side_swept_pixie.png",
+"slot": "hair",
+"name": "Side pixie",
+"rule": "hair",
+"tint": "hairC",
+"only": "f",
+"width": 214,
+"turn": "short",
+"line": 112,
+"mid": 0.5
+},
+{
+"id": "almond_hazel_eyes",
+"file": "eyes/almond_hazel_eyes.png",
+"slot": "eyes",
+"name": "Almond hazel",
+"rule": "eyes"
+},
+{
+"id": "amber_eyes",
+"file": "eyes/amber_eyes.png",
+"slot": "eyes",
+"name": "Amber",
+"rule": "eyes"
+},
+{
+"id": "deep_set_charcoal_eyes",
+"file": "eyes/deep_set_charcoal_eyes.png",
+"slot": "eyes",
+"name": "Deep set charcoal",
+"rule": "eyes"
+},
+{
+"id": "downturned_green_eyes",
+"file": "eyes/downturned_green_eyes.png",
+"slot": "eyes",
+"name": "Downturned green",
+"rule": "eyes"
+},
+{
+"id": "hooded_gray_eyes",
+"file": "eyes/hooded_gray_eyes.png",
+"slot": "eyes",
+"name": "Hooded gray",
+"rule": "eyes"
+},
+{
+"id": "large_bright_blue_eyes",
+"file": "eyes/large_bright_blue_eyes.png",
+"slot": "eyes",
+"name": "Large bright blue",
+"rule": "eyes"
+},
+{
+"id": "narrow_dark_brown_eyes",
+"file": "eyes/narrow_dark_brown_eyes.png",
+"slot": "eyes",
+"name": "Narrow dark brown",
+"rule": "eyes"
+},
+{
+"id": "round_brown_eyes",
+"file": "eyes/round_brown_eyes.png",
+"slot": "eyes",
+"name": "Round brown",
+"rule": "eyes"
+},
+{
+"id": "upturned_blue_eyes",
+"file": "eyes/upturned_blue_eyes.png",
+"slot": "eyes",
+"name": "Upturned blue",
+"rule": "eyes"
+},
+{
+"id": "asymmetric_smirk",
+"file": "mouths/asymmetric_smirk.png",
+"slot": "lips",
+"name": "Asymmetric smirk",
+"rule": "mouth"
+},
+{
+"id": "broad_toothy_grin",
+"file": "mouths/broad_toothy_grin.png",
+"slot": "lips",
+"name": "Broad toothy grin",
+"rule": "mouth"
+},
+{
+"id": "cupids_bow_lips",
+"file": "mouths/cupids_bow_lips.png",
+"slot": "lips",
+"name": "Cupids bow lips",
+"rule": "mouth"
+},
+{
+"id": "determined_closed_mouth",
+"file": "mouths/determined_closed_mouth.png",
+"slot": "lips",
+"name": "Determined closed",
+"rule": "mouth"
+},
+{
+"id": "full_neutral_lips",
+"file": "mouths/full_neutral_lips.png",
+"slot": "lips",
+"name": "Full neutral lips",
+"rule": "mouth"
+},
+{
+"id": "relaxed_open_mouth",
+"file": "mouths/relaxed_open_mouth.png",
+"slot": "lips",
+"name": "Relaxed open",
+"rule": "mouth"
+},
+{
+"id": "small_friendly_smile",
+"file": "mouths/small_friendly_smile.png",
+"slot": "lips",
+"name": "Small friendly smile",
+"rule": "mouth"
+},
+{
+"id": "subtle_pout",
+"file": "mouths/subtle_pout.png",
+"slot": "lips",
+"name": "Subtle pout",
+"rule": "mouth"
+},
+{
+"id": "thin_neutral_lips",
+"file": "mouths/thin_neutral_lips.png",
+"slot": "lips",
+"name": "Thin neutral lips",
+"rule": "mouth"
+},
+{
+"id": "curled_wispy_lashes",
+"file": "eyelashes/curled_wispy_lashes.png",
+"slot": "lash",
+"name": "Curled wispy",
+"rule": "lashes"
+},
+{
+"id": "doll_eye_lashes",
+"file": "eyelashes/doll_eye_lashes.png",
+"slot": "lash",
+"name": "Doll eye",
+"rule": "lashes"
+},
+{
+"id": "dramatic_full_lashes",
+"file": "eyelashes/dramatic_full_lashes.png",
+"slot": "lash",
+"name": "Dramatic full",
+"rule": "lashes"
+},
+{
+"id": "feathered_lashes",
+"file": "eyelashes/feathered_lashes.png",
+"slot": "lash",
+"name": "Feathered",
+"rule": "lashes"
+},
+{
+"id": "long_cat_eye_lashes",
+"file": "eyelashes/long_cat_eye_lashes.png",
+"slot": "lash",
+"name": "Long cat eye",
+"rule": "lashes"
+},
+{
+"id": "natural_sparse_lashes",
+"file": "eyelashes/natural_sparse_lashes.png",
+"slot": "lash",
+"name": "Natural sparse",
+"rule": "lashes"
+},
+{
+"id": "short_dense_lashes",
+"file": "eyelashes/short_dense_lashes.png",
+"slot": "lash",
+"name": "Short dense",
+"rule": "lashes"
+},
+{
+"id": "spiky_manga_lashes",
+"file": "eyelashes/spiky_manga_lashes.png",
+"slot": "lash",
+"name": "Spiky manga",
+"rule": "lashes"
+},
+{
+"id": "subtle_outer_corner_lashes",
+"file": "eyelashes/subtle_outer_corner_lashes.png",
+"slot": "lash",
+"name": "Subtle outer corner",
+"rule": "lashes"
+},
+{
+"id": "blue_sapphire_studs",
+"file": "earrings/blue_sapphire_studs.png",
+"slot": "ear",
+"name": "Blue sapphire studs",
+"rule": "earrings",
+"width": 9,
+"hang": 0
+},
+{
+"id": "chain_threaders",
+"file": "earrings/chain_threaders.png",
+"slot": "ear",
+"name": "Chain threaders",
+"rule": "earrings",
+"width": 9,
+"hang": 1
+},
+{
+"id": "crystal_lined_hoops",
+"file": "earrings/crystal_lined_hoops.png",
+"slot": "ear",
+"name": "Crystal lined hoops",
+"rule": "earrings",
+"width": 12,
+"hang": 1
+},
+{
+"id": "gold_ball_studs",
+"file": "earrings/gold_ball_studs.png",
+"slot": "ear",
+"name": "Gold ball studs",
+"rule": "earrings",
+"width": 9,
+"hang": 0
+},
+{
+"id": "large_silver_hoops",
+"file": "earrings/large_silver_hoops.png",
+"slot": "ear",
+"name": "Large silver hoops",
+"rule": "earrings",
+"width": 27,
+"hang": 1
+},
+{
+"id": "medium_gold_hoops",
+"file": "earrings/medium_gold_hoops.png",
+"slot": "ear",
+"name": "Medium gold hoops",
+"rule": "earrings",
+"width": 19,
+"hang": 1
+},
+{
+"id": "pear_diamond_studs",
+"file": "earrings/pear_diamond_studs.png",
+"slot": "ear",
+"name": "Pear diamond studs",
+"rule": "earrings",
+"width": 9,
+"hang": 0
+},
+{
+"id": "pearl_studs",
+"file": "earrings/pearl_studs.png",
+"slot": "ear",
+"name": "Pearl studs",
+"rule": "earrings",
+"width": 9,
+"hang": 0
+},
+{
+"id": "princess_diamond_studs",
+"file": "earrings/princess_diamond_studs.png",
+"slot": "ear",
+"name": "Princess diamond studs",
+"rule": "earrings",
+"width": 9,
+"hang": 0
+},
+{
+"id": "round_diamond_studs",
+"file": "earrings/round_diamond_studs.png",
+"slot": "ear",
+"name": "Round diamond studs",
+"rule": "earrings",
+"width": 9,
+"hang": 0
+},
+{
+"id": "silver_huggie_hoops",
+"file": "earrings/silver_huggie_hoops.png",
+"slot": "ear",
+"name": "Silver huggie hoops",
+"rule": "earrings",
+"width": 10,
+"hang": 1
+},
+{
+"id": "small_silver_hoops",
+"file": "earrings/small_silver_hoops.png",
+"slot": "ear",
+"name": "Small silver hoops",
+"rule": "earrings",
+"width": 14,
+"hang": 1
+},
+{
+"id": "star_diamond_studs",
+"file": "earrings/star_diamond_studs.png",
+"slot": "ear",
+"name": "Star diamond studs",
+"rule": "earrings",
+"width": 9,
+"hang": 0
+},
+{
+"id": "teardrop_crystal_drops",
+"file": "earrings/teardrop_crystal_drops.png",
+"slot": "ear",
+"name": "Teardrop crystal drops",
+"rule": "earrings",
+"width": 11,
+"hang": 1
+},
+{
+"id": "triangle_drops",
+"file": "earrings/triangle_drops.png",
+"slot": "ear",
+"name": "Triangle drops",
+"rule": "earrings",
+"width": 11,
+"hang": 1
+},
+{
+"id": "black_mesh_analog_watch",
+"file": "watches/black_mesh_analog_watch.png",
+"slot": "watch",
+"name": "Black mesh analog",
+"rule": "watch"
+},
+{
+"id": "black_rectangular_smartwatch",
+"file": "watches/black_rectangular_smartwatch.png",
+"slot": "watch",
+"name": "Black rectangular smartwatch",
+"rule": "watch"
+},
+{
+"id": "brown_leather_chronograph",
+"file": "watches/brown_leather_chronograph.png",
+"slot": "watch",
+"name": "Brown leather chronograph",
+"rule": "watch"
+},
+{
+"id": "classic_leather_dress_watch",
+"file": "watches/classic_leather_dress_watch.png",
+"slot": "watch",
+"name": "Classic leather dress",
+"rule": "watch"
+},
+{
+"id": "gold_link_watch",
+"file": "watches/gold_link_watch.png",
+"slot": "watch",
+"name": "Gold link",
+"rule": "watch"
+},
+{
+"id": "leather_chronograph",
+"file": "watches/leather_chronograph.png",
+"slot": "watch",
+"name": "Leather chronograph",
+"rule": "watch"
+},
+{
+"id": "resin_dive_watch",
+"file": "watches/resin_dive_watch.png",
+"slot": "watch",
+"name": "Resin dive",
+"rule": "watch"
+},
+{
+"id": "rose_gold_analog_watch",
+"file": "watches/rose_gold_analog_watch.png",
+"slot": "watch",
+"name": "Rose gold analog",
+"rule": "watch"
+},
+{
+"id": "round_fitness_tracker",
+"file": "watches/round_fitness_tracker.png",
+"slot": "watch",
+"name": "Round fitness tracker",
+"rule": "watch"
+},
+{
+"id": "rugged_compass_watch",
+"file": "watches/rugged_compass_watch.png",
+"slot": "watch",
+"name": "Rugged compass",
+"rule": "watch"
+},
+{
+"id": "rugged_digital_sport_watch",
+"file": "watches/rugged_digital_sport_watch.png",
+"slot": "watch",
+"name": "Rugged digital sport",
+"rule": "watch"
+},
+{
+"id": "silver_link_watch",
+"file": "watches/silver_link_watch.png",
+"slot": "watch",
+"name": "Silver link",
+"rule": "watch"
+},
+{
+"id": "silver_mesh_watch",
+"file": "watches/silver_mesh_watch.png",
+"slot": "watch",
+"name": "Silver mesh",
+"rule": "watch"
+},
+{
+"id": "vintage_rectangular_digital_watch",
+"file": "watches/vintage_rectangular_digital_watch.png",
+"slot": "watch",
+"name": "Vintage rectangular digital",
+"rule": "watch"
+},
+{
+"id": "white_sport_smartwatch",
+"file": "watches/white_sport_smartwatch.png",
+"slot": "watch",
+"name": "White sport smartwatch",
+"rule": "watch"
+},
+{
+"id": "classic_fingerless_gloves",
+"file": "lifting_gloves/classic_fingerless_gloves.png",
+"slot": "glove",
+"name": "Classic fingerless",
+"rule": "gloves",
+"tint": "gloveC",
+"full": 0,
+"cuff": 8,
+"web": 0
+},
+{
+"id": "full_finger_training_gloves",
+"file": "lifting_gloves/full_finger_training_gloves.png",
+"slot": "glove",
+"name": "Full finger training",
+"rule": "gloves",
+"tint": "gloveC",
+"full": 1,
+"cuff": 8,
+"web": 0
+},
+{
+"id": "heavy_duty_full_gloves",
+"file": "lifting_gloves/heavy_duty_full_gloves.png",
+"slot": "glove",
+"name": "Heavy duty full",
+"rule": "gloves",
+"tint": "gloveC",
+"full": 1,
+"cuff": 24,
+"web": 0
+},
+{
+"id": "long_wrist_wrap_gloves",
+"file": "lifting_gloves/long_wrist_wrap_gloves.png",
+"slot": "glove",
+"name": "Long wrist wrap",
+"rule": "gloves",
+"tint": "gloveC",
+"full": 0,
+"cuff": 46,
+"web": 0
+},
+{
+"id": "open_back_lifting_grips",
+"file": "lifting_gloves/open_back_lifting_grips.png",
+"slot": "glove",
+"name": "Open back lifting grips",
+"rule": "gloves",
+"tint": "gloveC",
+"full": 0,
+"cuff": 8,
+"web": 1
+},
+{
+"id": "ventilated_padded_gloves",
+"file": "lifting_gloves/ventilated_padded_gloves.png",
+"slot": "glove",
+"name": "Ventilated padded",
+"rule": "gloves",
+"tint": "gloveC",
+"full": 0,
+"cuff": 8,
+"web": 0
+},
+{
+"id": "gold_chain_necklace",
+"file": "jewelry_and_misc/gold_chain_necklace.png",
+"slot": "neck",
+"name": "Gold chain",
+"rule": "necklace",
+"width": [
+122,
+100
+],
+"y": [
+262,
+280
+],
+"deep": 62
+},
+{
+"id": "silver_chain_necklace",
+"file": "jewelry_and_misc/silver_chain_necklace.png",
+"slot": "neck",
+"name": "Silver chain",
+"rule": "necklace",
+"width": [
+122,
+100
+],
+"y": [
+262,
+280
+],
+"deep": 62
+},
+{
+"id": "pendant_necklace",
+"file": "jewelry_and_misc/pendant_necklace.png",
+"slot": "neck",
+"name": "Pendant",
+"rule": "necklace",
+"width": [
+108,
+90
+],
+"y": [
+268,
+286
+],
+"deep": 22
+},
+{
+"id": "beaded_bracelet",
+"file": "jewelry_and_misc/beaded_bracelet.png",
+"slot": "wrist",
+"name": "Beads",
+"rule": "bracelet"
+},
+{
+"id": "silicone_fitness_wristband",
+"file": "jewelry_and_misc/silicone_fitness_wristband.png",
+"slot": "wrist",
+"name": "Fitness band",
+"rule": "bracelet",
+"tint": "bandC"
+},
+{
+"id": "silver_cuff_bracelet",
+"file": "jewelry_and_misc/silver_cuff_bracelet.png",
+"slot": "wrist",
+"name": "Silver cuff",
+"rule": "bracelet"
+},
+{
+"id": "gemstone_ring",
+"file": "jewelry_and_misc/gemstone_ring.png",
+"slot": "ring",
+"name": "Gemstone ring",
+"rule": "ring"
+},
+{
+"id": "silver_wedding_band",
+"file": "jewelry_and_misc/silver_wedding_band.png",
+"slot": "ring",
+"name": "Silver band",
+"rule": "ring"
+},
+{
+"id": "sweat_headband",
+"file": "jewelry_and_misc/sweat_headband.png",
+"slot": "band",
+"name": "Sweatband",
+"rule": "headband",
+"tint": "bandC"
+}
+]

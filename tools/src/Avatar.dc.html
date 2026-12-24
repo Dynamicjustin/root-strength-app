@@ -28,7 +28,7 @@ class Component extends DCLogic {
   renderVals() {
     return {
       backHref: window.RS_S && window.RS_S.nav('newAvatar') === '1' ? 'Path.dc.html' : 'Stats.dc.html',
-      save: () => { const b = document.querySelector('#app rs-avatar-builder'); if (!b) return; try { window.localStorage.setItem('rootStrength.avatar', JSON.stringify(b.value)); } catch (e) {} const S = window.RS_S; if (S && S.me()) { S.keep(); S.setPath('avatar'); S.nav('newAvatar', ''); } }
+      save: () => { const b = document.querySelector('#app rs-avatar-builder'); if (!b) return; try { window.localStorage.setItem('rootStrength.avatar', JSON.stringify(b.value)); } catch (e) {} const S = window.RS_S; if (S && S.me()) { S.keep(); if (window.RS_BODY) window.RS_BODY.edited(); S.setPath('avatar'); S.nav('newAvatar', ''); } }
     };
   }
 }
