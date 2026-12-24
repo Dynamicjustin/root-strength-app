@@ -99,7 +99,7 @@ class Show{
  start(){if(!this.on&&!still()){this.on=true;requestAnimationFrame(this.tick)}}
  stop(){this.on=false}
  async set(s,v,w,h,busy,save){const me=++this.job;this.v=v;this.w=w;this.h=h;busy&&busy(true);const a=await full(s,v,false,save);if(me!=this.job)return;this.A=a;this.B=null;this.size();this.frame(performance.now(),true);busy&&busy(false);const b=await full(s,v,true,save);if(me==this.job)this.B=b}
- size(){const {w,h,v,A,cv}=this;if(!A)return;const W=A.width,H=A.height,k=this.k=v=='h'?Math.max(w/W,Math.min((h-8)/H,w/W*1.12)):(h-18)/H,dp=Math.min(3,devicePixelRatio||1);this.top=v=='h'?Math.max(0,h-H*k-8)+(h-8<H*k?8:0):4;this.cw=W*k;cv.width=Math.round(w*dp);cv.height=Math.round(h*dp);cv.style.width=w+'px';cv.style.height=h+'px';this.dp=dp}
+ size(){const {w,h,v,A,cv}=this;if(!A)return;const W=A.width,H=A.height,wide=this.wide=v=='h'&&w/h>1.3,k=this.k=wide?(h-8)/H*1.06:v=='h'?Math.max(w/W,Math.min((h-8)/H,w/W*1.12)):(h-18)/H,dp=Math.min(3,devicePixelRatio||1);this.top=v=='h'?Math.max(0,h-H*k-8)+(h-8<H*k?8:0):4;this.cw=W*k;cv.width=Math.round(w*dp);cv.height=Math.round(h*dp);cv.style.width=w+'px';cv.style.height=h+'px';this.dp=dp}
  frame(t,once){const {A,cv,dp}=this;if(!A||!once&&document.hidden)return;const g=cv.getContext('2d'),W=A.width,H=A.height,hd=this.v=='h',k=this.k*dp,x0=(cv.width-W*k)/2,F=hd?3:1,c0=hd?900:300,w=hd?330:130;let y0=this.top*dp,shut=false,sq=1;
   if(t>this.nb&&this.B){shut=true;if(t>this.nb+130)this.nb=t+(Math.random()<.18?190:2200+Math.random()*3200)}
   if(this.hop&&!still()){const p=(t/900)%1,j=p<.62?Math.sin(p/.62*Math.PI):0;y0-=j*(hd?10:16)*dp;sq=p>.62&&p<.8?1-.018*Math.sin((p-.62)/.18*Math.PI):1}
@@ -107,7 +107,8 @@ class Show{
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingQuality='high';if(sq!=1){const fy=y0+H*k;g.setTransform(1,0,0,sq,0,fy*(1-sq))}
   const eb=Math.max(0,Math.floor(-y0)),ee=Math.min(Math.ceil(H*k),Math.ceil(cv.height-y0)+20);
   if(b<.004)g.drawImage(A,x0,y0,W*k,H*k);else{const q=Math.max(4,Math.round(H*k/110)),Y0=Math.round(y0);for(let y=eb;y<ee;y+=q){const y2=y+q,f=v=>Math.min(H,Math.max(0,v/k-sh(v/k))),a=f(y),z=f(y2),s=1+.0085*b*Math.exp(-((((y+y2)/2/k-c0-w*.35)/w)**2)),dw=W*k*s;if(z>a)g.drawImage(A,0,a,W,z-a,x0+(W*k-dw)/2,Y0+y,dw,q)}}
-  if(shut)g.drawImage(this.B,x0+this.B.x*k,y0+(this.B.y-up)*k,this.B.width*k,this.B.height*k)}
+  if(shut)g.drawImage(this.B,x0+this.B.x*k,y0+(this.B.y-up)*k,this.B.width*k,this.B.height*k);
+  if(this.wide){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';const e=g.createLinearGradient(x0,0,x0+W*k,0);e.addColorStop(0,'transparent');e.addColorStop(.12,'#000');e.addColorStop(.88,'#000');e.addColorStop(1,'transparent');g.fillStyle=e;g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over'}}
 }
 const read=()=>{try{return JSON.parse(localStorage.getItem('rootStrength.avatar')||'null')}catch(e){return null}};
 class Fig extends HTMLElement{
