@@ -140,7 +140,7 @@
     [['Sample', 'Oakley', 'guardian', 0, 740, 2, true], ['Sample', 'Riley', 'avatar', null, 2480, 5, true], ['Sample', 'Frost', 'guardian', 4, 1310, 0, false]].forEach(function (s, i) {
       if (byUser('sample' + (i + 1))) return; var m = blank(s[0], s[1], 'sample' + (i + 1)); m.sample = true; m.path = s[2]; m.points = s[4]; m.tokens = s[5]; m.paid = s[6]; m.plan = 'Sample plan'; m.workouts = 6 + i * 5; m.joined = new Date(Date.now() - (20 + i * 31) * 864e5).toISOString();
       m.days = Array.apply(null, Array(8 + i * 6)).map(function (_, k) { return day(Date.now() - k * 2 * 864e5); }); if (s[3] != null) m.guardian = { v: 3, sp: s[3], name: s[1], lvl: 0, form: 0, auto: 1 };
-      if (s[2] === 'avatar') m.avatar = { frame: 'fem', skin: '#DDB088', face: 'oval', eyeShape: 'almond', eyeColor: '#5A3520', nose: 'button', lips: 'medium', brows: 'arched', mouth: 'smile', beard: 'none', freckles: false, ageLines: false, hairStyle: 'ponytail', hair: '#3B2416', build: 'athletic', outfit: 'tank', top: '#E0361C', headwear: 'snapback', hatColor: '#1E1F24', glasses: 'none', earrings: 'goldhoop', necklace: 'none', watch: 'smart', gloves: 'none', shoeStyle: 'runner', backdrop: 'ember', bottoms: 'baggy', bottomColor: '#3B5A86', shoes: '#F2F0EC', bust: 'medium' };
+      if (s[2] === 'avatar') m.avatar = { v: 2, g: 'f', face: 'face3', skin: '#DDB088', eye: '#5A3520', hair: 'ponytail', hairC: '#3B2416', build: 'athletic', top: 'tank', topC: '#E0361C', bot: 'leggings', botC: '#1E1F24', shoe: 'runner', shoeC: '#F2F0EC', lips: 'smile' };
       put(m);
     });
   }

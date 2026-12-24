@@ -47,7 +47,7 @@ input{font:600 17px Inter,system-ui,sans-serif}
 <span style="display: flex; flex-direction: column"><a href="Guardian.dc.html" style="align-self: flex-start; min-height: 40px; display: flex; align-items: center; color: {{ gCol }}; font-weight: 800; font-size: 14px; text-decoration: none">Open Guardian ›</a><a href="Guardians.dc.html" style="align-self: flex-start; min-height: 40px; display: flex; align-items: center; color: #D4D8DF; font-weight: 700; font-size: 13px; text-decoration: none">How Guardians work ›</a></span>
 </div>
 </section></sc-if>
-<sc-if value="{{ showA }}"><section aria-label="My avatar" style="position: relative; margin: 0 20px 12px; height: 300px; border-radius: 20px; background: radial-gradient(ellipse 70% 70% at 40% 62%, rgba(255,90,54,0.35), rgba(0,0,0,0) 70%), #121317; border: 1px solid #2A2C33; display: flex; align-items: flex-end; overflow: hidden; flex-shrink: 0">
+<sc-if value="{{ showA }}"><section aria-label="My avatar" style="position: relative; margin: 0 20px 12px; height: 300px; border-radius: 20px; background: {{ avBg }}; border: 1px solid #2A2C33; display: flex; align-items: flex-end; overflow: hidden; flex-shrink: 0">
 <button type="button" onClick="{{ toggleZoom }}" aria-label="{{ zoomLabel }}" aria-pressed="{{ zoomOn }}" style="position: absolute; top: 12px; left: 12px; z-index: 1; width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2A2C33; background: rgba(8,9,11,0.75); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4M8 11h6"></path><sc-if value="{{ zoomedOut }}" hint-placeholder-val="{{ true }}"><path d="M11 8v6"></path></sc-if></svg></button>
 <div style="flex: 1; display: flex; justify-content: center; align-items: flex-end; perspective: 700px">
 <div class="{{ spinCls }}" style="transform-style: preserve-3d">
@@ -105,7 +105,7 @@ function rsMe() {
   return { first: 'Pam', full: 'Pam Wasilka', since: 'Oct 2026', sample: true };
 }
 class Component extends DCLogic {
-  constructor(p) { super(p); this.auraCv = (el) => { if (!el || el.__aura || !window.RS_G) return; el.__aura = true; this.stopAura = window.RS_G.aura(el, () => { const g = window.RS_G.load(); return { form: g ? g.form : 0, color: window.RS_G.color(g) }; }, { rx: 0.34, ry: 0.44, cy: 0.5, scale: 0.75, soft: true }); }; this.fxCv = (el) => { if (!el || el.__fx || !window.RS_G) return; el.__fx = true; this.stopFx = window.RS_G.poseFx(el, el.parentNode.querySelector('img'), () => { const G = window.RS_G, g = G.load(), a = G.profileAction(g); return { slot: a ? a.slot : -1, color: G.color(g) }; }); }; this.state = { showHi: true, zoomIn: false, pose: 'flex', spin: 0, h: 168, w: 72, g: 68, bf: 28, dev: { apple: true, fitbit: false, garmin: false } }; }
+  constructor(p) { super(p); this.auraCv = (el) => { if (!el || el.__aura || !window.RS_G) return; el.__aura = true; this.stopAura = window.RS_G.aura(el, () => { const g = window.RS_G.load(); return { form: g ? g.form : 0, color: window.RS_G.color(g) }; }, { rx: 0.34, ry: 0.44, cy: 0.5, scale: 0.75, soft: true }); }; this.fxCv = (el) => { if (!el || el.__fx || !window.RS_G) return; el.__fx = true; this.stopFx = window.RS_G.poseFx(el, el.parentNode.querySelector('img'), () => { const G = window.RS_G, g = G.load(), a = G.profileAction(g); return { slot: a ? a.slot : -1, color: G.color(g) }; }); }; this.state = { showHi: true, zoomIn: false, pose: 'neutral', spin: 0, h: 168, w: 72, g: 68, bf: 28, dev: { apple: true, fitbit: false, garmin: false } }; }
   componentDidMount() {
     this.hiTimer = setTimeout(() => this.setState({ showHi: false }), 5000);
   }
@@ -119,10 +119,10 @@ class Component extends DCLogic {
     const tr = [75.2, 75, 74.6, 74.4, 73.9, 73.6, 73.1, 72.8, 72.3, 72.0];
     const devs = [['apple', 'Apple Watch / Apple Health', 'Heart rate, steps, workouts'], ['fitbit', 'Fitbit', 'Steps, sleep, heart rate'], ['garmin', 'Garmin', 'Runs and heart rate']];
     const P = [
-      ['Spin', 'spin', 'M21 12a9 9 0 1 1-3-6.7M21 4v5h-5'],
-      ['Wave', 'wave', 'M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-4a2 2 0 0 1 3-2l1 2'],
-      ['Neutral', 'neutral', 'M12 3v18M7 8h10'],
-      ['Flex', 'flex', 'M4 15c2-6 6-9 10-9 2 0 4 1 5 3-2 0-3 1-3 3 0 3-4 6-12 6z']
+      ['Stand', 'neutral', 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 7v8M12 15l-3 6M12 15l3 6M8 11h8'],
+      ['Smile', 'smile', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 14c1 2 2.4 3 4 3s3-1 4-3M9 9.5v.01M15 9.5v.01'],
+      ['Jump', 'jump', 'M12 14V3M7 8l5-5 5 5M5 20h14'],
+      ['Spin', 'spin', 'M20 12a8 8 0 1 1-3-6.2M20 3v5h-5']
     ];
     const me = rsMe();
     const GG = window.RS_G, gg = GG && GG.load(), gact = gg && GG.profileAction(gg), gcol = gg ? GG.color(gg) : '#F5C451', gnx = gg && GG.next(gg.lvl);
@@ -132,14 +132,14 @@ class Component extends DCLogic {
     const S = window.RS_S, M = S && S.me(), I = S ? S.info(M ? M.points : 0) : null, isAv = !!M && M.path === 'avatar', n0 = (v) => (v || 0).toLocaleString('en-US');
     if (I && isAv) gv.gShort = 'Tier ' + I.t.r + ' ' + I.t.name;
     return {
-      showG: !isAv, showA: isAv, meHref: isAv ? 'Avatar.dc.html' : 'Guardian.dc.html', wallet: [['Points', M && M.points], ['Sauna tokens', M && M.tokens], ['Free drop-ins', M && M.passes]].map(([k, v]) => ({ k, v: n0(v) })),
+      showG: !isAv, showA: isAv, avBg: window.RS_AV && isAv ? window.RS_AV.BD[window.RS_AV.norm(S.read('avatar', null)).bd] || window.RS_AV.BD.Ember : '#121317', meHref: isAv ? 'Avatar.dc.html' : 'Guardian.dc.html', wallet: [['Points', M && M.points], ['Sauna tokens', M && M.tokens], ['Free drop-ins', M && M.passes]].map(([k, v]) => ({ k, v: n0(v) })),
       cSrc: I ? I.t.src : '', cGlow: I ? I.t.c + '44' : '', cRing: I ? I.t.c + '66' : '', cName: I ? I.t.name + ' coin' : '', cSub: I ? 'Tier ' + I.t.r + ' · ' + I.t.word + ' · level ' + I.lvl + ' of 64' : '', cPct: I ? Math.max(1, Math.round(I.pct * 100)) + '%' : '0%', cNext: I ? n0(I.left) + ' points to ' + I.next : '',
       ...gv, auraCv: this.auraCv, fxCv: this.fxCv,
       myFirst: me.first, myName: me.full, mySince: me.since,
       switchMember: () => { if (window.RS_S) window.RS_S.signOut(); try { window.localStorage.removeItem('rootStrength.profile'); window.localStorage.removeItem('rootStrength.avatar'); window.localStorage.removeItem('rootStrength.guardian'); } catch (e) {} if (window.RS_APP) window.location.hash = 'Welcome'; else this.forceUpdate(); },
       showHi: s.showHi, figZoom: s.zoomIn ? 'portrait' : 'full', zoomOn: s.zoomIn ? 'true' : 'false', zoomedOut: !s.zoomIn, zoomLabel: s.zoomIn ? 'Zoom out to full body' : 'Zoom in on avatar', toggleZoom: () => this.setState({ zoomIn: !s.zoomIn }),
       pose: s.pose, spinCls: s.spin ? (s.spin % 2 ? 'spinA' : 'spinB') : '',
-      poseLabel: 'Your avatar, ' + ({ flex: 'flexing', wave: 'waving hello', neutral: 'standing' }[s.pose]),
+      poseLabel: 'Your avatar, ' + ({ jump: 'jumping', smile: 'smiling', neutral: 'standing' }[s.pose] || 'standing'),
       poses: P.map(([label, v, icon]) => { const on = v !== 'spin' && s.pose === v; return { label, icon, on: v === 'spin' ? 'false' : (on ? 'true' : 'false'), bg: on ? '#F2F3F5' : 'rgba(8,9,11,0.75)', fg: on ? '#0B0B0D' : '#F2F3F5', border: on ? '#F2F3F5' : '#2A2C33', pick: () => v === 'spin' ? this.setState({ spin: s.spin + 1 }) : this.setState({ pose: v }) }; }),
       h: s.h, w: s.w, g: s.g, bf: s.bf,
       setH: (e) => this.setState({ h: e.target.value }), setW: (e) => this.setState({ w: e.target.value }),

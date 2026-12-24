@@ -35,11 +35,10 @@ body{margin:0}
 class Component extends DCLogic {
   componentDidMount() { if (window.RS_APP && !window.RS_S.me()) window.location.hash = 'Welcome'; }
   renderVals() {
-    const S = window.RS_S, m = S.me(), g = S.read('guardian', null), a = S.read('avatar', null), base = { face: 'oval', eyeShape: 'almond', eyeColor: '#5A3520', nose: 'straight', freckles: false, ageLines: false, watch: 'none', gloves: 'none', shoeStyle: 'court', backdrop: 'ember', shoes: '#F2F0EC', bust: 'medium', necklace: 'goldchain' };
+    const S = window.RS_S, m = S.me(), g = S.read('guardian', null), a = S.read('avatar', null);
     return { title: m && m.path ? 'Change your path' : 'Choose your path', bonus: Math.round((window.RS_G ? window.RS_G.BONUS : 0.25) * 100) + '%', gLabel: g ? 'Use my Guardian' : 'Choose a Guardian', aLabel: a ? 'Use my avatar' : 'Create my avatar',
       guardian: () => { if (g) { S.setPath('guardian'); window.location.hash = 'Stats'; } else window.location.hash = 'Species'; }, avatar: () => { if (a) { S.setPath('avatar'); window.location.hash = 'Stats'; } else { S.nav('newAvatar', '1'); window.location.hash = 'Avatar'; } },
-      lookA: { ...base, frame: 'fem', skin: '#EBC1A0', eyeColor: '#4E7A4A', nose: 'button', lips: 'full', brows: 'arched', mouth: 'smile', beard: 'none', hairStyle: 'wavy', hair: '#6B4428', build: 'athletic', outfit: 'crop', top: '#1E1F24', headwear: 'none', hatColor: '#1E1F24', glasses: 'none', earrings: 'goldhoop', bottoms: 'leggings', bottomColor: '#1E1F24' },
-      lookB: { ...base, frame: 'masc', skin: '#B87A4E', lips: 'medium', brows: 'fierce', mouth: 'smirk', beard: 'boxed', hairStyle: 'fade', hair: '#17110E', build: 'muscular', outfit: 'tank', top: '#E0361C', headwear: 'snapback', hatColor: '#1E1F24', glasses: 'none', earrings: 'diamondstud', bottoms: 'baggy', bottomColor: '#3B5A86' } };
+      lookA: { v: 2, g: 'f', face: 'face4', skin: '#EBC1A0', eye: '#4E7A4A', hair: 'wavy', hairC: '#6B4428', top: 'tank', topC: '#1E1F24', lips: 'smile' }, lookB: { v: 2, g: 'm', face: 'face1', skin: '#B87A4E', hair: 'fade', beard: 'boxed', top: 'tank', topC: '#E0361C', hat: 'none' } };
   }
 }
 </script>
