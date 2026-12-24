@@ -132,7 +132,7 @@ const thumbs=g=>TH[g]?Promise.resolve():fetch('av/t_'+g+'.json'+AV).then(r=>r.js
 const CSS=`:host{display:flex;flex-direction:column;min-height:0;color:#F2F3F5;font:500 15px Inter,system-ui,sans-serif}*{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
 .sh{position:absolute;right:10px;top:10px;z-index:1;font-size:14px;color:#fff;background:#E0361C;border-radius:22px;padding:0 18px;height:44px;font-weight:700}
-.st{position:relative;height:clamp(230px,40vh,400px);flex:none;border-radius:24px;border:1px solid #23252B;overflow:hidden}
+.st{position:relative;height:clamp(200px,31vh,400px);flex:none;border-radius:24px;border:1px solid #23252B;overflow:hidden}
 .st canvas{position:absolute;left:0;top:0}
 #ld{position:absolute;inset:0;display:grid;place-items:center;color:#c9ccd3}
 .sg{display:grid;grid-template-columns:1fr 1fr;background:#16171B;border-radius:16px;padding:4px;margin:10px 0 6px}.sg button{height:42px;border-radius:12px;background:none;font-weight:700}.sg [aria-pressed=true]{background:#F2F3F5;color:#0B0B0D}.sg button{font-size:14px;padding:0}.sg :disabled{opacity:.45}.rw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -144,7 +144,7 @@ h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#a9aeb8;ma
 @media(max-width:360px){.g.t{grid-template-columns:repeat(3,1fr)}}
 .st.busy canvas{opacity:.55}.st canvas{transition:opacity .15s}
 .tb{grid-template-columns:repeat(5,1fr);gap:6px}.tb button{font-size:13.5px}
-#op{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:20px;margin:0 -4px;padding-left:4px;padding-right:4px}#op::-webkit-scrollbar{display:none}.tb,.rw{flex:none}`;
+.tb{grid-template-columns:repeat(4,1fr)!important;gap:6px;padding:4px 0}.tb button{height:40px;font-size:14px}#op{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:20px;margin:0 -4px;padding-left:4px;padding-right:4px}#op::-webkit-scrollbar{display:none}.tb,.rw{flex:none}`;
 class Maker extends HTMLElement{
  connectedCallback(){if(this.shadowRoot){this.seen=1;this.show&&this.show.start();return}
   const l=read(),s=norm(l);this.G=s.g;this.ST={m:{...DF.m},f:{...DF.f}};if(l)Object.assign(this.ST[s.g],s);this.view='h';this.tab=l?'Face':'Looks';
@@ -164,12 +164,15 @@ class Maker extends HTMLElement{
  Face:[sw('Skin tone','skin',SK),pic('Face','face',o.face),pic('Eyes','eyes',[...OWN,...o.eyes]),sw('Eye colour','eye',EC),pic('Eyebrows','brows',[...OWN,...o.brows]),pic('Nose','nose',[...OWN,...o.nose]),pic('Lips and smile','lips',[...OWN,...o.lips])],
  Hair:[pic('Hairstyle','hair',o.hair),...(o.beard?[pic('Facial hair','beard',o.beard)]:[]),sw('Hair colour','hairC',HC)],
  Body:[ch('Build','build',o.build),...(o.bust?[ch('Chest','bust',o.bust)]:[]),ch('Background','bd',Object.keys(BD).map(k=>[k,k]))],
- Style:[pic('Top','top',o.top),sw('Top colour','topC',CC),...(ro?[]:[pic('Bottoms','bot',o.bot),je?sw('Denim colour','jeanC',JC):sw('Bottoms colour','botC',CC)]),pic('Shoes','shoe',o.shoe),sw('Shoe colour','shoeC',[...CC,['Wheat','#C8954E']]),pic('Headwear','hat',HAT),...(S.hat=='none'?[]:[sw('Hat colour','hatC',CC)]),pic('Glasses','gl',GL)]}}
+ Tops:[pic('Top','top',o.top),sw('Top colour','topC',CC)],
+ Pants:[pic('Pants, shorts and more','bot',o.bot),je?sw('Denim colour','jeanC',JC):sw('Colour','botC',CC)],
+ Shoes:[pic('Shoes','shoe',o.shoe),sw('Shoe colour','shoeC',[...CC,['Wheat','#C8954E']])],
+ Extras:[pic('Headwear','hat',HAT),...(S.hat=='none'?[]:[sw('Hat colour','hatC',CC)]),pic('Glasses','gl',GL)]}}
  ui(){const G=this.G,S=this.ST[G],$=this.$,T=this.secs(),me=this;$('st').style.background=BD[S.bd];for(const x of 'mf')$('g_'+x).setAttribute('aria-pressed',G==x);$('v_h').setAttribute('aria-pressed',this.view=='h');$('v_b').setAttribute('aria-pressed',this.view=='b');
-  $('tb').replaceChildren(...Object.keys(T).map(k=>mk('button',{type:'button',textContent:k,'aria-pressed':this.tab==k,onclick(){me.tab=k;const w=k=='Face'||k=='Hair'?'h':k=='Body'||k=='Style'?'b':me.view,c=w!=me.view;me.view=w;$('op').scrollTop=0;c?me.go():me.ui()}})));
+  $('tb').replaceChildren(...Object.keys(T).map(k=>mk('button',{type:'button',textContent:k,'aria-pressed':this.tab==k,onclick(){me.tab=k;const w=/^(Face|Hair|Extras)$/.test(k)?'h':/^(Body|Tops|Pants|Shoes)$/.test(k)?'b':me.view,c=w!=me.view;me.view=w;$('op').scrollTop=0;c?me.go():me.ui()}})));
   const o=$('op'),at=o.scrollTop;o.replaceChildren();if(this.tab=='Looks')o.append(mk('h2',{textContent:'Tap a look, then make it yours'}),mk('div',{className:'g t l'},...LOOKS[G].map(([n,l],i)=>{const w={...DF[G],...l},t=TH[G]&&TH[G]['look'+i],on=Object.keys(w).every(k=>w[k]==S[k]);return mk('button',{type:'button','aria-pressed':on,onclick(){me.set(w)}},...(t?[mk('img',{src:'data:image/webp;base64,'+t,alt:''})]:[]),n)})));
-  for(const [y,t,k,l] of T[this.tab])o.append(mk('h2',{textContent:t}),mk('div',{className:y=='s'?'sw':y=='p'?'g t':'g'},...l.map(([n,v])=>{const b=mk('button',{type:'button','aria-pressed':S[k]==v,onclick(){const q={[k]:v};if(['bot','botC','jeanC','shoe','shoeC','build','bust','top'].includes(k))me.view='b';if(['hat','hatC','gl'].includes(k))me.view='h';if(k=='face')Object.assign(q,{eyes:'own',nose:'own',lips:'own',brows:'own'});me.set(q)}});if(y=='s'){b.style.background=v;b.setAttribute('aria-label',n);b.title=n}else{const h=y=='p'&&TH[G]&&TH[G][(KEY[k]||(v=>v))(v)];if(h)b.append(mk('img',{src:'data:image/webp;base64,'+h,alt:''}));b.append(n)}return b})));
-  if(this.tab=='Body')o.append(mk('p',{className:'sub',textContent:'Every outfit fits every build.'}));o.scrollTop=at}
+  for(const [y,t,k,l] of T[this.tab])o.append(mk('h2',{textContent:t}),mk('div',{className:y=='s'?'sw':y=='p'?'g t':'g'},...l.map(([n,v])=>{const b=mk('button',{type:'button','aria-pressed':S[k]==v,onclick(){const q={[k]:v};if(['bot','botC','jeanC','shoe','shoeC','build','bust','top'].includes(k))me.view='b';if(['hat','hatC','gl'].includes(k))me.view='h';if((k=='bot'||k=='botC'||k=='jeanC')&&S.top.startsWith('robe'))q.top='tee';if(k=='face')Object.assign(q,{eyes:'own',nose:'own',lips:'own',brows:'own'});me.set(q)}});if(y=='s'){b.style.background=v;b.setAttribute('aria-label',n);b.title=n}else{const h=y=='p'&&TH[G]&&TH[G][(KEY[k]||(v=>v))(v)];if(h)b.append(mk('img',{src:'data:image/webp;base64,'+h,alt:''}));b.append(n)}return b})));
+  if(this.tab=='Pants'&&S.top.startsWith('robe'))o.prepend(mk('p',{className:'sub',textContent:'You\u2019re wearing a robe. Pick a pair and it changes to a tee.'}));if(this.tab=='Body')o.append(mk('p',{className:'sub',textContent:'Every outfit fits every build.'}));o.scrollTop=at}
 }
 customElements.define('rs-avatar',Fig);customElements.define('rs-avatar-builder',Maker);
 window.RS_AV={norm,keepOld,BD,looks:LOOKS,defaults:DF,small};
