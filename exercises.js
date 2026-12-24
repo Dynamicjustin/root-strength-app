@@ -1,5 +1,5 @@
 /* Root Strength exercise library: every exercise, its animation, how-to text and its Form & Hand Placement setup.
-   To add an exercise: put NAME.mp4, NAME_s.mp4, NAME.webp and NAME_t.webp (264x198) in exercises/ (keep them 4:3, the player crops to that), then add a line to X below with clip: 'NAME'. */
+   To add an exercise: put NAME.mp4 (tablets), NAME_m.mp4 (phones, 1080 wide), NAME_s.mp4 (lists), NAME.webp and NAME_t.webp (264x198) in exercises/ (keep them 4:3, the player crops to that), then add a line to X below with clip: 'NAME'. */
 (function () {
   'use strict';
   // Grip setups. x = middle of the hand, in metres from the centre of the bar.
@@ -674,7 +674,19 @@
       if (v.paused) { var p = v.play(); p && p.catch(function () {}); }
     });
   }
+  /* The little list clips (about 7 MB in all) are saved to the phone once, one at a time in the background, so lists never wait on the internet again. */
+  var filling = 0;
+  function fill() {
+    if (filling || !navigator.serviceWorker || !navigator.serviceWorker.controller || !window.caches || navigator.connection && navigator.connection.saveData) return; filling = 1;
+    setTimeout(function () {
+      caches.open('rs-clips-' + CV.slice(3)).then(function (c) { return c.keys(); }).then(function (ks) {
+        var have = new Set(ks.map(function (k) { return k.url; })), todo = X.reduce(function (a, x) { return a.concat(x.clip ? [x.clip] : [], x.clip2 ? [x.clip2] : []); }, []).map(function (n) { return new URL(window.RS_X.small(n), location.href).href; }).filter(function (u) { return !have.has(u); });
+        (function next() { if (!todo.length) return; if (document.hidden) return setTimeout(next, 3000); fetch(todo.shift()).then(function (r) { return r.arrayBuffer(); }).then(function () { setTimeout(next, 60); }, function () { filling = 0; }); })();
+      }).catch(function () {});
+    }, 4000);
+  }
   function thumb(el) {
+    fill();
     el.__keep = 1; soon(); var c = el.getAttribute('data-clip'); if (el.__c === c) return; el.__c = c; drop(el); moving.delete(el);
     var im = el.querySelector('img'); if (!im) { im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover'; el.appendChild(im); io && io.observe(el); }
     im.src = el.getAttribute('data-pic');
@@ -686,7 +698,7 @@
     el.__io = o = new IntersectionObserver(function (es) { if (el.isConnected && es[es.length - 1].isIntersecting) el.click(); }, { root: el.parentNode.closest('[style*="overflow-y: auto"]'), rootMargin: '1400px 0px' }); o.observe(el);
   }
   window.RS_X = { list: X, FN: FN, said: said, pace: pace, mins: mins, mmss: mmss, begin: begin, get: function (id) { return by[id]; }, PROGRAMS: PROGRAMS, search: search, cats: ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Power', 'Cardio', 'Recovery'],
-    clip: function (n) { return BASE + n + '.mp4' + CV; }, small: function (n) { return BASE + n + '_s.mp4' + CV; }, poster: function (n) { return BASE + n + '.webp'; }, tiny: function (n) { return BASE + n + '_t.webp'; }, thumb: thumb, more: more,
+    clip: function (n) { return BASE + n + (Math.min(screen.width, screen.height) > 600 ? '' : '_m') + '.mp4' + CV; }, small: function (n) { return BASE + n + '_s.mp4' + CV; }, poster: function (n) { return BASE + n + '.webp'; }, tiny: function (n) { return BASE + n + '_t.webp'; }, thumb: thumb, more: more,
     /* keeps a muted looping video playing only while it is on screen */
     play: function (el) {
       if (!el || el.__rs) { if (el && el.__src !== el.getAttribute('src')) { el.__src = el.getAttribute('src'); el.muted = true; var q = el.play(); q && q.catch(function () {}); } return; }
