@@ -40,6 +40,19 @@ a{color:#FF8A5C}
 @keyframes rsLogoGlow{0%,100%{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 16px #ff2d1f44) drop-shadow(0 0 16px #1f8fff33)}50%{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 34px #ff2d1f77) drop-shadow(0 0 34px #1f8fff66)}}
 .rs-logo-glow{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 16px #ff2d1f44) drop-shadow(0 0 16px #1f8fff33);animation:rsLogoGlow 9s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.rs-logo-glow{animation:none}}
+/* the music button: a turning red and blue ring, headphones, dancing sound bars and drifting notes */
+.mu{filter:drop-shadow(0 0 7px rgba(255,74,42,.5)) drop-shadow(0 0 9px rgba(46,155,255,.45));transition:transform .15s ease}
+.mu:active{transform:scale(.93)}
+.mu-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 180deg,#FF3A1E,#FFB067,#FFFFFF,#7CC8FF,#1C7DFF,#5B3FA8,#FF3A1E);animation:muTurn 7s linear infinite}
+.mu-disc{position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 50% 28%,#2A2F3B,#0C0D12 72%)}
+.mu-b{transform-box:fill-box;transform-origin:50% 50%;animation:muBar .9s ease-in-out infinite alternate}
+.mu-b1{animation-duration:.62s}.mu-b2{animation-duration:.48s;animation-delay:-.2s}.mu-b3{animation-duration:.7s;animation-delay:-.35s}.mu-b4{animation-duration:.54s;animation-delay:-.1s}.mu-b5{animation-duration:.66s;animation-delay:-.45s}
+.mu-n{position:absolute;opacity:0;pointer-events:none;animation:muNote 4.8s ease-out infinite}
+.mu-n1{left:-3px;top:2px;--dx:-9px}.mu-n2{right:-3px;top:0;--dx:7px;animation-delay:-2.4s}
+@keyframes muTurn{to{transform:rotate(360deg)}}
+@keyframes muBar{from{transform:scaleY(.38)}to{transform:scaleY(1.1)}}
+@keyframes muNote{0%{opacity:0;transform:translate(0,6px) scale(.6)}12%{opacity:1}45%{opacity:0;transform:translate(var(--dx),-20px) rotate(12deg) scale(1.05)}100%{opacity:0;transform:translate(var(--dx),-20px)}}
+@media (prefers-reduced-motion: reduce){.mu-ring,.mu-b,.mu-n{animation:none}}
 </style>
 <style data-screen="Library">
 input::placeholder{color:#8B909A}
@@ -280,7 +293,7 @@ input::placeholder{color:#8B909A}
 <script src="sauna.js?v=a133049c1b"></script>
 <script src="nutrition.js?v=4a147f30b2"></script>
 <script src="label.js?v=f0cf874912"></script>
-<script src="screens.js?v=ee039f497d"></script>
+<script src="screens.js?v=000cbd687d"></script>
 <script>window.RS_DEMO && RS_DEMO.seed();</script>
 <script src="engine.js?v=6e9bed3177"></script>
 <script src="seedling.js?v=21da23b093"></script>
