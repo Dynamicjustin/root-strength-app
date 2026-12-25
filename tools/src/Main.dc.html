@@ -102,9 +102,9 @@ a{color:#FF8A5C}
 </div>
 <div style="background: #121317; border: 1px solid #2A2C33; border-radius: 16px; overflow: hidden">
 <sc-for list="{{ board }}" as="row" hint-placeholder-count="5">
-<div style="display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid #1E2025; background: {{ row.bg }}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 7px 14px; border-bottom: 1px solid #1E2025; background: {{ row.bg }}">
 <span style="width: 18px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 17px; color: {{ row.rankColor }}">{{ row.rank }}</span>
-<span style="width: 32px; height: 32px; border-radius: 16px; background: {{ row.tint }}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #FFFFFF">{{ row.initials }}</span>
+<img src="{{ row.coin }}" alt="{{ row.coinName }}" style="width: 42px; height: 42px; object-fit: contain; flex-shrink: 0">
 <span style="flex: 1; font-size: 15px; font-weight: 600">{{ row.name }}</span>
 <span style="font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 18px">{{ row.pts }}</span>
 </div>
@@ -316,11 +316,11 @@ class Component extends DCLogic {
     if (isAv) Object.assign(gv, { gCol: I.t.c, gGlow: I.t.c + '33', gRing: I.t.c + '66', gKick: 'Tier ' + I.t.r + ' · ' + I.t.word, gName: I.t.name + ' coin', gPct: Math.round(I.pct * 100) + '%', gNext: I.left.toLocaleString('en-US') + ' points to ' + I.next });
     const crown = !!I && I.crown, CROWN = '/_blob/f6312ae7b4127af3660b9bbe4b014b62', share = I ? I.pct : 0; this.iceAt = share; if (this.ice) this.ice.run.set(share); // the frost light: how far round this coin
     const rows = [
-      ['Marcus T.', 'MT', 3120, '#B2361F'],
-      ['Dana R.', 'DR', 2905, '#1C6FD1'],
-      [me.short + ' (you)', me.initials, I ? I.pts : 0, '#E0361C'],
-      ['Kyle B.', 'KB', 2210, '#4B5563'],
-      ['Sasha L.', 'SL', 1985, '#0E7C66']
+      ['Marcus T.', 3120],
+      ['Dana R.', 2905],
+      [me.short + ' (you)', I ? I.pts : 0],
+      ['Kyle B.', 2210],
+      ['Sasha L.', 1985]
     ];
     return {
       ...gv, gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
@@ -330,8 +330,8 @@ class Component extends DCLogic {
       gift: gf.length ? { on: true, what: 'You got ' + gf.map(l => S.say(l.kind, l.n)).slice(0, 3).join(' + '), why: 'From Root Strength: ' + (gf[0].why || 'enjoy') + '.', ok: () => { S.giftsSeen(); S.sound.wake(); S.sound.chime(); this.forceUpdate(); } } : { on: false },
       greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
       logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, logoOp: this.state.fire ? 0 : 1,
-      board: rows.sort((a, b) => b[2] - a[2]).map((r, i) => ({
-        rank: i + 1, name: r[0], initials: r[1], pts: r[2].toLocaleString('en-US'), tint: r[3],
+      board: rows.sort((a, b) => b[1] - a[1]).map(r => [...r, S ? S.info(r[1]) : null]).map((r, i) => ({
+        rank: i + 1, name: r[0], pts: r[1].toLocaleString('en-US'), coin: r[2] ? (r[2].crown ? CROWN : r[2].t.src) : '', coinName: r[2] ? (r[2].crown ? 'Boreal Crown' : r[2].t.name + ' coin') : '',
         rankColor: i < 3 ? '#FF8A2A' : '#A3A8B3',
         bg: r[0].includes('you') ? '#2A1410' : 'transparent'
       }))
