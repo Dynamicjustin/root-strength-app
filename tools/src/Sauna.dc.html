@@ -31,7 +31,7 @@ input[type=range]{accent-color:#FF5A36}
 </div>
 <div style="width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">HUMIDITY</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">18%</div></div>
-<div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">IN USE</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">2 of 6</div></div>
+<div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">IN USE</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">{{ inUse }}</div></div>
 <div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">NEXT FREE</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">{{ nextFree }}</div></div>
 </div>
 </section>
@@ -89,7 +89,7 @@ class Component extends DCLogic {
     const M = window.RS_S && window.RS_S.me();
     return {
       gaugeCv: this.gaugeCv, sparkCv: this.sparkCv,
-      temp: t, bookLabel: pick ? 'Book ' + (D.wd === 'Today' ? '' : D.wd + ' ') + pick.t : 'See more times', nextFree: free[0] ? free[0].t.slice(0, -3) : 'None', bookDay: D ? 'Next times · ' + B.dayName(D.d) : 'No times open right now',
+      temp: t, bookLabel: pick ? 'Book ' + (D.wd === 'Today' ? '' : D.wd + ' ') + pick.t : 'See more times', inUse: B && B.onDay(window.RS_S.day()).some(b => b.room === 'sauna' && B.starts(b) <= Date.now() && B.ends(b) > Date.now()) ? 'Yes' : 'No', nextFree: free[0] ? free[0].t.slice(0, -3) : 'None', bookDay: D ? 'Next times · ' + B.dayName(D.d) : 'No times open right now',
       goBook: () => { const S = window.RS_S; S.nav('bookRoom', 'sauna'); S.nav('bookBack', 'Sauna'); if (pick) S.nav('bookAt', String(pick.at)); window.location.hash = 'Book'; },
       have: M ? 'You have ' + (M.tokens || 0) : '',
       packs: [['Single token', 1, 20, 15], ['5 tokens', 5, 80, 60], ['10 tokens', 10, 150, 110], ['20 tokens', 20, 250, 200]].map(([name, n, all, mem]) => { const on = st.pack === n; return { name, price: '$' + all, member: '$' + mem + ' members', each: n > 1 ? '$' + (all / n).toFixed(2).replace('.00', '') + ' a visit' : 'One visit', on: String(on), bd: on ? '#FF8A2A' : '#3A1D16', bg: on ? '#3A1A10' : '#241310', pick: () => this.setState({ pack: n }) }; }),
@@ -97,7 +97,7 @@ class Component extends DCLogic {
       buyNote: st.pack ? "Buying in the app isn't open yet. It opens at launch, and nothing has been charged." : 'Member pricing is for monthly members once their included sauna visits for the month are used. Foundation members get it from their first token.',
       setTemp: (e) => this.setState({ temp: Number(e.target.value) }),
       tempColor: t >= 88 ? '#FF5A36' : t >= 75 ? '#FF8A2A' : '#FFB347',
-      tempNote: t < 75 ? 'Milder than usual. If you are alone in the session, the heater is set to this before you arrive.' : t >= 88 ? 'Hot. Shared sessions use the house setting, so this applies when you book the sauna to yourself.' : 'Classic heat. If you are alone in the session, the heater is set to this before you arrive.',
+      tempNote: t < 75 ? 'Milder than usual. The sauna is all yours, so the heater is set to this before you arrive.' : t >= 88 ? 'Hot. The sauna is all yours, so the heater is set to this before you arrive.' : 'Classic heat. The sauna is all yours, so the heater is set to this before you arrive.',
       slots: next.map(x => {
         const on = !!pick && x.at === pick.at, isFull = !x.left || x.mine;
         return { t: x.t.slice(0, -3), on: on ? 'true' : 'false', full: isFull, pick: () => this.setState({ slot: x.at }),

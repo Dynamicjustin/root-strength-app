@@ -5,16 +5,19 @@
 (function () {
   'use strict';
   var S = window.RS_S;
-  var START = { // sample settings: the owner changes these in Admin
-    open: 360, close: 1320, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, early: 10, cancel: 120,
-    gym: { len: 60, gap: 0, spots: 8, price: 20, member: 0 }, sauna: { len: 45, gap: 0, spots: 6, price: 20, member: 15 }, pack: { n: 5, price: 80 }
+  /* The gym's own hours (Dec 2026): 7 AM to 10 PM daily. The day is in two parts, split at 3:30 PM: len is the booking length before it, len2 after.
+     Prices are still samples. The owner can change everything in Admin. Raise v when these change, so older saved settings don't hide them. */
+  var START = {
+    v: 2, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120,
+    gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 20, member: 15 }, pack: { n: 5, price: 80 }
   };
   var ROOMS = { gym: { n: 'Gym', c: '#4CB8FF' }, sauna: { n: 'Sauna', c: '#FF8A2A' } };
   var LATE = 15; // minutes after the start that someone can still book the time that's already running
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
-  function cfg() { var c = copy(START), s = S.read('bookCfg', null) || {}; Object.keys(s).forEach(function (k) { if (c[k] && typeof c[k] === 'object' && !Array.isArray(c[k])) Object.assign(c[k], s[k]); else c[k] = s[k]; }); return c; }
+  function saved() { var s = S.read('bookCfg', null); return s && s.v === START.v ? s : null; }
+  function cfg() { var c = copy(START), s = saved() || {}; Object.keys(s).forEach(function (k) { if (c[k] && typeof c[k] === 'object' && !Array.isArray(c[k])) Object.assign(c[k], s[k]); else c[k] = s[k]; }); return c; }
   function setCfg(f) { if (!f) return S.write('bookCfg', null); var c = cfg(); f(c); S.write('bookCfg', c); }
-  function isSample() { return !S.read('bookCfg', null); }
+  function isSample() { return !saved(); }
   function all() { return S.read('bookings', []); }
   function save(a) { var old = S.day(Date.now() - 60 * 864e5); S.write('bookings', a.filter(function (b) { return b.d >= old; })); }
 
@@ -34,14 +37,16 @@
   function hits(b, s, len) { return b.at < s + len && s < b.at + b.len; }
   function slots(room, d) {
     var c = cfg(), r = c[room], out = [], bs = at(room, d), me = S.me();
-    if (!r || !isOpen(d) || r.len < 5) return out;
-    for (var s = c.open; s + r.len <= c.close; s += r.len + r.gap) {
-      // the busiest moment inside the slot counts, so changing the slot length later can't overfill a room
-      var inside = bs.filter(function (b) { return hits(b, s, r.len); }), most = 0;
-      inside.forEach(function (x) { var p = Math.max(x.at, s); most = Math.max(most, inside.filter(function (b) { return b.at <= p && p < b.at + b.len; }).length); });
-      out.push({ at: s, len: r.len, t: clock(s), left: Math.max(0, r.spots - most), spots: r.spots, past: date(d, s + Math.min(LATE, r.len)).getTime() <= Date.now(), mine: !!me && inside.some(function (b) { return b.m === me.id; }) });
-    }
+    if (!r || !isOpen(d) || r.len < 5 || r.len2 < 5) return out;
+    var cut = Math.max(c.open, Math.min(c.split, c.close));
+    [[c.open, cut, r.len], [cut, c.close, r.len2]].forEach(function (part) { for (var s = part[0]; s + part[2] <= part[1]; s += part[2] + r.gap) one(s, part[2]); });
     return out;
+    function one(s, len) {
+      // the busiest moment inside the slot counts, so changing the slot length later can't overfill a room
+      var inside = bs.filter(function (b) { return hits(b, s, len); }), most = 0;
+      inside.forEach(function (x) { var p = Math.max(x.at, s); most = Math.max(most, inside.filter(function (b) { return b.at <= p && p < b.at + b.len; }).length); });
+      out.push({ at: s, len: len, t: clock(s), left: Math.max(0, r.spots - most), spots: r.spots, past: date(d, s + Math.min(LATE, len)).getTime() <= Date.now(), mine: !!me && inside.some(function (b) { return b.m === me.id; }) });
+    }
   }
 
   /* ---- paying ---- */
@@ -84,6 +89,6 @@
   function mine() { var m = S.me(); return m ? all().filter(function (b) { return b.m === m.id && ends(b) > Date.now(); }).sort(byTime) : []; }
   function onDay(d) { return all().filter(function (b) { return b.d === d; }).sort(byTime); }
   /* true from a few minutes before the booking until it ends: the times the door should let them in */
-  function doorOpen(b) { return Date.now() >= starts(b) - cfg().early * 6e4 && Date.now() < ends(b); }
+  function doorOpen(b) { return Date.now() >= starts(b) - cfg()[b.room].early * 6e4 && Date.now() < ends(b); }
   window.RS_B = { START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
 })();
