@@ -1,0 +1,89 @@
+/* Root Strength bookings: opening hours, spots, who booked what, and how each visit is paid for.
+   IMPORTANT: like store.js, everything is saved on this device only. When the server is ready, book() and cancel() must run there,
+   because only a server can stop two phones from taking the last spot, take a payment, and tell UniFi Access about the time.
+   A booking is { id, m: member id, room, d: 'YYYY-MM-DD', at: minutes after midnight, len: minutes, how: plan|pass|token|pay, due: dollars, t: when it was made }. */
+(function () {
+  'use strict';
+  var S = window.RS_S;
+  var START = { // sample settings: the owner changes these in Admin
+    open: 360, close: 1320, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, early: 10, cancel: 120,
+    gym: { len: 60, gap: 0, spots: 8, price: 20, member: 0 }, sauna: { len: 45, gap: 0, spots: 6, price: 20, member: 15 }, pack: { n: 5, price: 80 }
+  };
+  var ROOMS = { gym: { n: 'Gym', c: '#4CB8FF' }, sauna: { n: 'Sauna', c: '#FF8A2A' } };
+  var LATE = 15; // minutes after the start that someone can still book the time that's already running
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function cfg() { var c = copy(START), s = S.read('bookCfg', null) || {}; Object.keys(s).forEach(function (k) { if (c[k] && typeof c[k] === 'object' && !Array.isArray(c[k])) Object.assign(c[k], s[k]); else c[k] = s[k]; }); return c; }
+  function setCfg(f) { if (!f) return S.write('bookCfg', null); var c = cfg(); f(c); S.write('bookCfg', c); }
+  function isSample() { return !S.read('bookCfg', null); }
+  function all() { return S.read('bookings', []); }
+  function save(a) { var old = S.day(Date.now() - 60 * 864e5); S.write('bookings', a.filter(function (b) { return b.d >= old; })); }
+
+  /* ---- time ---- */
+  function date(d, at) { var p = d.split('-'); return new Date(+p[0], p[1] - 1, +p[2], 0, at || 0); }
+  function add(d, n) { var x = date(d); x.setDate(x.getDate() + n); return S.day(x); }
+  function clock(at) { var h = Math.floor(at / 60) % 24, m = at % 60; return ((h + 11) % 12 + 1) + ':' + ('0' + m).slice(-2) + (h < 12 ? ' AM' : ' PM'); }
+  function span(b) { var a = clock(b.at), z = clock(b.at + b.len); return (a.slice(-2) === z.slice(-2) ? a.slice(0, -3) : a) + ' to ' + z; }
+  function dayName(d) { var t = S.day(); return d === t ? 'Today' : d === add(t, 1) ? 'Tomorrow' : date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function starts(b) { return date(b.d, b.at).getTime(); }
+  function ends(b) { return date(b.d, b.at + b.len).getTime(); }
+
+  /* ---- the calendar ---- */
+  function isOpen(d) { var c = cfg(); return c.days.indexOf(date(d).getDay()) >= 0 && c.shut.indexOf(d) < 0; }
+  function days() { var c = cfg(), out = [], t = S.day(); for (var i = 0; i < c.ahead; i++) { var d = add(t, i), x = date(d); out.push({ d: d, open: isOpen(d), wd: i ? x.toLocaleDateString('en-US', { weekday: 'short' }) : 'Today', n: x.getDate(), mon: x.toLocaleDateString('en-US', { month: 'short' }) }); } return out; }
+  function at(room, d) { return all().filter(function (b) { return b.room === room && b.d === d; }); }
+  function hits(b, s, len) { return b.at < s + len && s < b.at + b.len; }
+  function slots(room, d) {
+    var c = cfg(), r = c[room], out = [], bs = at(room, d), me = S.me();
+    if (!r || !isOpen(d) || r.len < 5) return out;
+    for (var s = c.open; s + r.len <= c.close; s += r.len + r.gap) {
+      // the busiest moment inside the slot counts, so changing the slot length later can't overfill a room
+      var inside = bs.filter(function (b) { return hits(b, s, r.len); }), most = 0;
+      inside.forEach(function (x) { var p = Math.max(x.at, s); most = Math.max(most, inside.filter(function (b) { return b.at <= p && p < b.at + b.len; }).length); });
+      out.push({ at: s, len: r.len, t: clock(s), left: Math.max(0, r.spots - most), spots: r.spots, past: date(d, s + Math.min(LATE, r.len)).getTime() <= Date.now(), mine: !!me && inside.some(function (b) { return b.m === me.id; }) });
+    }
+    return out;
+  }
+
+  /* ---- paying ---- */
+  function monthly(m) { return !!m && (m.monthly != null ? m.monthly : !!m.plan); }
+  /* how this visit would be covered: the monthly plan, something they already have, or money */
+  function cost(m, room) {
+    var r = cfg()[room], mo = monthly(m), money = mo ? r.member : r.price;
+    if (room === 'gym' && mo) return { how: 'plan', due: 0, say: 'Included in your monthly membership' };
+    if (room === 'gym' && m && m.passes > 0) return { how: 'pass', due: 0, say: 'Uses 1 of your ' + S.say('passes', m.passes) };
+    if (room === 'sauna' && m && m.tokens > 0) return { how: 'token', due: 0, say: 'Uses 1 of your ' + S.say('tokens', m.tokens) };
+    return money ? { how: 'pay', due: money, say: '$' + money + (room === 'sauna' && mo ? ' member price' : room === 'gym' ? ' drop-in' : ' for one visit') } : { how: 'plan', due: 0, say: 'Free' };
+  }
+  var KIND = { pass: 'passes', token: 'tokens' };
+
+  function book(room, d, s) {
+    var m = S.me(), c = cfg();
+    if (!m) return { err: 'Sign in first.' };
+    if (m.hold) return { err: 'Your access is paused. Please talk to the Root Strength team.' };
+    if (d < S.day() || d >= add(S.day(), c.ahead)) return { err: 'That day can\'t be booked yet.' };
+    var q = slots(room, d).filter(function (x) { return x.at === s; })[0];
+    if (!q) return { err: 'We\'re closed then. Pick another time.' };
+    if (q.past) return { err: 'That time has already passed.' };
+    if (q.mine) return { err: 'You already have the ' + room + ' booked then.' };
+    if (!q.left) return { err: 'Someone just took the last spot. Pick another time.' };
+    var p = cost(m, room), b = { id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), m: m.id, room: room, d: d, at: s, len: q.len, how: p.how, due: p.due, t: Date.now() };
+    save(all().concat([b]));
+    if (KIND[p.how]) S.give(m.id, KIND[p.how], -1, ROOMS[room].n + ' booking', 'app');
+    return { ok: b };
+  }
+  /* a member gets their pass or token back if they cancel in time. Staff cancelling always gives it back. */
+  function inTime(b) { return starts(b) - Date.now() >= cfg().cancel * 6e4; }
+  function cancel(id, staff) {
+    var b = all().filter(function (x) { return x.id === id; })[0], me = S.me(); if (!b) return null;
+    if (!staff && (!me || b.m !== me.id || starts(b) <= Date.now())) return null;
+    var back = !!KIND[b.how] && (staff || inTime(b)); save(all().filter(function (x) { return x.id !== id; }));
+    if (back) S.give(b.m, KIND[b.how], 1, ROOMS[b.room].n + ' booking cancelled', 'app');
+    return { back: back, b: b };
+  }
+  function byTime(a, b) { return starts(a) - starts(b); }
+  function mine() { var m = S.me(); return m ? all().filter(function (b) { return b.m === m.id && ends(b) > Date.now(); }).sort(byTime) : []; }
+  function onDay(d) { return all().filter(function (b) { return b.d === d; }).sort(byTime); }
+  /* true from a few minutes before the booking until it ends: the times the door should let them in */
+  function doorOpen(b) { return Date.now() >= starts(b) - cfg().early * 6e4 && Date.now() < ends(b); }
+  window.RS_B = { START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
+})();

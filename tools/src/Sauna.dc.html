@@ -32,11 +32,12 @@ input[type=range]{accent-color:#FF5A36}
 <div style="width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">HUMIDITY</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">18%</div></div>
 <div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">IN USE</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">2 of 6</div></div>
-<div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">NEXT FREE</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">5:45</div></div>
+<div style="background: rgba(18,19,23,0.85); border-radius: 12px; padding: 10px; text-align: center"><div style="font-size: 12px; color: #A3A8B3; font-weight: 600">NEXT FREE</div><div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">{{ nextFree }}</div></div>
 </div>
 </section>
 <section aria-label="Book a session" style="padding: 6px 20px 0; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Book a session</h2>
+<span style="margin-top: -6px; font-size: 13px; color: #A3A8B3">{{ bookDay }}</span>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{ slots }}" as="s" hint-placeholder-count="8">
 <button type="button" onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" disabled="{{ s.full }}" style="height: 44px; border-radius: 12px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: {{ s.fg }}; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">{{ s.t }}</button>
@@ -48,7 +49,7 @@ input[type=range]{accent-color:#FF5A36}
 <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A3A8B3"><span>60° Mild</span><span>80° Classic</span><span>95° Hot</span></div>
 <p style="margin: 0; font-size: 13px; color: #C4C8D0">{{ tempNote }}</p>
 </div>
-<a href="Access.dc.html" style="height: 52px; border-radius: 16px; background: #E0361C; color: #FFFFFF; text-decoration: none; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center">{{ bookLabel }}</a>
+<button type="button" onClick="{{ goBook }}" style="min-height: 52px; border: 0; border-radius: 16px; background: #E0361C; color: #FFFFFF; font: 800 16px Inter, system-ui, sans-serif; cursor: pointer">{{ bookLabel }}</button>
 </section>
 <section id="sauna-tokens" aria-label="Sauna tokens" style="margin: 22px 20px 0; padding: 16px; border-radius: 20px; border: 1px solid #3A1D16; background: #1A0D0A; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">Sauna tokens</h2><span style="font-size: 13px; font-weight: 600; color: #FFB347">{{ have }}</span></div>
@@ -74,7 +75,7 @@ var SN_LIVE = 82, SN_MIN = 40, SN_MAX = 100;
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { slot: '6:30', temp: 78, pack: 0 };
+    this.state = { slot: null, temp: 78, pack: 0 };
     const start = () => { if (this.stop || !this.a || !this.b || !window.RS_SAUNA) return; this.stop = window.RS_SAUNA.gauge(this.a, this.b, (SN_LIVE - SN_MIN) / (SN_MAX - SN_MIN)); };
     this.gaugeCv = (el) => { if (el) { this.a = el; start(); } };
     this.sparkCv = (el) => { if (el) { this.b = el; start(); } };
@@ -82,13 +83,14 @@ class Component extends DCLogic {
   componentWillUnmount() { if (this.stop) this.stop(); this.stop = null; }
   renderVals() {
     const st = this.state;
-    const times = ['5:45', '6:30', '7:15', '8:00', '8:45', '9:30', '10:15', '11:00'];
-    const full = ['8:00'];
+    /* the next eight sauna times, from the booking calendar */
+    const B = window.RS_B, D = B && B.days().find(d => B.slots('sauna', d.d).some(x => !x.past)), next = D ? B.slots('sauna', D.d).filter(x => !x.past).slice(0, 8) : [], free = next.filter(x => x.left && !x.mine), pick = free.find(x => x.at === st.slot) || free[0];
     const t = st.temp;
     const M = window.RS_S && window.RS_S.me();
     return {
       gaugeCv: this.gaugeCv, sparkCv: this.sparkCv,
-      temp: t, bookLabel: 'Book ' + st.slot + ' PM · use 1 token',
+      temp: t, bookLabel: pick ? 'Book ' + (D.wd === 'Today' ? '' : D.wd + ' ') + pick.t : 'See more times', nextFree: free[0] ? free[0].t.slice(0, -3) : 'None', bookDay: D ? 'Next times · ' + B.dayName(D.d) : 'No times open right now',
+      goBook: () => { const S = window.RS_S; S.nav('bookRoom', 'sauna'); S.nav('bookBack', 'Sauna'); if (pick) S.nav('bookAt', String(pick.at)); window.location.hash = 'Book'; },
       have: M ? 'You have ' + (M.tokens || 0) : '',
       packs: [['Single token', 1, 20, 15], ['5 tokens', 5, 80, 60], ['10 tokens', 10, 150, 110], ['20 tokens', 20, 250, 200]].map(([name, n, all, mem]) => { const on = st.pack === n; return { name, price: '$' + all, member: '$' + mem + ' members', each: n > 1 ? '$' + (all / n).toFixed(2).replace('.00', '') + ' a visit' : 'One visit', on: String(on), bd: on ? '#FF8A2A' : '#3A1D16', bg: on ? '#3A1A10' : '#241310', pick: () => this.setState({ pack: n }) }; }),
       buyColor: st.pack ? '#FFD9A8' : '#C9BAB5',
@@ -96,9 +98,9 @@ class Component extends DCLogic {
       setTemp: (e) => this.setState({ temp: Number(e.target.value) }),
       tempColor: t >= 88 ? '#FF5A36' : t >= 75 ? '#FF8A2A' : '#FFB347',
       tempNote: t < 75 ? 'Milder than usual. If you are alone in the session, the heater is set to this before you arrive.' : t >= 88 ? 'Hot. Shared sessions use the house setting, so this applies when you book the sauna to yourself.' : 'Classic heat. If you are alone in the session, the heater is set to this before you arrive.',
-      slots: times.map(x => {
-        const on = x === st.slot, isFull = full.includes(x);
-        return { t: x, on: on ? 'true' : 'false', full: isFull, pick: () => this.setState({ slot: x }),
+      slots: next.map(x => {
+        const on = !!pick && x.at === pick.at, isFull = !x.left || x.mine;
+        return { t: x.t.slice(0, -3), on: on ? 'true' : 'false', full: isFull, pick: () => this.setState({ slot: x.at }),
           bg: on ? '#E0361C' : isFull ? '#0F1013' : '#16171B', fg: isFull ? '#5C6069' : '#F2F3F5', border: on ? '#E0361C' : '#2A2C33' };
       })
     };

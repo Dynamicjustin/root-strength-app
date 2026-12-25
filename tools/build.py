@@ -5,7 +5,7 @@ from html import escape
 
 SRC = os.path.join(os.path.dirname(__file__), 'src')
 OUT = os.path.join(os.path.dirname(__file__), '..')
-SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin', 'Market', 'Community', 'Nutrition', 'Foods', 'Food', 'FoodNew', 'FoodGoals', 'FoodLog', 'Videos', 'Progress']
+SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin', 'Market', 'Community', 'Nutrition', 'Foods', 'Food', 'FoodNew', 'FoodGoals', 'FoodLog', 'Videos', 'Progress', 'Book', 'Bookings']
 COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge', 'ExPicker', 'RealmPaths']
 EXT = {f.split('.')[0]: f for f in os.listdir(os.path.join(OUT, 'assets'))}
 
@@ -106,6 +106,7 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 <script src="packs/avatar.js?v={digest('packs/avatar.js')}"></script>
 <script src="exercises.js?v={digest('exercises.js')}"></script>
 <script src="store.js?v={digest('store.js')}"></script>
+<script src="booking.js?v={digest('booking.js')}"></script>
 <script src="avatar.js?v={digest('avatar.js')}"></script>
 <script src="body.js?v={digest('body.js')}"></script>
 <script src="frost.js?v={digest('frost.js')}"></script>
@@ -164,7 +165,7 @@ if ('serviceWorker' in navigator && !window.RS_DEMO) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'demo.js', 'guardians.js', 'packs/exercises.js', 'packs/avatar.js', 'exercises.js', 'store.js', 'avatar.js', 'body.js', 'frost.js', 'guardians/tab_maple.webp', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+files = ['./', 'index.html', 'demo.js', 'guardians.js', 'packs/exercises.js', 'packs/avatar.js', 'exercises.js', 'store.js', 'booking.js', 'avatar.js', 'body.js', 'frost.js', 'guardians/tab_maple.webp', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
          'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['sauna/' + f for f in sorted(os.listdir(os.path.join(OUT, 'sauna')))] + ['gauges/' + f for f in sorted(os.listdir(os.path.join(OUT, 'gauges')))] + ['realm/' + f for f in sorted(os.listdir(os.path.join(OUT, 'realm')))] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
 CLIPV = re.search(r"CV = '\?v=(\d+)'", open(os.path.join(OUT, 'exercises.js'), encoding='utf-8').read())[1]
 core = {f: digest('index.html' if f == './' else f) for f in files}

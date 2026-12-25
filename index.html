@@ -185,6 +185,19 @@ input::placeholder{color:#8B909A}
 .rsUp{animation:rsUp .28s ease-out}
 @media (prefers-reduced-motion:reduce){.rsUp{animation:none}}
 </style>
+<style data-screen="Book">
+.bk-room{transition:border-color .2s ease,background .2s ease,transform .12s ease}
+.bk-room:active,.bk-slot:active,.bk-day:active{transform:scale(.97)}
+.bk-slot,.bk-day{transition:transform .12s ease,background .15s ease}
+.bk-bar{animation:bkUp .25s ease}
+@keyframes bkUp{from{transform:translateY(16px);opacity:0}}
+.bk-done{animation:bkPop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bkPop{from{transform:scale(.9);opacity:0}}
+@media (prefers-reduced-motion: reduce){.bk-bar,.bk-done{animation:none}.bk-room,.bk-slot,.bk-day{transition:none}}
+</style>
+<style data-screen="Bookings">
+.bk-f:focus{border-color:#F5C451;outline:none;box-shadow:0 0 0 3px rgba(245,196,81,0.3)}
+</style>
 <style data-screen="TabBar" data-shared="1">
 .tb-ic{position:relative;display:block;width:32px;height:32px;opacity:.92;transition:transform .2s ease,opacity .2s ease}
 .tb-on .tb-ic{opacity:1;transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 0 7px rgba(var(--tb),.75))}
@@ -284,6 +297,7 @@ input::placeholder{color:#8B909A}
 <script src="packs/avatar.js?v=0fd00ae397"></script>
 <script src="exercises.js?v=8bcd5c437e"></script>
 <script src="store.js?v=63e6dd96ae"></script>
+<script src="booking.js?v=d7be5e42a3"></script>
 <script src="avatar.js?v=2ab0c989b7"></script>
 <script src="body.js?v=5561ec68f3"></script>
 <script src="frost.js?v=d3675ad07f"></script>
@@ -293,7 +307,7 @@ input::placeholder{color:#8B909A}
 <script src="sauna.js?v=a133049c1b"></script>
 <script src="nutrition.js?v=4a147f30b2"></script>
 <script src="label.js?v=f0cf874912"></script>
-<script src="screens.js?v=f5823ff0c4"></script>
+<script src="screens.js?v=d1e157d497"></script>
 <script>window.RS_DEMO && RS_DEMO.seed();</script>
 <script src="engine.js?v=6e9bed3177"></script>
 <script src="seedling.js?v=21da23b093"></script>

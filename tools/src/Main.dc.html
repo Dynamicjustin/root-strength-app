@@ -102,9 +102,9 @@ a{color:#FF8A5C}
 </a>
 </section>
 <section aria-label="Next booking" style="padding: 18px 20px 0">
-<a href="Access.dc.html" style="text-decoration: none; color: #F2F3F5; background: #121317; border: 1px solid #2A2C33; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
-<div style="width: 48px; height: 48px; border-radius: 12px; background: #2A1410; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0"><span style="font-size: 10px; font-weight: 700; color: #FF8A5C">TODAY</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 18px; line-height: 1">6:30</span></div>
-<div style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="font-weight: 700; font-size: 15px">Sauna session · 45 min</span><span style="font-size: 13px; color: #C4C8D0">Confirmed · door opens 10 min before</span></div>
+<a href="Book.dc.html" style="text-decoration: none; color: #F2F3F5; background: radial-gradient(ellipse 60% 130% at 0% 50%, {{ bk.glow }}, rgba(0,0,0,0) 72%), #121317; border: 1px solid {{ bk.bd }}; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
+<div style="width: 54px; height: 54px; border-radius: 14px; background: #0C0D11; border: 1px solid {{ bk.bd }}; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0"><span style="font-size: 10px; font-weight: 700; color: {{ bk.c }}">{{ bk.top }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1">{{ bk.n }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-weight: 700; font-size: 15px">{{ bk.h }}</span><span style="font-size: 13px; color: #C4C8D0">{{ bk.t }}</span></div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A8B3" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"></path></svg>
 </a>
 </section>
@@ -342,6 +342,7 @@ class Component extends DCLogic {
       tierLabel: I ? I.pts.toLocaleString('en-US') + ' points. ' + (crown ? 'Boreal Crown earned.' : 'Current coin: ' + I.t.name + ', tier ' + I.t.r + '. ' + I.left.toLocaleString('en-US') + (I.left === 1 ? ' point to ' : ' points to ') + I.next + '.') + ' Open Rewards' : 'Open Rewards',
       gift: gf.length ? { on: true, what: 'You got ' + gf.map(l => S.say(l.kind, l.n)).slice(0, 3).join(' + '), why: 'From Root Strength: ' + (gf[0].why || 'enjoy') + '.', ok: () => { S.giftsSeen(); S.sound.wake(); S.sound.chime(); this.forceUpdate(); } } : { on: false },
       greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
+      bk: (() => { const B = window.RS_B, b = B && B.mine()[0]; if (!b) return { glow: 'rgba(76,184,255,0.22)', bd: '#24405C', c: '#4CB8FF', top: 'BOOK', n: '+', h: 'Book a time', t: 'Gym or sauna. Pick a day and go.' }; const c = B.ROOMS[b.room].c, d = B.date(b.d), now = B.starts(b) <= Date.now(); return { glow: c + '38', bd: c + '66', c, top: (b.d === window.RS_S.day() ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' })).toUpperCase(), n: d.getDate(), h: B.ROOMS[b.room].n + ' · ' + B.span(b), t: now ? 'Happening now' : B.mine().length > 1 ? 'Next of ' + B.mine().length + ' bookings' : 'Your next booking' }; })(),
       logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, logoOp: this.state.fire ? 0 : 1,
       board: rows.sort((a, b) => b[1] - a[1]).map(r => [...r, S ? S.info(r[1]) : null]).map((r, i) => ({
         rank: i + 1, name: r[0], pts: r[1].toLocaleString('en-US'), coin: r[2] ? (r[2].crown ? CROWN : r[2].t.src) : '', coinName: r[2] ? (r[2].crown ? 'Boreal Crown' : r[2].t.name + ' coin') : '',
