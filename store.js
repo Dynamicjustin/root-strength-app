@@ -134,8 +134,14 @@
   /* ---- admin ---- */
   function hash(pin) { var salt = read('adminSalt', null); if (!salt) { salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).join('.'); write('adminSalt', salt); } return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + pin)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }); }
   var admin = { hasPin: function () { return !!read('adminPin', null); }, setPin: function (p) { return hash(p).then(function (h) { write('adminPin', h); }); }, check: function (p) { return hash(p).then(function (h) { return h === read('adminPin', null); }); }, open: false };
+  /* staff changes: every one is written on the member's record, so it shows under Activity in Admin */
+  function staff(id, what, f) { var r = patch(id, function (m) { f && f(m); m.staff = [{ t: Date.now(), what: what }].concat(m.staff || []).slice(0, 100); }); ping(); return r; }
+  /* changes a member's Guardian. The signed-in member's Guardian also has its own saved copy, so both are changed. */
+  function guardian(id, what, f) { var p = read('profile', null), live = p && p.id === id && read('guardian', null); if (live) { f(live); write('guardian', live); } return staff(id, what, function (m) { if (live) m.guardian = live; else if (m.guardian) f(m.guardian); }); }
+  /* Restricting only blocks Scan in inside this app. A real key fob keeps working until UniFi Access is connected. */
+  function restrict(id, why) { return staff(id, why ? 'Access restricted: ' + why : 'Access given back', function (m) { m.hold = why ? { t: Date.now(), why: why } : null; }); }
   /* No door system is connected yet. This records the request and says so; it never claims that a door opened. */
-  function unlockDoor(id, door) { patch(id, function (m) { m.doorLog = [{ t: Date.now(), door: door, ok: false }].concat(m.doorLog || []).slice(0, 50); }); return { ok: false, connected: false }; }
+  function unlockDoor(id, door) { var h = get(id); if (h && h.hold) return { ok: false, connected: false, held: true }; patch(id, function (m) { m.doorLog = [{ t: Date.now(), door: door, ok: false }].concat(m.doorLog || []).slice(0, 50); }); return { ok: false, connected: false }; }
   function addSamples() {
     [['Sample', 'Oakley', 'guardian', 0, 740, 2, true], ['Sample', 'Riley', 'avatar', null, 2480, 5, true], ['Sample', 'Frost', 'guardian', 4, 1310, 0, false]].forEach(function (s, i) {
       if (byUser('sample' + (i + 1))) return; var m = blank(s[0], s[1], 'sample' + (i + 1)); m.sample = true; m.path = s[2]; m.points = s[4]; m.tokens = s[5]; m.paid = s[6]; m.plan = 'Sample plan'; m.workouts = 6 + i * 5; m.joined = new Date(Date.now() - (20 + i * 31) * 864e5).toISOString();
@@ -159,17 +165,17 @@
     fanfare: function () { if (!sound.on()) return; [[523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.38], [1318.5, 0.38], [1568, 0.52]].forEach(function (n) { tone(n[0], n[1], 1.3, 0.13, 'triangle'); tone(n[0] * 2, n[1], 0.9, 0.04); }); }
   };
   /* in-app question box. no is optional: leave it out for a plain message. */
-  function ask(text, yes, cb, no) {
+  function ask(text, yes, cb, no, noCb) {
     var o = document.createElement('div'), prev = document.activeElement; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', text);
     o.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(4,5,7,.78);display:flex;align-items:center;justify-content:center;padding:24px;font:16px/1.45 Inter,system-ui,sans-serif;color:#F2F3F5';
     var b = document.createElement('div'); b.style.cssText = 'width:100%;max-width:330px;box-sizing:border-box;background:#16171B;border:1px solid #3A3C44;border-radius:22px;padding:22px 20px 18px;box-shadow:0 20px 60px #000;display:flex;flex-direction:column;gap:18px'; var p = document.createElement('p'); p.style.margin = '0'; p.textContent = text; b.appendChild(p);
     var r = document.createElement('div'); r.style.cssText = 'display:flex;gap:10px'; b.appendChild(r);
     function btn(t, css, fn) { var q = document.createElement('button'); q.type = 'button'; q.textContent = t; q.style.cssText = 'flex:1;min-height:48px;border-radius:24px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;' + css; q.onclick = function () { o.remove(); prev && prev.focus && prev.focus(); fn && fn(); }; r.appendChild(q); return q; }
-    if (cb) btn(no || 'Cancel', 'border:1px solid #3A3C44;background:transparent;color:#F2F3F5'); var y = btn(yes || 'OK', 'border:0;background:#E0361C;color:#fff', cb); o.appendChild(b); o.onkeydown = function (e) { if (e.key === 'Escape') { o.remove(); } }; document.body.appendChild(o); y.focus();
+    if (cb) btn(no || 'Cancel', 'border:1px solid #3A3C44;background:transparent;color:#F2F3F5', noCb); var y = btn(yes || 'OK', 'border:0;background:#E0361C;color:#fff', cb); o.appendChild(b); o.onkeydown = function (e) { if (e.key === 'Escape') { o.remove(); } }; document.body.appendChild(o); y.focus(); return o;
   }
   window.RS_S = { ask: ask, read: read, write: write, day: day, CYCLE: CYCLE, TIERS: TIERS, info: info, members: members, get: get, patch: patch, me: me, seen: seen, join: join, byUser: byUser, suggestUser: suggestUser, signIn: signIn, signOut: signOut, keep: keep, setPath: setPath, path: path,
     KINDS: KINDS, say: say, give: give, undo: undo, gifts: gifts, giftsSeen: giftsSeen, unit: unit, setUnit: setUnit, dist: dist, setDist: setDist, show: show, toLb: toLb, last: last, best: best, prev: prev, start: start, finish: finish,
-    customs: customs, saveCustom: saveCustom, dropCustom: dropCustom, program: program, setProgram: setProgram, current: current, admin: admin, unlockDoor: unlockDoor, addSamples: addSamples, remove: remove, sound: sound,
+    customs: customs, saveCustom: saveCustom, dropCustom: dropCustom, program: program, setProgram: setProgram, current: current, admin: admin, staff: staff, guardian: guardian, restrict: restrict, unlockDoor: unlockDoor, addSamples: addSamples, remove: remove, sound: sound,
     nav: function (k, v) { try { if (v === undefined) return sessionStorage.getItem('rs.' + k); sessionStorage.setItem('rs.' + k, v); } catch (e) { return null; } } };
   if (me()) { seen(); var m0 = me(), g0 = read('guardian', null); if (g0) { syncGuardian(m0); keep(); } }
 })();

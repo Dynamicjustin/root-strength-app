@@ -202,7 +202,7 @@ class Component extends DCLogic {
     if (window.RS_APP && !this.state.g) { let prof = null; try { prof = JSON.parse(window.localStorage.getItem('rootStrength.profile') || 'null'); } catch (e) {} window.location.hash = prof && prof.first ? 'Species' : 'Welcome'; return; }
     this.syncFig(); if (window.RS_R) window.RS_R.rollup();
     const g = this.state.g;
-    if (g && g.auto && G.unlocked(g.lvl) > g.form) this.later(() => this.evolveTo(G.unlocked(g.lvl)), 700);
+    if (g && g.auto && G.unlocked(g.lvl) > g.form) this.later(() => this.askEvolve(G.unlocked(g.lvl)), 700);
   }
   componentDidUpdate() { this.syncFig(); }
   loadNow() { const R = window.RS_R, r = R && R.mine(); return this.state.tryL || (r && r.load) || {}; }
@@ -218,7 +218,7 @@ class Component extends DCLogic {
   }
   async trySet(k) { const R = window.RS_R, run = (this.run = (this.run || 0) + 1); this.sig = this.sigOf({}); if (this.state.mode === 'a') await this.fig.set(R.key(this.state.g, this.state.view), {}); this.setState({ tryL: {} }); const el = this.gc.closest('section'); el && el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     for (const q of ['cloak', 'greaves', 'armour', 'amulet', 'gauntlets', 'ring', 'lantern', 'blade', 'shield', 'crown']) { if (this.run !== run || !this.fig) return; await this.wear(k + '_' + q, false, true); } }
-  componentWillUnmount() { this.run = -1; this.fig && this.fig.kill(); this.fig = null; this.stopFx && this.stopFx(); this.stopAura && this.stopAura(); this.stopBan && this.stopBan(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
+  componentWillUnmount() { this.run = -1; this.askBox && this.askBox.remove(); this.fig && this.fig.kill(); this.fig = null; this.stopFx && this.stopFx(); this.stopAura && this.stopAura(); this.stopBan && this.stopBan(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
   later(fn, ms) { this.fx.timers.push(setTimeout(fn, ms)); }
   store(g) { if (!this.state.preview) window.RS_G.save(g); this.setState({ g: g }); }
   savePatch(patch) {
@@ -238,6 +238,12 @@ class Component extends DCLogic {
     this.later(() => this.setState({ mode: t, view: i, out: false }), 140);
   }
   toast(a, b) { this.setState({ toast: this.state.toast + 1, toastS: a, toastB: b }); }
+  /* a Guardian never evolves without a yes. "Stay as I am" also keeps it that way until the member changes it. */
+  askEvolve(n) {
+    const G = window.RS_G, g = this.state.g; if (this.state.preview) return this.evolveTo(n); if (this.state.busy || (this.askBox && this.askBox.isConnected)) return;
+    const nm = G.STAGE_NAMES[n], cur = G.STAGE_NAMES[g.form];
+    this.askBox = window.RS_S.ask(g.name + ' is ready to evolve from ' + cur + ' to ' + nm + '! The look will change. If you love ' + g.name + ' this way, choose Stay as I am. You can evolve any time later.', 'Evolve', () => this.evolveTo(n), 'Stay as I am', () => this.savePatch({ auto: 0 }));
+  }
   evolveTo(n) {
     const G = window.RS_G, g = Object.assign({}, this.state.g);
     if (n === g.form) return;
@@ -312,13 +318,13 @@ class Component extends DCLogic {
       lvl: g.lvl, where: G.where(g.lvl), pct: G.pct(g.lvl),
       ...this.realmVals(col), marks: G.AT.map((a, i) => ({ left: a + '%', b: g.lvl >= a ? col : '#3A3C44', bg: g.lvl >= a ? col : '#0B0C0F', label: G.STAGE_NAMES[i] + ' ' + a, tx: i === 0 ? '-6px' : i === 3 ? 'calc(-100% + 6px)' : '-50%' })),
       nextTxt: nx ? nx.left + ' level' + (nx.left > 1 ? 's' : '') + ' until the ' + G.STAGE_NAMES[nx.form] + (nx.at === G.AT[3] ? ', when the Boreal Crown is placed on your Ancient.' : '.') : g.lvl >= 100 ? 'Mastery reached. The Boreal Realm knows your name.' : (100 - g.lvl) + ' levels to Guardian Mastery.',
-      modes: [[1, 'Evolve', 'Grow when I level up'], [0, 'Stay as I am', 'Keep this form']].map(([a, label, sub]) => {
+      modes: [[1, 'Evolve', 'Ask me when I level up'], [0, 'Stay as I am', 'Keep this form']].map(([a, label, sub]) => {
         const on = g.auto === a;
         return { label, sub, on: on ? 'true' : 'false', bg: on ? col + '33' : 'transparent', sh: on ? 'inset 0 0 0 1px ' + col : 'none', fg: on ? '#FFFFFF' : '#A3A8B3',
-          pick: () => { this.savePatch({ auto: a }); const ng = this.state.g; if (a && G.unlocked(ng.lvl) > ng.form) this.evolveTo(G.unlocked(ng.lvl)); } };
+          pick: () => { this.savePatch({ auto: a }); const ng = this.state.g; if (a && G.unlocked(ng.lvl) > ng.form) this.askEvolve(G.unlocked(ng.lvl)); } };
       }),
       ready: !g.auto && g.form < u && !s.busy, readyTxt: 'Ready to become ' + (nf === 'Ancient' ? 'an ' : 'a ') + nf,
-      evolveNow: () => this.evolveTo(g.form + 1),
+      evolveNow: () => this.askEvolve(g.form + 1),
       bonusPct: Math.round(G.BONUS * 100) + '%', spTrait: sp.tr, spN: sp.n, spOn: sp.on,
       exName: sp.ex[0], exBase: sp.ex[1], exBonus: Math.round(sp.ex[1] * (1 + G.BONUS)),
       setLvl: (e) => { this.stopPlay(); this.setLevel(+e.target.value); },
