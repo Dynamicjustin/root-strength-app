@@ -40,13 +40,24 @@ a{color:#FF8A5C}
 <h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: 0.01em">{{ greeting }}</h1>
 <p style="margin: 0; font-size: 14px; color: #C4C8D0">{{ sub }}</p>
 </div>
-<a href="Rewards.dc.html" style="text-decoration: none; color: #F2F3F5; background: #121317; border: 1px solid #2A2C33; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: baseline; justify-content: space-between">
+<a href="Rewards.dc.html" aria-label="{{ tierLabel }}" style="position: relative; text-decoration: none; color: #F2F3F5; background: radial-gradient(circle at 76% 40%, {{ coinGlow }} 0%, rgba(0,0,0,0) 44%), linear-gradient(160deg, #12161F 0%, #0A0C12 58%, #091522 100%); border: 1px solid #24405C; border-radius: 22px; padding: 10px 6px 14px 16px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(160,215,255,0.14); overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 4px">
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 5px">
 <span style="font-size: 13px; color: #C4C8D0">Your points</span>
-<span style="font-size: 13px; color: #FF8A5C; font-weight: 600">{{ toNext }}</span>
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: clamp(38px, 13vw, 52px); line-height: 0.95">{{ pts }}</span>
+<span style="margin-top: 5px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.05; color: {{ coinCol }}">{{ coinName }}</span>
+<span style="font-size: 13px; line-height: 1.35; color: #C4C8D0">{{ coinWord }}</span>
 </div>
-<div style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">{{ pts }}</div>
-<div style="height: 8px; border-radius: 4px; background: #24262C; overflow: hidden"><div style="width: {{ ptsPct }}; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #E0361C, #FF8A2A)"></div></div>
+<div style="position: relative; width: clamp(138px, 45vw, 176px); aspect-ratio: 1; flex-shrink: 0">
+<img src="{{ coinSrc }}" alt="" style="position: absolute; left: 13.5%; top: 13.5%; width: 73%; height: 73%; object-fit: contain">
+<canvas ref="{{ iceCv }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; margin: 6px 10px 0 0; padding-top: 12px; border-top: 1px solid rgba(124,203,255,0.18)">
+<sc-if value="{{ hasNext }}"><img src="{{ nextSrc }}" alt="" style="width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; filter: grayscale(0.45) brightness(0.8)"></sc-if>
+<span style="flex: 1; min-width: 0; font-size: 15px; color: #DCEFFF"><b style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1; color: #7CCBFF; margin-right: 6px; text-shadow: 0 0 14px rgba(31,143,255,0.7)">{{ leftNum }}</b> {{ leftText }}</span>
+<span style="font-size: 13px; font-weight: 600; color: #9DB4C8; flex-shrink: 0">{{ ptsPct }}</span>
+</div>
 </a>
 </header>
 <sc-if value="{{ gift.on }}"><section aria-label="Gift" style="padding: 0 20px 12px"><button type="button" onClick="{{ gift.ok }}" style="width: 100%; text-align: left; border-radius: 18px; border: 1px solid #F5C451; background: linear-gradient(120deg, #3A2808, #14100A); color: #F2F3F5; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-family: Inter, system-ui, sans-serif"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 23px; line-height: 1.05; color: #F5C451">{{ gift.what }}</span><span style="font-size: 14px; line-height: 1.4; color: #EBDDB8">{{ gift.why }}</span></span><span style="font-weight: 700; font-size: 14px; color: #F5C451">Thanks</span></button></section></sc-if>
@@ -164,6 +175,7 @@ class Component extends DCLogic {
     this.emberCv = (el) => { this.em.cv = el; };
     this.flameCv = (el) => { this.em.fcv = el; };
     this.leafCv = (el) => { this.em.lcv = el; };
+    this.ice = null; this.iceAt = 0; this.iceCv = (el) => { if (!el || (this.ice && this.ice.el === el) || !window.RS_FROST) return; if (this.ice) this.ice.run(); this.ice = { el: el, run: window.RS_FROST.ring(el, this.iceAt) }; };
     this.state = { fire: false };
     this.frame = this.frame.bind(this);
   }
@@ -175,7 +187,7 @@ class Component extends DCLogic {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.em.still = true; this.em.to = setTimeout(() => this.drawLeaves(0, 16), 400); return; }
     this.em.raf = requestAnimationFrame(this.frame);
   }
-  componentWillUnmount() { this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
+  componentWillUnmount() { if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
   frame(ts) {
     const e = this.em; if (e.dead) return;
     const dt = e.last ? Math.min(50, ts - e.last) : 16; e.last = ts; e.T += dt;
@@ -302,6 +314,7 @@ class Component extends DCLogic {
       : { gCol: gcol, gGlow: 'rgba(245,196,81,0.2)', gRing: '#2A2C33', gKick: 'YOUR GUARDIAN', gName: 'Choose your Guardian', gPct: '0%', gNext: 'Pick a tree species to grow with you' };
     const S = window.RS_S, M = S && S.me(), I = S ? S.info(M ? M.points : 0) : null, isAv = !!M && M.path === 'avatar', gf = S ? S.gifts() : [];
     if (isAv) Object.assign(gv, { gCol: I.t.c, gGlow: I.t.c + '33', gRing: I.t.c + '66', gKick: 'Tier ' + I.t.r + ' · ' + I.t.word, gName: I.t.name + ' coin', gPct: Math.round(I.pct * 100) + '%', gNext: I.left.toLocaleString('en-US') + ' points to ' + I.next });
+    const crown = !!I && I.crown, CROWN = '/_blob/f6312ae7b4127af3660b9bbe4b014b62', share = I ? I.pct : 0; this.iceAt = share; if (this.ice) this.ice.run.set(share); // the frost light: how far round this coin
     const rows = [
       ['Marcus T.', 'MT', 3120, '#B2361F'],
       ['Dana R.', 'DR', 2905, '#1C6FD1'],
@@ -311,7 +324,9 @@ class Component extends DCLogic {
     ];
     return {
       ...gv, gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
-      sub: I ? 'Tier ' + I.t.r + ' ' + I.t.name + ' · ' + I.t.word + (M && M.workouts ? ' · ' + M.workouts + ' workout' + (M.workouts > 1 ? 's' : '') : '') : '', pts: I ? I.pts.toLocaleString('en-US') : '0', ptsPct: I ? Math.max(1, Math.round(I.pct * 100)) + '%' : '0%', toNext: I ? I.left.toLocaleString('en-US') + ' to ' + I.next : '',
+      sub: I ? 'Tier ' + I.t.r + ' ' + I.t.name + ' · ' + I.t.word + (M && M.workouts ? ' · ' + M.workouts + ' workout' + (M.workouts > 1 ? 's' : '') : '') : '', pts: I ? I.pts.toLocaleString('en-US') : '0', ptsPct: Math.floor(share * 100) + '%', iceCv: this.iceCv, coinSrc: crown ? CROWN : I ? I.t.src : '', coinCol: crown ? '#F5C451' : I ? I.t.c : '#F2F3F5', coinGlow: (crown ? '#F5C451' : I ? I.t.c : '#1C8CFF') + '4D', coinName: crown ? 'Boreal Crown' : I ? I.t.name + ' coin' : '', coinWord: crown ? 'All 8 prestiges complete' : I ? 'Tier ' + I.t.r + ' · ' + I.t.word : '',
+      hasNext: !!I && !crown, nextSrc: I ? S.TIERS[(I.ti + 1) % 8].src : '', leftNum: crown ? 'Legend.' : I ? I.left.toLocaleString('en-US') : '', leftText: crown ? 'You earned every coin.' : I ? (I.left === 1 ? 'point to ' : 'points to ') + I.next : '',
+      tierLabel: I ? I.pts.toLocaleString('en-US') + ' points. ' + (crown ? 'Boreal Crown earned.' : 'Current coin: ' + I.t.name + ', tier ' + I.t.r + '. ' + I.left.toLocaleString('en-US') + (I.left === 1 ? ' point to ' : ' points to ') + I.next + '.') + ' Open Rewards' : 'Open Rewards',
       gift: gf.length ? { on: true, what: 'You got ' + gf.map(l => S.say(l.kind, l.n)).slice(0, 3).join(' + '), why: 'From Root Strength: ' + (gf[0].why || 'enjoy') + '.', ok: () => { S.giftsSeen(); S.sound.wake(); S.sound.chime(); this.forceUpdate(); } } : { on: false },
       greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
       logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, logoOp: this.state.fire ? 0 : 1,
