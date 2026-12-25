@@ -84,7 +84,7 @@ input{font:600 17px Inter,system-ui,sans-serif}
 @keyframes rsSpinB{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
 .spinA{animation:rsSpinA 1.6s cubic-bezier(0.45,0,0.25,1) 1}
 .spinB{animation:rsSpinB 1.6s cubic-bezier(0.45,0,0.25,1) 1}
-@keyframes rsHi{0%{opacity:0;transform:translateY(-6px)}8%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
+@keyframes rsHi{0%{opacity:0;transform:translateY(8px) scale(.7)}7%{opacity:1;transform:scale(1.04)}10%,88%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 .hiToast{animation:rsHi 5s ease forwards}
 .gLid{position:absolute;border-radius:50% 50% 46% 46% / 42% 42% 58% 58%;transform:scaleY(0);transform-origin:50% 0;box-shadow:inset 0 -3px 2px rgba(45,22,8,.85),inset 0 4px 6px rgba(255,255,255,.18);filter:blur(.3px);animation:rsBlink 5.6s infinite}
 @keyframes rsBlink{0%,91%{transform:scaleY(0)}93.5%{transform:scaleY(1)}96%{transform:scaleY(0)}100%{transform:scaleY(0)}}
@@ -293,7 +293,7 @@ input::placeholder{color:#8B909A}
 <script src="sauna.js?v=a133049c1b"></script>
 <script src="nutrition.js?v=4a147f30b2"></script>
 <script src="label.js?v=f0cf874912"></script>
-<script src="screens.js?v=000cbd687d"></script>
+<script src="screens.js?v=f8e98c8847"></script>
 <script>window.RS_DEMO && RS_DEMO.seed();</script>
 <script src="engine.js?v=6e9bed3177"></script>
 <script src="seedling.js?v=21da23b093"></script>

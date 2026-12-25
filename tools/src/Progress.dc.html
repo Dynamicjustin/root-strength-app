@@ -48,6 +48,8 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { f: {}, more: false, msg: '', pos: null, view: 'full', aim: false }; }
   componentWillUnmount() { clearTimeout(this.t); }
+  /* this page is for members on the avatar path; anyone else goes back to Me */
+  componentDidMount() { if (window.RS_S && window.RS_S.path() !== 'avatar') window.location.replace('#Stats'); }
   renderVals() {
     const B = window.RS_BODY, S = window.RS_S, A = window.RS_AV, s = this.state, b = B.load(), L = b.list, n = L.length, l = B.look(), lb = S.unit() !== 'kg', W = lb ? 2.20462 : 1, C = lb ? 1 / 2.54 : 1, uw = lb ? 'lb' : 'kg', uc = lb ? 'in' : 'cm', r1 = (x) => String(Math.round(x * 10) / 10);
     const unit = (k) => k === 'kg' || k === 'mus' ? [W, uw] : k === 'fat' ? [1, '%'] : [C, uc], back = () => { window.location.hash = 'Stats'; }, bg = A.BD[l.bd] || A.BD.Ember, J = (q) => JSON.stringify(B.wear(l, q));
