@@ -172,6 +172,26 @@ input::placeholder{color:#8B909A}
 .rsUp{animation:rsUp .28s ease-out}
 @media (prefers-reduced-motion:reduce){.rsUp{animation:none}}
 </style>
+<style data-screen="TabBar" data-shared="1">
+.tb-ic{position:relative;display:block;width:32px;height:32px;opacity:.92;transition:transform .2s ease,opacity .2s ease}
+.tb-on .tb-ic{opacity:1;transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 0 7px rgba(var(--tb),.75))}
+.tb-on::before{content:"";position:absolute;top:-8px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:rgb(var(--tb));box-shadow:0 0 12px 1px rgba(var(--tb),.8)}
+.tb-ic [class^=tb-]{transform-box:fill-box}
+.tb-f1{transform-origin:50% 100%;animation:tbF1 1.15s ease-in-out infinite}
+.tb-f2{transform-origin:50% 100%;animation:tbF2 .85s ease-in-out infinite}
+.tb-f3{transform-origin:50% 100%;animation:tbF1 .65s ease-in-out infinite reverse}
+.tb-e1{animation:tbEm 1.7s linear infinite}.tb-e2{animation:tbEm 2.2s linear .8s infinite}
+.tb-win{animation:tbWin 4.6s ease-in-out infinite}
+.tb-shine{animation:tbShine 5.5s ease-in-out infinite}
+.tb-eyes{transform-origin:50% 50%;animation:tbBlink 5.2s linear infinite}
+@keyframes tbF1{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.94,1.07) skewX(-4deg)}65%{transform:scale(1.05,.93) skewX(4deg)}}
+@keyframes tbF2{0%,100%{transform:scale(1,1) skewX(3deg)}45%{transform:scale(.9,1.14) skewX(-5deg)}75%{transform:scale(1.06,.9) skewX(2deg)}}
+@keyframes tbEm{0%{transform:translateY(8px);opacity:0}25%{opacity:1}100%{transform:translateY(-9px);opacity:0}}
+@keyframes tbWin{0%,100%{opacity:1}40%{opacity:.72}55%{opacity:.95}70%{opacity:.8}}
+@keyframes tbShine{0%,60%{transform:translateX(0)}85%,100%{transform:translateX(44px)}}
+@keyframes tbBlink{0%,92%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.08)}}
+@media (prefers-reduced-motion: reduce){.tb-ic *{animation:none!important}.tb-e1,.tb-e2,.tb-shine{opacity:0}.tb-ic{transition:none}}
+</style>
 <style data-screen="AvatarFigure" data-shared="1">
 .zoomg{transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)}
 @media (prefers-reduced-motion: reduce){.zoomg{transition: none}}
@@ -262,7 +282,7 @@ input::placeholder{color:#8B909A}
 <script src="sauna.js?v=a133049c1b"></script>
 <script src="nutrition.js?v=4a147f30b2"></script>
 <script src="label.js?v=f0cf874912"></script>
-<script src="screens.js?v=ca715e0a6b"></script>
+<script src="screens.js?v=6190592372"></script>
 <script>window.RS_DEMO && RS_DEMO.seed();</script>
 <script src="engine.js?v=6e9bed3177"></script>
 <script src="seedling.js?v=21da23b093"></script>
