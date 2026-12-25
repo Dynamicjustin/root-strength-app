@@ -164,7 +164,7 @@ if ('serviceWorker' in navigator && !window.RS_DEMO) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'demo.js', 'guardians.js', 'packs/exercises.js', 'packs/avatar.js', 'exercises.js', 'store.js', 'avatar.js', 'body.js', 'frost.js', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+files = ['./', 'index.html', 'demo.js', 'guardians.js', 'packs/exercises.js', 'packs/avatar.js', 'exercises.js', 'store.js', 'avatar.js', 'body.js', 'frost.js', 'guardians/tab_maple.webp', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
          'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['sauna/' + f for f in sorted(os.listdir(os.path.join(OUT, 'sauna')))] + ['gauges/' + f for f in sorted(os.listdir(os.path.join(OUT, 'gauges')))] + ['realm/' + f for f in sorted(os.listdir(os.path.join(OUT, 'realm')))] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
 CLIPV = re.search(r"CV = '\?v=(\d+)'", open(os.path.join(OUT, 'exercises.js'), encoding='utf-8').read())[1]
 core = {f: digest('index.html' if f == './' else f) for f in files}
