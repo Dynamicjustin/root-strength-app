@@ -87,7 +87,7 @@
       var pop = {}; j.pop.forEach(function (p, i) { pop[p[0]] = [p[1], p[2] || '', i]; });
       L = j.f.map(function (a) { var p = pop[a[0]], o = { id: 'c' + a[0], n: p ? p[0] : a[1], sub: p ? a[1] : '', v: a[4], src: 'Health Canada', m: [], pop: p ? 1 : 0 };
         for (var i = 0; i < a[5].length; i += 2) o.m.push([j.m[a[5][i]], a[5][i + 1]]); o.nm = norm(o.n); o.tx = norm((p ? p[0] + ' ' + p[1] + ' ' : '') + a[1] + ' ' + a[2]);
-        o.lo = /babyfood|infant|dehydrated|dry mix|unprepared|powder|imitation|freeze-dried|condensed|flour\b|unheated|not heated/i.test(a[1]) ? 30 : 0; return o; });
+        o.lo = /babyfood|infant|dehydrated|dry mix|unprepared|powder|imitation|freeze-dried|condensed|flour\b|unheated|not heated/i.test(a[1]) ? 30 : /^fast foods, (?!pizza)/i.test(a[1]) ? 7 : 0; return o; });
       return L; }).catch(function (e) { wait = null; throw e; }));
   }
   function hit(tx, ws) { for (var i = 0; i < ws.length; i++) if (tx.indexOf(' ' + ws[i]) >= 0) return true; return false; }
@@ -97,11 +97,33 @@
     var own = {}; mine().concat(db().rec, db().fav).forEach(function (f) { if (own[f.id]) return; own[f.id] = 1; var tx = norm(f.n + ' ' + (f.br || '') + ' ' + (f.sub || '')); if (toks.every(function (t) { return hit(tx, t); })) out.push([120 - f.n.length * 0.2, f]); });
     L.forEach(function (f) {
       if (own[f.id]) return; for (var i = 0; i < toks.length; i++) if (!hit(f.tx, toks[i])) return;
+      var lw = words[words.length - 1]; if (lw.length < 4 && f.tx.indexOf(' ' + lw + ' ') < 0 && f.tx.indexOf(' ' + lw + 's ') < 0 && !SY[lw] && f.nm.indexOf(' ' + lw) !== 0 && words.length === 1) return; // three letters only count at the start of a name
       var s = -f.n.length * 0.18 - f.lo; if (toks.every(function (t) { return hit(f.nm, t); })) s += f.pop ? 60 : 15; else if (f.pop) s += 18; if (first.some(function (w) { return f.nm.indexOf(' ' + w) === 0; })) s += 22; if (f.nm.trim().indexOf(full) === 0) s += 12;
+      words.forEach(function (w, i) { var t = ' ' + f.tx.trim().replace(/[.%]/g, '') + ' ', b = toks[i][0]; if (!SY[w] && !SY[stem(w)] && w.length < 5 && t.indexOf(' ' + w + ' ') < 0 && t.indexOf(' ' + b + ' ') < 0 && t.indexOf(' ' + b + 's ') < 0) s -= 25; }); // "pho" is not phosphate
       out.push([s, f]);
     });
     return out.sort(function (a, b) { return b[0] - a[0]; }).slice(0, 40).map(function (x) { return x[1]; });
   }
+
+  /* Restaurant names people type -> the plain version of that food in the Canadian list (food codes). These are look-alikes, never the
+     restaurant's own numbers, and the screen says so. Do not copy a restaurant's or another app's food list in here. */
+  var SIM = [
+    [/big ?mac|big xtra/, [6247, 4622, 6242]], [/quarter ?pounder|baconator/, [6245, 6243, 4624]], [/whopper/, [6237, 6244, 6236]], [/junior chicken|mc ?chicken|zinger|crispy chicken (sandwich|burger)/, [6339, 4629]],
+    [/(teen|mozza|bacon) ?burger/, [4624, 6244]], [/(mama|papa|grandpa|uncle|dave s|daves) ?(burger|single|double)/, [6239, 4669, 4627]], [/mc ?double|double cheese ?burger/, [6242, 4620]], [/filet ?o ?fish|fish (burger|sandwich)/, [4633, 4632]],
+    [/mc ?muffin|english muffin sandwich|breakfast sandwich/, [4551, 4552, 4550, 4537, 6249]], [/mc ?griddle/, [6422, 6423, 6537]], [/hash ?browns?/, [4556]], [/mc ?nugget|chicken nugget|tim ?nugget/, [5864, 7035]], [/chicken (strip|tender|finger)s?/, [6248, 5864]],
+    [/snack ?wrap|chicken (caesar |ranch )?wrap/, [7641, 7642, 6754]], [/kfc|fried chicken|popeyes|mary brown/, [6798, 6804, 6801, 6808]], [/mc ?flurry|blizzard/, [6341, 6340]], [/sundae/, [4562, 4561, 4563]], [/soft ?serve|(ice cream|dairy queen|dq) cone/, [4557, 4158]], [/milk ?shake|frosty/, [2905, 2906, 2932]],
+    [/tim ?bits?|(donut|doughnut) holes?/, [3897, 3891]], [/chai (tea )?latte/, [6703]], [/latte|cappuccino|flat white/, [6704]], [/french cruller/, [3895]], [/boston cream/, [3896]],
+    [/footlong|6 ?inch|(^| )subs?( |$)|subway|submarine/, [6756, 7636, 7637, 7635, 7638, 7639, 4650, 4652, 7633, 6757]], [/shawarma|gyros?( |$)|donair|doner/, [6758]], [/(california|dynamite|maki|tuna|salmon) roll|sushi/, [6764, 6763]], [/quesadilla/, [7102]], [/crunch ?wrap|taco bell|hard taco/, [4609, 7098, 7100]], [/burrito/, [4591, 4590, 4587, 7643]], [/nachos?/, [4605, 4607]],
+    [/onion rings?/, [4656]], [/(^| )fries|french fry/, [4664]], [/pepperoni pizza|pizza pepperoni/, [6429, 6430, 7096]], [/pizza ?(hut|73|pizza)|domino|little caesar|papa john|pizza slice|slice of pizza/, [6425, 6429, 6781, 7092]], [/corn ?dog|pogo/, [4646]], [/coleslaw/, [4653]], [/mashed potato/, [4665]]
+  ], CHAIN = /(^| )(mc ?donalds?|tim hortons?|tims|burger king|wendys?|a ?& ?w|a w|subway|harveys?|dairy queen|dq|starbucks|kfc|popeyes|mary browns?|taco bell|pizza hut|dominos?|little caesars?|boston pizza|swiss chalet|sals?|salisbury house|robins( donuts?)?|second cup|mr sub|quiznos|five guys|arbys?|panago|pizza pizza)(?= |$)/;
+  function alike(q) {
+    if (!L) return []; var t = norm(q).trim(), ids = [], out = []; if (t.length < 3) return [];
+    SIM.forEach(function (x) { if (x[0].test(t)) x[1].forEach(function (c) { if (ids.indexOf('c' + c) < 0) ids.push('c' + c); }); });
+    if (!BY) { BY = {}; L.forEach(function (f) { BY[f.id] = f; }); } ids.forEach(function (i) { if (BY[i]) out.push(BY[i]); });
+    if (!out.length && CHAIN.test(t)) { t = t.replace(CHAIN, ' ').trim(); if (t) out = search(t); }
+    return out.slice(0, 8);
+  }
+  var BY = null;
 
   /* ---- amounts ---- */
   var CUP = { '5 ml': '1 tsp (5 ml)', '15 ml': '1 tbsp (15 ml)', '30 ml': '2 tbsp (30 ml)', '60 ml': '\u00bc cup (60 ml)', '125 ml': '\u00bd cup (125 ml)', '175 ml': '\u00be cup (175 ml)', '250 ml': '1 cup (250 ml)' };
@@ -145,18 +167,25 @@
   function usearch(q) {
     var w = (' ' + String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').replace(/[^a-z0-9]+/g, '  ') + ' ').replace(DULL, ' ').trim().split(/\s+/).filter(function (x) { return x.length > 1; }).map(stem); if (!w.length) return Promise.resolve([]);
     return uget('about').then(function (ab) {
-      return Promise.all(w.map(function (x) { var k = x.slice(0, 2); if (ab.t.indexOf(k) < 0) return new Set(); return uget('t/' + k).then(function (t) { var out = new Set(); Object.keys(t).forEach(function (y) { if (y === x || x.length > 2 && y.indexOf(x) === 0) { var n = 0; t[y].split(' ').forEach(function (d) { n += parseInt(d, 36); out.add(n); }); } }); return out; }); })).then(function (sets) {
-        sets.sort(function (a, b) { return a.size - b.size; }); var ids = Array.from(sets[0]).filter(function (i) { return sets.every(function (z) { return z.has(i); }); }).sort(function (a, b) { return a - b; }).slice(0, 40); // shortest names first
-        return Promise.all(ids.map(function (i) { return uitem(i, ab); }));
+      return Promise.all(w.map(function (x) { var k = x.slice(0, 2); if (ab.t.indexOf(k) < 0) return new Map(); return uget('t/' + k).then(function (t) { var out = new Map(); Object.keys(t).forEach(function (y) { if (y === x || x.length > 2 && y.indexOf(x) === 0) { var n = 0, far = y === x ? 0 : 1; t[y].split(' ').forEach(function (d) { n += parseInt(d, 36); if (!far || !out.has(n)) out.set(n, far); }); } }); return out; }); })).then(function (sets) {
+        sets.sort(function (a, b) { return a.size - b.size; }); var far = function (i) { return sets.reduce(function (a, z) { return a + z.get(i); }, 0); }, all = Array.from(sets[0].keys()).filter(function (i) { return sets.every(function (z) { return z.has(i); }); }).map(function (i) { return [far(i), i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), sure = all.filter(function (x) { return !x[0]; });
+        // whole words first, then the shortest names. With plenty of whole-word matches the half matches are left out.
+        return Promise.all((sure.length > 9 ? sure : all).slice(0, 60).map(function (x) { return uitem(x[1], ab); })).then(function (l) { return rank(l, q); });
       });
     });
+  }
+  /* products whose name holds the words as typed come first, then names with every word in them, then the rest */
+  function rank(l, q) {
+    var full = norm(q).trim(), w = full.split(' ').map(stem); return l.filter(Boolean).map(function (f, i) { var n = norm(f.n), t = n + norm(f.br); return [full && n.indexOf(' ' + full) >= 0 ? 0 : w.every(function (x) { return n.indexOf(' ' + x) >= 0; }) ? 1 : w.every(function (x) { return t.indexOf(' ' + x) >= 0; }) ? 2 : 3, i, f]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   }
   function clean(c) { return String(c || '').replace(/\D/g, '').replace(/^0+/, ''); }
   function online(q) {
     var bad = 0, no = function () { bad++; return []; };
-    var a = get('https://search.openfoodfacts.org/search?page_size=24&langs=en,fr&fields=code,product_name,generic_name,brands,quantity,serving_size,serving_quantity,serving_quantity_unit,nutriments&q=' + encodeURIComponent(q.trim().replace(/["():\\*?~^\[\]{}\/]/g, ' ') + ' countries:"en:canada"')).then(function (j) { return ((j && j.hits) || []).map(function (p) { ['product_name', 'generic_name'].forEach(function (k) { var x = p[k]; if (x && typeof x === 'object') p[k] = x.en || x.main || x.fr || x[Object.keys(x)[0]]; }); var f = fromOFF(p); if (f && f.n) { f.ok = true; f.more = 1; } return f; }); }).catch(no);
+    var off = function (more, size) { return get('https://search.openfoodfacts.org/search?page_size=' + size + '&langs=en,fr&fields=code,product_name,generic_name,brands,quantity,serving_size,serving_quantity,serving_quantity_unit,nutriments&q=' + encodeURIComponent(q.trim().replace(/["():\\*?~^\[\]{}\/]/g, ' ') + more)).then(function (j) { return ((j && j.hits) || []).map(function (p) { ['product_name', 'generic_name'].forEach(function (k) { var x = p[k]; if (x && typeof x === 'object') p[k] = x.en || x.main || x.fr || x[Object.keys(x)[0]]; }); var f = fromOFF(p); if (f && f.n) { f.ok = true; f.more = 1; } return f; }).filter(function (f) { return f && f.ok; }); }); };
+    // one question for Canada. Only when it finds few, a second one for every country (Open Food Facts allows about 10 a minute).
+    var a = off(' countries:"en:canada"', 24).then(function (l) { return l.length > 11 ? [l, []] : off('', 40).then(function (w) { return [l, rank(w, q)]; }, function () { return [l, []]; }); }).catch(function () { bad++; return [[], []]; });
     var b = usearch(q).catch(no);
-    return Promise.all([a, b]).then(function (r) { var seen = {}; return { bad: bad, list: r[0].concat(r[1]).filter(function (f) { if (!f || !f.ok) return false; var k = f.id, n = norm(f.n + ' ' + f.br) + Math.round((f.v[0] || 0) / 5); if (seen[k] || seen[n]) return false; seen[k] = seen[n] = 1; return true; }).slice(0, 40) }; }); // the same product in several pack sizes shows once
+    return Promise.all([a, b]).then(function (r) { var seen = {}; return { bad: bad, list: r[0][0].concat(r[1].slice(0, 30), r[0][1], r[1].slice(30)).filter(function (f) { if (!f || !f.ok) return false; var k = f.id, n = norm(f.n + ' ' + f.br) + Math.round((f.v[0] || 0) / 5); if (seen[k] || seen[n]) return false; seen[k] = seen[n] = 1; return true; }).slice(0, 60) }; }); // the same product in several pack sizes shows once
   }
   /* barcode numbers: check digit, and the short UPC-E form written out in full */
   function valid(c) { if (!/^\d{8}$|^\d{12,14}$/.test(c)) return false; var s = 0; for (var i = c.length - 2, k = 3; i >= 0; i--, k = 4 - k) s += c[i] * k; return (10 - s % 10) % 10 === +c[c.length - 1]; }
@@ -210,5 +239,5 @@
   }
 
   window.RS_F = { NUT: NUT, MEALS: MEALS, ACT: ACT, day: day, shift: shift, total: total, sum: sum, vals: vals, add: add, change: change, drop: drop, back: back, quick: quick, copy: copy, water: water, fav: fav, isFav: isFav, favs: function () { return db().fav; }, recent: function () { return db().rec; }, mine: mine, keepMine: keepMine, dropMine: dropMine,
-    aim: aim, whole: whole, has: has, first: first, streak: streak, pref: pref, calc: calc, goals: goals, setGoals: setGoals, target: target, load: load, ready: function () { return !!L; }, search: search, units: units, start: start, online: online, byCode: byCode, scan: scan, valid: valid, upce: upce, clean: clean, check: check, fromOFF: fromOFF, ucode: ucode, usearch: usearch, read: read, reader: reader, cur: null };
+    aim: aim, whole: whole, has: has, first: first, streak: streak, pref: pref, calc: calc, goals: goals, setGoals: setGoals, target: target, load: load, ready: function () { return !!L; }, search: search, alike: alike, units: units, start: start, online: online, byCode: byCode, scan: scan, valid: valid, upce: upce, clean: clean, check: check, fromOFF: fromOFF, ucode: ucode, usearch: usearch, read: read, reader: reader, cur: null };
 })();

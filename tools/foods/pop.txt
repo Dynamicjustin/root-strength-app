@@ -169,3 +169,83 @@
 4163 Vanilla ice cream
 7231 Whey protein powder|shake
 6601 Granola bar, chocolate chip|chewy
+6247 Double cheeseburger with special sauce
+4622 Double cheeseburger with lettuce and tomato
+6242 Double cheeseburger with ketchup and mustard
+4620 Double cheeseburger, small, with toppings
+4617 Cheeseburger, small, with ketchup and mustard
+6245 Large cheeseburger with ketchup and mustard
+6243 Large double cheeseburger with ketchup and mustard
+4624 Large bacon cheeseburger
+6237 Large hamburger with toppings and mayo
+6244 Large cheeseburger with toppings and mayo
+6236 Large double hamburger with toppings and mayo
+6239 Large hamburger with toppings
+4669 Large double hamburger with toppings
+4627 Large double cheeseburger with toppings
+4635 Hamburger, small, with ketchup and mustard
+6339 Crispy chicken sandwich with lettuce and mayo
+4629 Breaded chicken sandwich, plain
+6759 Grilled chicken sandwich
+4633 Fish sandwich with tartar sauce and cheese
+4632 Fish sandwich with tartar sauce
+4551 Egg, bacon and cheese on an English muffin|breakfast sandwich
+4552 Egg, sausage and cheese on an English muffin|breakfast sandwich
+4550 Sausage and cheese on an English muffin|breakfast sandwich
+4537 Bacon, egg and cheese biscuit|breakfast sandwich
+6249 Ham, egg and cheese bagel|breakfast sandwich
+6422 Bacon, egg and cheese pancake sandwich|breakfast
+6423 Sausage, egg and cheese pancake sandwich|breakfast
+6537 Sausage and egg pancake sandwich|breakfast
+4556 Hash browns, fast food|hashbrown
+5864 Chicken nuggets, fast food
+6248 Chicken strips, breaded|tenders fingers
+7641 Crispy chicken wrap with ranch
+7642 Grilled chicken wrap with ranch
+6754 Chicken wrap with vegetables, cheese and ranch
+6798 Fried chicken breast, with skin and breading
+6804 Fried chicken thigh, with skin and breading
+6801 Fried chicken drumstick, with skin and breading
+6808 Fried chicken wing, with skin and breading
+6341 Soft serve blended with cookie pieces
+6340 Soft serve blended with chocolate candies
+4562 Hot fudge sundae
+4561 Caramel sundae
+4563 Strawberry sundae
+4557 Soft serve cone, vanilla
+2905 Chocolate milkshake, fast food
+2906 Vanilla milkshake, fast food
+2932 Strawberry milkshake, fast food
+3897 Doughnut, glazed|donut hole
+3895 French cruller|donut doughnut
+3896 Doughnut, cream filled|donut
+6703 Chai latte with whole milk
+6704 Latte with whole milk
+7636 Turkey breast sub, 6 inch
+7637 Ham sub, 6 inch
+7635 Roasted chicken sub, 6 inch
+7638 Meatball sub, 6 inch
+7639 Steak and cheese sub, 6 inch
+4650 Cold cut sub, 6 inch
+4652 Tuna sub, 6 inch
+7633 Sweet onion chicken teriyaki sub, 6 inch
+6757 Veggie sub, 6 inch
+6758 Donair or gyro|shawarma
+6764 Sushi with fish and vegetables, per piece
+6763 Sushi with vegetables, per piece
+7102 Chicken quesadilla
+4609 Hard taco with beef
+7100 Soft taco with chicken
+4591 Beef, bean and cheese burrito
+4587 Bean burrito
+7643 Breakfast burrito with egg, cheese and sausage
+4605 Nachos with cheese
+4607 Nachos with beef, beans and cheese
+4656 Onion rings, fast food
+4664 French fries, fast food
+6429 Pizza, pepperoni, regular crust|slice
+6430 Pizza, pepperoni, thick crust|slice
+6781 Pizza with meat and vegetables|slice
+7092 Pizza, sausage|slice
+4646 Corn dog|pogo
+4653 Coleslaw, fast food
