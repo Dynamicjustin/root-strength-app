@@ -205,11 +205,14 @@
      Only what a member read off their own package is sent: never a food that came from Open Food Facts or another list, and no name or account. */
   function phone() { var a = db(); if (!a.pid) { var r = new Uint8Array(12); crypto.getRandomValues(r); a.pid = Array.from(r).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); save(); } return a.pid; }
   function shared(k) { if (!SHARE) return Promise.resolve(null); return get(SHARE + '/f/' + k).then(function (j) { if (!j || !Array.isArray(j.v) || j.v.length !== 13) return null; var f = { id: 'b' + k, n: String(j.n), br: String(j.br || ''), src: 'Members', v: j.v.map(num), m: Array.isArray(j.m) ? j.m.slice(0, 1) : [] }; if (j.ml) f.ml = 1; if (!j.ok) f.uncf = 1; f.ok = f.v[0] != null; return f.ok ? check(f) : null; }); }
-  function share(f) { if (!SHARE || !/^b\d/.test(f.id)) return; var a = db(); a.out = (a.out || []).filter(function (x) { return x.code !== f.id.slice(1); }).concat([{ code: f.id.slice(1), n: f.n, br: f.br || '', v: f.v, m: f.m, ml: f.ml ? 1 : 0 }]).slice(-40); save(); send(); }
+  /* answers 'sent', 'later' (no internet, it stays in line) or 'no' (the list did not take it) */
+  var told = {};
+  function share(f) { if (!SHARE || !/^b\d/.test(f.id)) return Promise.resolve('no'); var a = db(); a.out = (a.out || []).filter(function (x) { return x.code !== f.id.slice(1); }).concat([{ code: f.id.slice(1), n: f.n, br: f.br || '', v: f.v, m: f.m, ml: f.ml ? 1 : 0 }]).slice(-40); save(); return new Promise(function (ok) { told[f.id.slice(1)] = ok; send(); }); }
+  function tell(x, r) { if (told[x.code]) { told[x.code](r); delete told[x.code]; } }
   var sending = false;
   function send() { // anything saved without internet goes out the next time the food list is opened
     var a = db(), x = (a.out || [])[0]; if (!SHARE || !x || sending) return; sending = true;
-    fetch(SHARE + '/f', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ by: phone() }, x)) }).then(function (r) { sending = false; if (r.ok || r.status === 422 || r.status === 413) { a.out = a.out.filter(function (y) { return y !== x; }); if (db() === a) save(); send(); } }, function () { sending = false; });
+    fetch(SHARE + '/f', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ by: phone() }, x)) }).then(function (r) { sending = false; if (r.ok || r.status === 422 || r.status === 413) { a.out = a.out.filter(function (y) { return y !== x; }); if (db() === a) save(); tell(x, r.ok ? 'sent' : 'no'); send(); } else Object.keys(told).forEach(function (k) { tell({ code: k }, 'later'); }); }, function () { sending = false; Object.keys(told).forEach(function (k) { tell({ code: k }, 'later'); }); });
   }
 
   /* ---- the camera ---- */
@@ -217,6 +220,18 @@
   function reader() { if (Z) return Z; Z = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'scan/zxing.js?v=' + (window.RS_VERSION || 1); s.onload = function () { ok(); }; s.onerror = no; document.head.appendChild(s); }).then(function () { var X = window.ZXingWASM; return Promise.resolve(X.prepareZXingModule({ overrides: { locateFile: function (p, pre) { return /\.wasm$/.test(p) ? 'scan/' + p : pre + p; } }, fireImmediately: true })).then(function () { return X; }); }); Z.catch(function () { Z = null; }); return Z; }
   var OPT = { formats: ['EAN13', 'UPCA', 'EAN8', 'UPCE'], tryHarder: true, tryRotate: true, maxNumberOfSymbols: 1 };
   function read(X, img) { return X.readBarcodes(img, OPT).then(function (r) { var b = r && r[0]; if (!b || !b.text) return null; var t = b.text.replace(/\D/g, ''); if (/UPC-?E/i.test(b.format) && t.length === 8) t = upce(t); return valid(t) ? t : null; }); }
+  /* Phones decide when to ask about the camera; a web app can't turn the question off. From the second scan on, if the phone still isn't
+     set to always allow it, show where that setting is. "Got it" hides this for good. */
+  function camTip(o) {
+    if (pref('camTip')) return; var n = (pref('camAsk') || 0) + 1, ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/.test(ua); if (!ios && !and) return;
+    var show = function () {
+      pref('camAsk', n); if (n < 2 || !o.isConnected) return; var d = document.createElement('div'); d.setAttribute('role', 'note'); d.setAttribute('data-a', 'tip');
+      d.style.cssText = 'position:absolute;left:14px;right:14px;top:calc(max(16px,env(safe-area-inset-top)) + 58px);padding:12px 14px;border-radius:18px;border:1px solid #3A3C44;background:rgba(18,19,23,.96);display:flex;gap:12px;align-items:center;font-size:14px;line-height:1.4';
+      d.innerHTML = '<span style="flex:1;min-width:0"><b style="display:block">Tired of the camera question?</b>' + (ios ? 'In your iPhone Settings, tap Apps, Safari, Camera, then Allow. This allows it for every website you open in Safari.' : 'When your phone asks, pick \u201cWhile visiting the site\u201d, not \u201cOnly this time\u201d.') + '</span><button type="button" style="flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#F2F3F5;color:#0B0B0D;font:700 14px Inter,system-ui,sans-serif;cursor:pointer">Got it</button>';
+      d.querySelector('button').onclick = function () { pref('camTip', 1); d.remove(); }; o.firstChild.appendChild(d);
+    };
+    if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'camera' }).then(function (p) { if (p.state === 'prompt') show(); }, show); else show();
+  }
   function scan(done) {
     var o = document.createElement('div'), was = document.activeElement, st = null, dead = false, timer = 0, lastC = '', X = null, turn = 0, broke = 0; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Scan a barcode');
     o.style.cssText = 'position:fixed;inset:0;z-index:98;background:#050608;color:#F2F3F5;font:15px/1.45 Inter,system-ui,sans-serif;display:flex;justify-content:center';
@@ -242,7 +257,7 @@
     window.addEventListener('hashchange', close); document.addEventListener('visibilitychange', hid); document.body.appendChild(o); q('[data-a=x]').focus();
     reader().then(function (x) { X = x; }, function () { broke = 1; say("The scanner couldn't load. Check your internet, or type the number."); });
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) say("This browser won't share the camera. Use a photo, or type the number.");
-    else navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function (s) {
+    else camTip(o), navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function (s) {
       if (dead) { s.getTracks().forEach(function (t) { t.stop(); }); return; } st = s; v.srcObject = s; v.play && v.play().catch(function () {}); if (!broke) say('Hold the bars inside the frame.'); var t = s.getVideoTracks()[0], cap = t.getCapabilities ? t.getCapabilities() : {};
       if (cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {});
       if (cap.torch) { var b = q('[data-a=t]'), on = false; b.hidden = false; b.onclick = function () { on = !on; t.applyConstraints({ advanced: [{ torch: on }] }).then(function () { b.textContent = on ? 'Light off' : 'Light on'; }, function () {}); }; }
