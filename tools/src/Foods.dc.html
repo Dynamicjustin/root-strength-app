@@ -34,12 +34,13 @@ class Component extends DCLogic {
   constructor(p) {
     super(p); const F = window.RS_F, S = window.RS_S; this.state = { q: S.nav('foodQ') || '', meal: S.nav('foodMeal') || 'x', ready: F.ready(), note: '', miss: null, web: null, busy: false, qOn: false, qv: ['', '', '', ''] };
     this.box = (el) => { this.input = el; };
+    F.send();
     if (!F.ready()) F.load().then(() => this.setState({ ready: true })).catch(() => this.setState({ note: "The food list couldn't load. Check your internet and open this page again." }));
   }
   componentDidMount() { const S = window.RS_S; if (S.nav('foodScan')) { S.nav('foodScan', ''); this.scan(); } }
   componentWillUnmount() { this.gone = true; }
   open(f) { const F = window.RS_F, S = window.RS_S; S.nav('foodMeal', this.state.meal); S.nav('foodQ', this.state.q); F.cur = { f: f, meal: this.state.meal, q: f.q, u: f.u }; location.hash = 'Food'; }
-  draft() { const m = this.state.miss; return m ? { code: m.code, n: (m.part && m.part.n) || '', br: (m.part && m.part.br) || '' } : { n: this.state.q.trim() }; }
+  draft() { const m = this.state.miss; return m ? { code: m.code, n: (m.part && m.part.n) || '', br: (m.part && m.part.br) || '', off: m.part ? 1 : 0 } : { n: this.state.q.trim() }; }
   full(f) { const F = window.RS_F; if (this.state.busy) return; this.setState({ busy: true, note: 'Getting ' + f.n + '…' }); F.byCode(f.id.slice(1)).then((r) => { if (this.gone) return; const x = r.food || (f.v[0] != null ? f : null); if (x) return this.open(x); this.setState({ busy: false, note: '', miss: { code: f.id.slice(1), down: r.down, part: { n: f.n, br: f.br } } }); }); }
   scan() { const F = window.RS_F; F.scan((code) => { this.setState({ miss: null, busy: true, note: 'Looking up ' + code + '…' }); F.byCode(code).then((r) => { if (this.gone) return; if (r.food) return this.open(r.food); this.setState({ busy: false, note: '', miss: { code: code, down: r.down, part: r.part } }); }); }); }
   renderVals() {

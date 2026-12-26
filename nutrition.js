@@ -11,6 +11,8 @@
   var NUT = [['Calories', '', 0], ['Protein', 'g', 0], ['Carbohydrate', 'g', 0], ['Fat', 'g', 0], ['Fibre', 'g', 28], ['Sugars', 'g', 100], ['Saturated fat', 'g', 20], ['Trans fat', 'g', 0], ['Cholesterol', 'mg', 300], ['Sodium', 'mg', 2300], ['Potassium', 'mg', 3400], ['Calcium', 'mg', 1300], ['Iron', 'mg', 18]];
   var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Supper'], ['x', 'Snacks']];
   var S = window.RS_S;
+  /* Address of the shared label scans (tools/foodshare/). Empty means the feature is off and nothing about it shows. */
+  var SHARE = window.RS_DEMO ? '' : 'https://root-strength-foods.dynamicjustin.workers.dev'; // off in the website's try-it demo, so sample members never add foods
 
   /* ---- saved data ---- */
   var C = null, cid = null;
@@ -45,7 +47,7 @@
   function vals(food, g) { return food.v.map(function (n) { return n == null ? null : Math.round(n * g) / 100; }); }
   function sum(list) { return NUT.map(function (_, i) { return list.reduce(function (a, e) { return a + (e.v[i] || 0); }, 0); }); }
   function total(d) { var x = day(d); return sum(x.b.concat(x.l, x.s, x.x)); }
-  function slim(f) { var o = { id: f.id, n: f.n, v: f.v, m: f.m, src: f.src }; if (f.br) o.br = f.br; if (f.ml) o.ml = 1; if (f.warn) o.warn = 1; if (f.sub) o.sub = f.sub; return o; }
+  function slim(f) { var o = { id: f.id, n: f.n, v: f.v, m: f.m, src: f.src }; if (f.br) o.br = f.br; if (f.ml) o.ml = 1; if (f.warn) o.warn = 1; if (f.sub) o.sub = f.sub; if (f.sh) o.sh = 1; if (f.uncf) o.uncf = 1; return o; }
   function touch(f, q, u) { var a = db(); a.rec = [Object.assign(slim(f), { q: q, u: u })].concat(a.rec.filter(function (r) { return r.id !== f.id; })).slice(0, 60); }
   function add(d, meal, f, g, q, u) { open(d)[meal].push({ id: f.id, n: f.n, br: f.br, g: g, q: q, u: u, v: vals(f, g), f: slim(f) }); touch(f, q, u); var ok = save(); cheer(d); return ok; }
   function change(d, meal, i, to, f, g, q, u) { var x = open(d), e = { id: f.id, n: f.n, br: f.br, g: g, q: q, u: u, v: vals(f, g), f: slim(f) }; if (to === meal) x[meal][i] = e; else { x[meal].splice(i, 1); x[to].push(e); } touch(f, q, u); var ok = save(); cheer(d); return ok; }
@@ -196,7 +198,18 @@
     return get('https://world.openfoodfacts.org/api/v2/product/' + (k.length <= 8 ? ('00000000' + k).slice(-8) : full) + '.json?fields=' + OF).then(function (j) { var f = j && j.product ? fromOFF(j.product) : null; if (f) f.id = id; if (f && !f.ok) { part = f; f = null; } return f; }).catch(function () { down++; return null; }).then(function (f) {
       if (f && !f.warn) return f;
       return ucode(k).then(function (u) { return u && u.ok && !u.warn ? u : f; }).catch(function () { down++; return f; });
-    }).then(function (f) { if (f) { a.mine[id] = slim(f); var ks = Object.keys(a.mine).filter(function (x) { return a.mine[x].src !== 'You'; }); if (ks.length > 300) delete a.mine[ks[0]]; save(); return { food: f }; } return { none: true, down: down === 2, code: k, part: part }; });
+    }).then(function (f) { return f && !f.warn ? f : shared(k).then(function (m) { return m || f; }, function () { return f; }); }).then(function (f) { if (f && f.uncf) return { food: f }; if (f) { a.mine[id] = slim(f); var ks = Object.keys(a.mine).filter(function (x) { return a.mine[x].src !== 'You'; }); if (ks.length > 300) delete a.mine[ks[0]]; save(); return { food: f }; } return { none: true, down: down === 2, code: k, part: part }; });
+  }
+
+  /* ---- label scans shared between members ----
+     Only what a member read off their own package is sent: never a food that came from Open Food Facts or another list, and no name or account. */
+  function phone() { var a = db(); if (!a.pid) { var r = new Uint8Array(12); crypto.getRandomValues(r); a.pid = Array.from(r).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); save(); } return a.pid; }
+  function shared(k) { if (!SHARE) return Promise.resolve(null); return get(SHARE + '/f/' + k).then(function (j) { if (!j || !Array.isArray(j.v) || j.v.length !== 13) return null; var f = { id: 'b' + k, n: String(j.n), br: String(j.br || ''), src: 'Members', v: j.v.map(num), m: Array.isArray(j.m) ? j.m.slice(0, 1) : [] }; if (j.ml) f.ml = 1; if (!j.ok) f.uncf = 1; f.ok = f.v[0] != null; return f.ok ? check(f) : null; }); }
+  function share(f) { if (!SHARE || !/^b\d/.test(f.id)) return; var a = db(); a.out = (a.out || []).filter(function (x) { return x.code !== f.id.slice(1); }).concat([{ code: f.id.slice(1), n: f.n, br: f.br || '', v: f.v, m: f.m, ml: f.ml ? 1 : 0 }]).slice(-40); save(); send(); }
+  var sending = false;
+  function send() { // anything saved without internet goes out the next time the food list is opened
+    var a = db(), x = (a.out || [])[0]; if (!SHARE || !x || sending) return; sending = true;
+    fetch(SHARE + '/f', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ by: phone() }, x)) }).then(function (r) { sending = false; if (r.ok || r.status === 422 || r.status === 413) { a.out = a.out.filter(function (y) { return y !== x; }); if (db() === a) save(); send(); } }, function () { sending = false; });
   }
 
   /* ---- the camera ---- */
@@ -239,5 +252,5 @@
   }
 
   window.RS_F = { NUT: NUT, MEALS: MEALS, ACT: ACT, day: day, shift: shift, total: total, sum: sum, vals: vals, add: add, change: change, drop: drop, back: back, quick: quick, copy: copy, water: water, fav: fav, isFav: isFav, favs: function () { return db().fav; }, recent: function () { return db().rec; }, mine: mine, keepMine: keepMine, dropMine: dropMine,
-    aim: aim, whole: whole, has: has, first: first, streak: streak, pref: pref, calc: calc, goals: goals, setGoals: setGoals, target: target, load: load, ready: function () { return !!L; }, search: search, alike: alike, units: units, start: start, online: online, byCode: byCode, scan: scan, valid: valid, upce: upce, clean: clean, check: check, fromOFF: fromOFF, ucode: ucode, usearch: usearch, read: read, reader: reader, cur: null };
+    aim: aim, whole: whole, has: has, first: first, streak: streak, pref: pref, calc: calc, goals: goals, setGoals: setGoals, target: target, load: load, ready: function () { return !!L; }, search: search, alike: alike, units: units, start: start, online: online, byCode: byCode, scan: scan, valid: valid, upce: upce, clean: clean, check: check, fromOFF: fromOFF, ucode: ucode, usearch: usearch, sharing: function () { return !!SHARE; }, share: share, send: send, read: read, reader: reader, cur: null };
 })();
