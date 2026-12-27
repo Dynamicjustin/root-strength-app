@@ -4,8 +4,8 @@
    - Taking a spot is one single database step, so two phones can never get the last one.
    - Money is not handled here. "due" is only a note of what a visit costs until a payment company is connected. */
 const HOME = ['https://dynamicjustin.github.io'], MIN = 60000, DAY = 1440 * MIN, LATE = 15, OVER = 10;
-const START = { v: 2, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120,
-  gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 20, member: 15 }, pack: { n: 5, price: 80 } };
+const START = { v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120,
+  gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 35, member: 25 }, pack: { n: 5, price: 80 } };
 const LIMITS = { len: [10, 240], len2: [10, 240], gap: [0, 120], spots: [1, 100], early: [0, 60], price: [0, 500], member: [0, 500] };
 let ready;
 const setup = (db) => ready || (ready = db.batch([
