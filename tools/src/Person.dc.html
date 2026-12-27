@@ -26,7 +26,7 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.id = window.RS_S.nav('person') || ''; const tab = window.RS_S.nav('personTab') || 'info'; window.RS_S.nav('personTab', ''); this.state = { tab, j: null, msg: '', what: 'month', how: 'cash', amt: '', note: '', packN: '5', kind: 'points', num: '50', why: 'Great work' }; }
-  componentDidMount() { const A = window.RS_A; if (!A.on || !A.me() || !A.can('people')) return window.location.replace('#Account'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); this.load(); A.sync(); this.t = setInterval(() => this.load(), 15000); }
+  componentDidMount() { const A = window.RS_A; if (!A.on || !A.me() || !A.unlocked() || !A.can('people')) return window.location.replace('#Main'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); this.load(); A.sync(); this.t = setInterval(() => this.load(), 15000); }
   componentWillUnmount() { clearInterval(this.t); clearTimeout(this.ct); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
   chip(list, key, more) { const s = this.state; return list.map(([k, n]) => { const on = s[key] === k; return { n, on: String(on), bd: on ? '#F5C451' : '#2A2C33', bg: on ? '#2B1D07' : '#16171B', go: () => this.setState(Object.assign({ [key]: k, msg: '' }, more ? more(k) : {})) }; }); }
   cents(v) { const n = Math.round(parseFloat(String(v).replace(/[$,\s]/g, '')) * 100); return Number.isFinite(n) ? n : 0; }

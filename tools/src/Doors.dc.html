@@ -26,7 +26,7 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { home: null, msg: '', code: '' }; }
-  componentDidMount() { const A = window.RS_A; if (!A.on || !A.me() || !(A.can('doors') || A.can('fobs'))) return window.location.replace('#Account'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); this.load(); A.sync(); this.t = setInterval(() => this.load(), 15000); }
+  componentDidMount() { const A = window.RS_A; if (!A.on || !A.me() || !A.unlocked() || !(A.can('doors') || A.can('fobs'))) return window.location.replace('#Main'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); this.load(); A.sync(); this.t = setInterval(() => this.load(), 15000); }
   componentWillUnmount() { clearInterval(this.t); clearTimeout(this.ct); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
   load() { return window.RS_A.call('/a/home').then(j => { if (j.members) this.setState({ home: j }); else if (j.err) this.setState({ msg: j.err }); }); }
   send(path, body, done) { window.RS_A.post(path, body).then(r => { this.setState({ msg: r.err || done }); this.load(); }); }

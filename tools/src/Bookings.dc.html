@@ -35,7 +35,7 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { d: window.RS_B.today(), msg: '', warn: '' }; }
-  componentDidMount() { const A = window.RS_A, m = A.on && A.me(); if (A.on ? !(m && (A.can('bookings') || A.can('hours'))) : !window.RS_S.admin.open) return window.location.replace(A.on ? '#Account' : '#Admin'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); A.sync(); if (A.on) this.t = setInterval(A.sync, 15000); }
+  componentDidMount() { const A = window.RS_A, m = A.on && A.me(); if (A.on ? !(m && A.unlocked() && (A.can('bookings') || A.can('hours'))) : !window.RS_S.admin.open) return window.location.replace('#Main'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); A.sync(); if (A.on) this.t = setInterval(A.sync, 15000); }
   componentWillUnmount() { clearInterval(this.t); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
   renderVals() {
     const S = window.RS_S, B = window.RS_B, A = window.RS_A, s = this.state, ok = A.on ? A.can('bookings') : S.admin.open, c = B.cfg(), R = B.ROOMS, rows = ok ? B.onDay(s.d) : [], open = B.isOpen(s.d), shutBy = c.shut.includes(s.d), hhmm = v => ('0' + Math.floor(v / 60) % 24).slice(-2) + ':' + ('0' + v % 60).slice(-2);

@@ -14,7 +14,7 @@
       return r.json().then(function (j) { j.status = r.status; if (r.status === 401 && t) forget(); return j; });
     }).catch(function () { return { err: 'No answer. Check your internet and try again.', offline: true }; }).then(function (j) { if (j.error) j.err = j.error; return j; });
   }
-  function forget() { S.write('acct', null); S.write('acctData', null); data = null; staff = null; ping(); }
+  function forget() { free = false; S.write('acct', null); S.write('acctData', null); data = null; staff = null; ping(); }
   function sync() {
     if (!on || !token()) return Promise.resolve(null); if (busy) return busy;
     busy = call('/me').then(function (j) {
@@ -64,11 +64,47 @@
     if (S.read('snapSent', '') !== k) call('/snap', o).then(function (x) { if (x.ok) S.write('snapSent', k); });
   }
   function nav(on) { return [['Members', 'People', 'people approve fobs pay'], ['Doors', 'Doors', 'doors fobs'], ['Bookings', 'Bookings', 'bookings hours'], ['Money', 'Money', 'taxes'], ['Team', 'Team', '']].filter(function (n) { return n[2] ? n[2].split(' ').some(can) : data && data.me.role === 'owner'; }).map(function (n) { return { n: n[1], href: n[0] + '.dc.html', on: n[0] === on ? 'page' : 'false', bg: n[0] === on ? '#2B1D07' : '#16171B', bd: n[0] === on ? '#F5C451' : '#2A2C33', fg: n[0] === on ? '#F5C451' : '#F2F3F5' }; }); }
+  /* the hidden way in: hold the logo on the home screen, then the PIN. A phone signs in once, after that it only asks for the PIN.
+     The server checks the PIN. It locks again on the home screen, after 5 minutes away, and when the app closes. */
+  var free = false, away = 0, padEl = null;
+  function isStaff() { return !!(data && data.can && data.can.length); }
+  function lock() { free = false; }
+  function leave() { if (padEl) { padEl.remove(); padEl = null; } }
+  function goTeam() { free = true; var n = nav('')[0]; window.location.hash = n ? n.href.replace('.dc.html', '') : 'Main'; }
+  /* one round of 4 digits. go(pin) answers with a promise of an error message, or nothing when it is done */
+  function pad(title, sub, go, forgot) {
+    leave(); var pin = '', wait = false, o = document.createElement('div'); padEl = o; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', title); o.tabIndex = -1;
+    o.style.cssText = 'position:fixed;inset:0;z-index:98;background:rgba(6,7,9,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;outline:none;font:15px/1.45 Inter,system-ui,sans-serif;color:#F2F3F5;text-align:center;touch-action:manipulation;-webkit-user-select:none;user-select:none';
+    function el(tag, css, text) { var x = document.createElement(tag); x.style.cssText = css; if (text) x.textContent = text; return x; }
+    o.appendChild(el('h2', "margin:0;font:800 30px/1 'Saira Condensed',sans-serif", title)); var p = el('p', 'margin:0;min-height:44px;max-width:290px;color:#C4C8D0', sub); p.setAttribute('role', 'status'); o.appendChild(p);
+    var row = el('div', 'display:flex;gap:18px;padding:4px 0 8px'), dots = [0, 1, 2, 3].map(function () { var d = el('span', 'width:16px;height:16px;border-radius:8px;border:2px solid #F5C451;box-sizing:border-box'); row.appendChild(d); return d; }); o.appendChild(row);
+    function draw() { dots.forEach(function (d, i) { d.style.background = i < pin.length ? '#F5C451' : 'transparent'; }); }
+    function add(n) { if (wait || pin.length > 3) return; pin += n; draw(); if (pin.length < 4) return; wait = true; Promise.resolve(go(pin)).then(function (err) { if (padEl !== o) return; pin = ''; wait = false; draw(); if (err) { p.textContent = err; p.style.color = '#FFC2AC'; } }); }
+    function back() { if (!wait) { pin = pin.slice(0, -1); draw(); } }
+    var g = el('div', 'display:grid;grid-template-columns:repeat(3,76px);gap:14px 20px'); ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Cancel', '0', 'Delete'].forEach(function (n) { var num = n.length === 1, b = el('button', num ? 'height:76px;border-radius:38px;border:1px solid #2A2C33;background:#16171B;color:#F2F3F5;font:600 28px Inter,system-ui,sans-serif;cursor:pointer' : 'height:76px;border:0;background:transparent;color:#C4C8D0;font:600 15px Inter,system-ui,sans-serif;cursor:pointer', n); b.type = 'button'; b.onclick = num ? function () { add(n); } : n === 'Cancel' ? leave : back; g.appendChild(b); }); o.appendChild(g);
+    if (forgot) { var f = el('button', 'min-height:44px;border:0;background:transparent;color:#8ED2FF;font:600 14px Inter,system-ui,sans-serif;cursor:pointer', 'I forgot the PIN'); f.type = 'button'; f.onclick = function () { forgot(p); }; o.appendChild(f); }
+    o.onkeydown = function (e) { if (/^[0-9]$/.test(e.key)) add(e.key); else if (e.key === 'Backspace') back(); else if (e.key === 'Escape') leave(); }; document.body.appendChild(o); o.focus();
+  }
+  /* pick a PIN: type it twice. old is the PIN it replaces, when there is one */
+  function choose(role, old, done, msg) {
+    var who = role === 'owner' ? 'Owner' : 'Admin'; pad('New ' + who + ' PIN', msg || (role === 'owner' ? 'Pick 4 numbers. All Owners use the same PIN.' : 'Pick 4 numbers to give to your Admin.'), function (a) {
+      pad('Type it again', 'The same 4 numbers, to be sure.', function (b) { if (a !== b) return choose(role, old, done, 'Those didn\'t match. Pick 4 numbers.'); var x = { role: role, pin: a }; if (old !== undefined) x.old = old; return call('/a/pinset', x).then(function (r) { if (r.ok) { leave(); S.write('pinNew', null); if (data && data.me.role === role) data.pin = true; done(); } else choose(role, old, done, r.err || 'That didn\'t work. Try again.'); }); });
+    });
+  }
+  function newPin(role, has, done) { if (role === 'admin' || !has) return choose(role, undefined, done); pad('Owner PIN now', 'Type the PIN you use today first.', function (p) { return call('/a/pin', { pin: p }).then(function (r) { if (r.ok) choose(role, p, done); else return r.err || 'That didn\'t work. Try again.'; }); }); }
+  function setUp() { S.write('teamLink', 1); window.location.hash = 'Account'; if (!on) { S.write('serverTest', 1); window.location.reload(); } }
+  function knock() {
+    if (padEl) return; if (!on || !token()) return S.ask('Gym team only. Set up this phone? You only do this once.', 'Set up', setUp, 'Not now');
+    if (!data) return sync().then(function () { if (data) knock(); else S.ask('No answer. Check your internet and try again.', 'OK'); }); if (!isStaff()) return S.ask('This part is for the gym team.', 'OK');
+    var boss = data.me.role === 'owner'; if (boss && (!data.pin || S.read('pinNew', null))) return choose('owner', undefined, goTeam);
+    pad(boss ? 'Owner PIN' : 'Admin PIN', 'Type your 4 numbers.', function (p) { return call('/a/pin', { pin: p }).then(function (r) { if (r.ok) { leave(); return sync().then(goTeam); } if (r.none) { if (boss) return choose('owner', undefined, goTeam); return 'There is no Admin PIN yet. An Owner sets it on the Team page.'; } return r.err || 'That didn\'t work. Try again.'; }); },
+      function (p) { if (!boss) { p.textContent = 'Ask an Owner to set a new Admin PIN on the Team page.'; return; } leave(); S.ask('Sign in with your email and password, then pick a new PIN.', 'Sign in', function () { S.write('pinNew', 1); S.write('teamLink', 1); call('/exit', {}).then(forget).then(function () { window.location.hash = 'Account'; }); }, 'Not now'); });
+  }
   function now() { return Date.now() + skew; }
   function real(d, at) { return Date.parse(d + 'T00:00:00Z') + at * 6e4 + ((data && data.behind) || 18e6); }
   function today() { return new Date(now() - ((data && data.behind) || 18e6)).toISOString().slice(0, 10); }
-  window.RS_A = { can: can, staff: function () { return !!(data && data.can && data.can.length); }, owner: function () { return !!(data && data.me && data.me.role === 'owner'); }, paid: function () { return data && data.paid; }, nav: nav, on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
+  window.RS_A = { can: can, staff: isStaff, unlocked: function () { return free; }, lock: lock, knock: knock, newPin: newPin, owner: function () { return !!(data && data.me && data.me.role === 'owner'); }, paid: function () { return data && data.paid; }, nav: nav, on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
     cfg: function () { return data && data.cfg; }, saveCfg: function (c) { if (data && c) data.cfg = c; return post('/a/cfg', { cfg: c }); },
     join: function (f) { return enter('/join', f); }, signIn: function (f) { return enter('/in', f); }, reset: function (f) { return enter('/reset', f); }, signOut: function () { return call('/exit', {}).then(forget); } };
-  if (on) { sync(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sync(); }); }
+  if (on) { sync(); document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') { away = Date.now(); return; } if (free && away && Date.now() - away > 3e5) { lock(); if (/^#(Members|Person|Doors|Bookings|Money|Team)/.test(window.location.hash)) window.location.hash = 'Main'; } sync(); }); }
 })();
