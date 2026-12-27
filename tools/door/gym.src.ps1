@@ -21,6 +21,7 @@ $r|ConvertFrom-Json
 };
 function Door($m,$p,$j){$r=Send "$b$p" $k $m $j '-gskm15';if($r.code -ne 'SUCCESS'){throw "UniFi $m $(($p -split '[/?]')[1]) $($r.code)"};$r.data};
 function Web($p,$o){Send "$w$p" $g 'POST' (ConvertTo-Json $o -Compress -Depth 5) '-sm15'};
+function Cards{Door GET '/credentials/nfc_cards/tokens?page_num=1&page_size=200'|%{$_}|?{$_.token}};
 function Say($t){Write-Host "$(Get-Date -f T)  $t"};
 function Bad($x){if($x -ne $st.last){Say "PROBLEM $x"};$st.last=$st.err=$x};
 function Drop($m){$null=Door DELETE "/visitors/$($have[$m].id)?is_force=true";$have.Remove($m)};
@@ -34,7 +35,7 @@ if(-not(Test-Path $f)){throw 'Not connected yet. Get a code from your Members pa
 $g=[pscredential]::new('x',(Get-Content $f|ConvertTo-SecureString)).GetNetworkCredential().Password;
 foreach($v in @(Door GET '/visitors?keyword=RS&page_num=1&page_size=200')){if($v.first_name -eq 'RS' -and "$($v.remarks)" -like 'RS:*'){$null=Door DELETE "/visitors/$($v.id)?is_force=true"}};
 Say 'CONNECTED. Leave this window open. Press Ctrl+C to stop.';
-$sn=0;$since=0;$told='';$n=0;
+$sc=$null;$sn=0;$since=0;$told='';$n=0;
 while($true){
 $ent=@();$ok=$false;$pos=$null;$names=@();
 try{
@@ -67,6 +68,14 @@ try{$null=Door PUT "/visitors/$($v.id)/nfc_cards" "{`"token`":`"$($p.card)`",`"f
 Say "Fob ready: $($p.n), $($p.doors -replace ' ',' and ')"
 }catch{Bad "$($_.Exception.Message)"}
 }};
+if($sc){
+try{
+$cs=@(Cards);$x=@($cs|?{-not $sc.kn[$_.token]})[0];
+if(-not $x){$l=Door POST '/system/logs?page_num=1&page_size=25' "{`"topic`":`"door_openings`",`"since`":$($sc.t),`"until`":$($r.now+60)}";$ids=@($l.hits|%{$_._source}|?{$_.event.result -ne 'ACCESS' -and $_.authentication.credential_provider -match 'NFC' -and $_.authentication.issuer}|%{$_.authentication.issuer});$x=@($cs|?{$_.status -ne 'assigned' -and ($ids -contains $_.alias -or $ids -contains $_.display_id)})[0]};
+if($x){$sc.a.card=$x.token;$sc.a.no="$($x.display_id)";$sc.a.ok=1;Say "Fob $($x.display_id) linked."}elseif($r.now -gt $sc.end){$sc.a.msg='no new fob showed up';Say 'PROBLEM no new fob showed up. Tap Link a fob to try again.'};
+if($sc.a.ok -or $sc.a.msg){$null=Web '/g/done' $sc.a;$sc=$null}
+}catch{Bad "$($_.Exception.Message)"}
+};
 $j=$r.job;if($j){
 $a=@{id=$j.id;ok=0;msg='';card='';no=''};
 try{
@@ -74,13 +83,11 @@ if($j.kind -eq 'open'){
 $p=$want[$j.m];if(-not $p -or (-split $p.doors) -notcontains $j.door -or $r.now -lt $p.a -or $r.now -ge $p.z -or -not $id[$j.door]){throw 'no booking right now'};
 $null=Door PUT "/doors/$($id[$j.door])/unlock" '{}';$a.ok=1;Say "Opened $($j.door) for $($p.n)"
 }elseif($j.kind -eq 'scan'){
-$rd=@(Door GET '/devices'|%{$_}|?{$_.type -notmatch 'UAH|hub' -and "$($_.name) $($_.type)" -match 'entry|reader|G2|G3|G6|lite|pro'})[0];if(-not $rd){throw 'no reader found'};
-$q=(Door POST '/credentials/nfc_cards/sessions' "{`"device_id`":`"$($rd.id)`",`"reset_ua_card`":false}").session_id;Say 'Tap the new fob on the reader now.';
-for($i=0;$i -lt 15 -and -not $a.ok;$i++){Start-Sleep 2;try{$t=Door GET "/credentials/nfc_cards/sessions/$q";if($t.token){$a.card=$t.token;$a.no="$($t.card_id)";$a.ok=1}}catch{}};
-try{$null=Door DELETE "/credentials/nfc_cards/sessions/$q"}catch{};if($a.ok){Say "Fob $($a.no) linked."}else{throw 'no fob was tapped'}
+$kn=@{};Cards|%{$kn[$_.token]=1};$sc=@{a=$a;end=$r.now+240;kn=$kn;t=$r.now};$a=$null;
+Say 'Ready for the new fob. In UniFi Access: Settings, Card Inventory, Add New, Add NFC Card. Then hold it on the reader.'
 }
 }catch{$a.msg="$($_.Exception.Message)";Say "PROBLEM $($a.msg)"};
-try{$null=Web '/g/done' $a}catch{}
+if($a){try{$null=Web '/g/done' $a}catch{}}
 };
 Start-Sleep -Milliseconds 1800
 }
