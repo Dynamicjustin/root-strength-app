@@ -22,19 +22,21 @@ $r|ConvertFrom-Json
 function Door($m,$p,$j){$r=Send "$b$p" $k $m $j '-gskm15';if($r.code -ne 'SUCCESS'){throw "UniFi $m $(($p -split '[/?]')[1]) $($r.code)"};$r.data};
 function Web($p,$o){Send "$w$p" $g 'POST' (ConvertTo-Json $o -Compress -Depth 5) '-sm15'};
 function Cards{Door GET '/credentials/nfc_cards/tokens?page_num=1&page_size=200'|%{$_}|?{$_.token}};
-function Say($t){Write-Host "$(Get-Date -f T)  $t"};
+function Say($t){if($auto){Note $t}else{Write-Host "$(Get-Date -f T)  $t"}};
 function Bad($x){if($x -ne $st.last){Say "PROBLEM $x"};$st.last=$st.err=$x};
 function Drop($m){$null=Door DELETE "/visitors/$($have[$m].id)?is_force=true";$have.Remove($m)};
 $k=$g='';$have=@{};$gone=@{};$st=@{err='';last=''};$off=$false;
 try{
+if($auto){$k=Key 'unifi';$g=Key 'gympc'}else{
 $k=Ask 'unifi' 'Paste the UniFi key (or press Enter to use the saved one)';
 $f=Join-Path $dir 'root-strength-gympc.txt';
 $c=(Read-Host 'Gym computer code from your Members page (or press Enter if already connected)') -replace '\D','';
 if($c){$r=Send "$w/g/link" 'x' 'POST' "{`"code`":`"$c`"}" '-sm15';if(-not $r.token){throw $r.error};ConvertTo-SecureString $r.token -AsPlainText -Force|ConvertFrom-SecureString|Set-Content $f};
 if(-not(Test-Path $f)){throw 'Not connected yet. Get a code from your Members page.'};
-$g=[pscredential]::new('x',(Get-Content $f|ConvertTo-SecureString)).GetNetworkCredential().Password;
+$g=[pscredential]::new('x',(Get-Content $f|ConvertTo-SecureString)).GetNetworkCredential().Password
+};
 foreach($v in @(Door GET '/visitors?keyword=RS&page_num=1&page_size=200')){if($v.first_name -eq 'RS' -and "$($v.remarks)" -like 'RS:*'){$null=Door DELETE "/visitors/$($v.id)?is_force=true"}};
-Say 'CONNECTED. Leave this window open. Press Ctrl+C to stop.';
+if($auto){Say 'CONNECTED.'}else{Say 'CONNECTED. Leave this window open. Press Ctrl+C to stop.'};
 $sc=$null;$sn=0;$since=0;$told='';$n=0;
 while($true){
 $ent=@();$ok=$false;$pos=$null;$names=@();
@@ -93,7 +95,7 @@ if($a){try{$null=Web '/g/done' $a}catch{}}
 };
 Start-Sleep -Milliseconds 1800
 }
-}catch{Write-Host "STOPPED: $($_.Exception.Message)"}finally{
+}catch{Say "STOPPED: $($_.Exception.Message)"}finally{
 foreach($m in @($have.Keys)){try{Drop $m}catch{}};
 $k=$g=$null
 }
