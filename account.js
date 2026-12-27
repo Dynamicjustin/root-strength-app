@@ -19,7 +19,7 @@
     if (!on || !token()) return Promise.resolve(null); if (busy) return busy;
     busy = call('/me').then(function (j) {
       state = j.offline ? 'offline' : ''; if (!j.me) return null; skew = j.now - Date.now(); j.skew = skew; data = j; S.write('acctData', j);
-      inbox(j); report(); return can('bookings') ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
+      inbox(j); report(); var R = window.RS_R; if (R && JSON.stringify(S.read('realmCfg', null)) !== JSON.stringify(j.realm || null)) R.setCfg(j.realm || null); return can('bookings') ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
     }).then(function () { busy = null; ping(); return data; }); return busy;
   }
   /* every change asks the server, then looks again, so the screen always shows what the server says */
@@ -63,7 +63,7 @@
     var o = { dev: dev, pts: m.points || 0, tier: i.t.name, lvl: i.lvl, work: m.workouts || 0, days: (m.days || []).length, embers: m.embers || 0, g: g && G && R ? { name: g.name, sp: G.SPECIES[g.sp].n, form: Math.min(g.form | 0, G.unlocked(R.level(m).lvl)), lvl: R.level(m).lvl, auto: g.auto === 0 ? 0 : 1 } : null }, k = JSON.stringify(o);
     if (S.read('snapSent', '') !== k) call('/snap', o).then(function (x) { if (x.ok) S.write('snapSent', k); });
   }
-  function nav(on) { return [['Members', 'People', 'people approve fobs pay'], ['Doors', 'Doors', 'doors fobs'], ['Bookings', 'Bookings', 'bookings hours'], ['Money', 'Money', 'taxes'], ['Team', 'Team', '']].filter(function (n) { return n[2] ? n[2].split(' ').some(can) : data && data.me.role === 'owner'; }).map(function (n) { return { n: n[1], href: n[0] + '.dc.html', on: n[0] === on ? 'page' : 'false', bg: n[0] === on ? '#2B1D07' : '#16171B', bd: n[0] === on ? '#F5C451' : '#2A2C33', fg: n[0] === on ? '#F5C451' : '#F2F3F5' }; }); }
+  function nav(on) { return [['Members', 'People', 'people approve fobs pay'], ['Doors', 'Doors', 'doors fobs'], ['Bookings', 'Bookings', 'bookings hours'], ['Game', 'Guardians', 'points'], ['Money', 'Money', 'taxes'], ['Team', 'Team', '']].filter(function (n) { return n[2] ? n[2].split(' ').some(can) : data && data.me.role === 'owner'; }).map(function (n) { return { n: n[1], href: n[0] + '.dc.html', on: n[0] === on ? 'page' : 'false', bg: n[0] === on ? '#2B1D07' : '#16171B', bd: n[0] === on ? '#F5C451' : '#2A2C33', fg: n[0] === on ? '#F5C451' : '#F2F3F5' }; }); }
   function now() { return Date.now() + skew; }
   function real(d, at) { return Date.parse(d + 'T00:00:00Z') + at * 6e4 + ((data && data.behind) || 18e6); }
   function today() { return new Date(now() - ((data && data.behind) || 18e6)).toISOString().slice(0, 10); }
