@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tm-f:focus{border-color:#FF5A36;outline:none;box-shadow:0 0 0 3px rgba(255,90,54,0.3)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column; padding-bottom: 28px">
+<header style="padding: 48px 16px 14px; display: flex; align-items: center; gap: 12px"><a href="Account.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; border: 1px solid #2A2C33; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Team</h1></header>
+<nav aria-label="Gym team" style="padding: 0 16px 14px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0"><sc-for list="{{ nav }}" as="v"><a href="{{ v.href }}" aria-current="{{ v.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{ v.bd }}; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; flex-shrink: 0">{{ v.n }}</a></sc-for></nav><div style="padding: 0 16px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ msg }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #16171B; border: 1px solid #3A3C44; font-size: 14px; line-height: 1.45">{{ msg }}</p></sc-if><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C4C8D0">Owners can see and change everything. An Admin only gets what you tick.</p><sc-for list="{{ team }}" as="m"><section style="padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">{{ m.name }}</span><span style="font-size: 13px; font-weight: 700; color: {{ m.c }}">{{ m.role }}</span></div><sc-if value="{{ m.edit }}"><div role="group" aria-label="Role" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ m.roles }}" as="k"><button type="button" onClick="{{ k.go }}" aria-pressed="{{ k.on }}" style="min-height: 44px; border-radius: 22px; border: 1px solid {{ k.bd }}; background: {{ k.bg }}; color: #F2F3F5; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">{{ k.n }}</button></sc-for></div></sc-if><sc-if value="{{ m.admin }}"><sc-for list="{{ m.ticks }}" as="t"><button type="button" role="checkbox" aria-checked="{{ t.on }}" onClick="{{ t.go }}" style="min-height: 48px; border-radius: 14px; border: 1px solid {{ t.bd }}; background: {{ t.bg }}; color: #F2F3F5; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 8px 14px; text-align: left"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 7px; border: 2px solid {{ t.bd }}; color: #3DDC84; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ t.x }}</span>{{ t.n }}</button></sc-for></sc-if></section></sc-for><sc-if value="{{ more }}"><button type="button" onClick="{{ showAll }}" style="min-height: 46px; border-radius: 23px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 14px">Add someone to the team</button></sc-if><section style="padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 23px">What everyone did</h2><sc-for list="{{ log }}" as="r"><div style="display: flex; justify-content: space-between; gap: 14px; font-size: 14px; line-height: 1.4"><span style="color: #A3A8B3">{{ r.k }}</span><span style="font-weight: 700; text-align: right; color: {{ r.c }}; overflow-wrap: anywhere; min-width: 0">{{ r.v }}</span></div></sc-for></section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { j: null, msg: '', all: false }; }
+  componentDidMount() { const A = window.RS_A; if (!A.on || !A.me() || !A.owner()) return window.location.replace('#Account'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); this.load(); A.sync(); this.t = setInterval(() => this.load(), 15000); }
+  componentWillUnmount() { clearInterval(this.t); clearTimeout(this.ct); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
+  load() { return window.RS_A.call('/a/team').then(j => { if (j.team) this.setState({ j }); else if (j.err) this.setState({ msg: j.err }); }); }
+  set(m, role, can) { window.RS_A.post('/a/team', { id: m.id, role, can }).then(r => { this.setState({ msg: r.err || 'Saved.' }); this.load(); }); }
+  renderVals() {
+    const S = window.RS_S, A = window.RS_A, s = this.state, j = s.j || { team: [], log: [] }, N = { people: 'See members and their pages', approve: 'Approve new members and see emails', bookings: 'See and cancel bookings', hours: 'Change hours, spots and prices', doors: 'Open doors and check the sauna', fobs: 'Link fobs and the gym computer', access: 'Pause someone\'s access', points: 'Give points, tokens and Guardian changes', pay: 'Record payments and see who owes', taxes: 'Money and tax info' }, start = ['people', 'bookings', 'doors'], when = t => new Date(t).toLocaleString('en-US', { timeZone: 'Etc/GMT+5', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return {
+      nav: A.nav('Team'), msg: s.msg, more: !s.all && j.team.some(m => m.role === 'member'), showAll: () => this.setState({ all: true }), log: j.log.length ? j.log.slice(0, 30).map(l => ({ k: when(l.t) + ' · ' + (l.who || 'Gym'), v: l.what + (l.about && l.about !== l.who ? ' (' + l.about + ')' : ''), c: '#F2F3F5' })) : [{ k: 'Nothing yet', v: '', c: '#F2F3F5' }],
+      team: j.team.filter(m => m.role !== 'member' || s.all).map(m => { const name = m.first + ' ' + m.last; return { name: name + (m.me ? ' (you)' : ''), role: m.role === 'owner' ? 'Owner' : m.role === 'admin' ? 'Admin' : 'Member', c: m.role === 'owner' ? '#F5C451' : m.role === 'admin' ? '#8ED2FF' : '#A3A8B3', edit: !m.me, admin: m.role === 'admin' && !m.me,
+        roles: [['owner', 'Owner'], ['admin', 'Admin'], ['member', 'Member']].map(([k, n]) => { const on = m.role === k; return { n, on: String(on), bd: on ? '#F5C451' : '#2A2C33', bg: on ? '#2B1D07' : '#16171B', go: () => { if (on) return; this.box = S.ask(k === 'owner' ? 'Make ' + name + ' an Owner? They can see and change everything, including money, taxes and the team.' : k === 'admin' ? 'Make ' + name + ' an Admin? They start with members, bookings and doors. You can change that right after.' : 'Take ' + name + ' off the team? They stay a regular member.', 'Yes', () => this.set(m, k, k === 'admin' ? start : []), 'Not now'); } }; }),
+        ticks: j.perms.map(k => { const on = m.can.includes(k); return { n: N[k], on: String(on), x: on ? '✓' : '', bd: on ? '#1F9D55' : '#3A3C44', bg: on ? '#0F2418' : '#0D0E11', go: () => { const go = () => this.set(m, 'admin', on ? m.can.filter(q => q !== k) : m.can.concat([k])); if (k === 'taxes' && !on) this.box = S.ask('Let ' + m.first + ' see your money and tax info?', 'Allow it', go, 'No'); else go(); } }; }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

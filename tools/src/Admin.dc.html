@@ -61,6 +61,7 @@ input::placeholder{color:#8B909A}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { open: window.RS_S.admin.open, pin: '', first: '', err: '', q: '', id: null, kind: 'points', amt: '50', why: 'App glitch', msg: '', door: '', gm: '', hw: 'Payment due' }; if (window.RS_S.me()) window.RS_S.keep(); }
+  componentDidMount() { if (window.RS_A && window.RS_A.on) window.location.replace(window.RS_A.staff() ? '#Members' : '#Account'); }
   enter() {
     const A = window.RS_S.admin, s = this.state; if (s.pin.length < 4) return this.setState({ err: 'Use at least 4 digits.' });
     if (A.hasPin()) { if (this.wait && Date.now() < this.wait) return this.setState({ err: 'Too many tries. Wait a moment.' }); A.check(s.pin).then(ok => { if (ok) { A.open = true; this.setState({ open: true, pin: '', err: '' }); } else { this.bad = (this.bad || 0) + 1; if (this.bad % 5 === 0) this.wait = Date.now() + 30000; this.setState({ pin: '', err: 'That PIN isn\'t right.' }); } }); return; }

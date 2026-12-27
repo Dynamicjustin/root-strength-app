@@ -48,7 +48,7 @@ if($told -ne "$names"){$told="$names";Say "Front door: $(if($fr){$fr.name}else{'
 if($sa -and $sn -and $n%3 -eq 0){
 $u=$sn;if(-not $since){$since=$u-3600};
 $l=Door POST '/system/logs?page_num=1&page_size=100' "{`"topic`":`"door_openings`",`"since`":$($since-60),`"until`":$($u+60)}";
-foreach($h in @($l.hits)){$e=$h._source;if($e.event.result -eq 'ACCESS' -and @($e.target|?{$_.id -eq $sa.id}).Count){$a=$e.actor.id;$who=@($have.Keys|?{$have[$_].id -eq $a})[0];if(-not $who){$who=$gone[$a]};$ent+=@{t=$e.event.published;door='sauna';m="$who"}}};
+foreach($h in @($l.hits)){$e=$h._source;if($e.event.result -eq 'ACCESS' -and "$($e.authentication.credential_provider)" -notmatch 'REMOTE' -and @($e.target|?{$_.id -eq $sa.id}).Count){$a=$e.actor.id;$who=@($have.Keys|?{$have[$_].id -eq $a})[0];if(-not $who){$who=$gone[$a]};$ent+=@{t=$e.event.published;door='sauna';m="$who"}}};
 $since=$u;$ok=$true
 };
 $st.err=''
@@ -82,6 +82,8 @@ try{
 if($j.kind -eq 'open'){
 $p=$want[$j.m];if(-not $p -or (-split $p.doors) -notcontains $j.door -or $r.now -lt $p.a -or $r.now -ge $p.z -or -not $id[$j.door]){throw 'no booking right now'};
 $null=Door PUT "/doors/$($id[$j.door])/unlock" '{}';$a.ok=1;Say "Opened $($j.door) for $($p.n)"
+}elseif($j.kind -eq 'force'){
+if(-not $id[$j.door]){throw 'door not found'};$null=Door PUT "/doors/$($id[$j.door])/unlock" '{}';$a.ok=1;Say "Opened $($j.door) by hand from the app"
 }elseif($j.kind -eq 'scan'){
 $kn=@{};Cards|%{$kn[$_.token]=1};$sc=@{a=$a;end=$r.now+240;kn=$kn;t=$r.now};$a=$null;
 Say 'Ready for the new fob. In UniFi Access: Settings, Card Inventory, Add New, Add NFC Card. Then hold it on the reader.'

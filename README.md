@@ -88,3 +88,9 @@ Never change an `id` once it is live: saved avatars and workout logs use it.
 - UniFi door names must contain Front (or Entry, Main) and Sauna (or Treatment). Key permissions: Visitor edit, Locations edit, Credentials edit, Devices view, System Log view.
 - After a gap of more than 90 seconds (power, internet or PC), whoever had the sauna counts as inside until they tap I'm out or the owner clears it.
 - Wiring: front strike fail-secure on COM+NO, treatment room strike fail-safe on COM+NC. The software is the same for both.
+
+### Gym team, payments and the books
+- Two roles besides members: Owner (everything) and Admin (only what an Owner ticks on the Team page). `PERMS` and the `need` table in `worker.js` decide; the screens only hide what the server would refuse.
+- Screens: `Members` (people and approvals), `Person`, `Doors`, `Bookings`, `Money`, `Team`. With the server on, the old PIN Admin page sends staff to `Members`.
+- `books.js` (`RS_BOOKS`) does the yearly math and the two spreadsheets. Entries are never erased, only crossed out. Deposits are not income. GST and PST are taken out of amounts only from the registration dates on.
+- Points, embers and Guardian changes are sent as gifts and land on the member's phone the next time it opens the app. The phone reports points, level and Guardian back for the team to see.
