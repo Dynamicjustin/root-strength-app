@@ -89,7 +89,7 @@
     return { back: back, b: b };
   }
   function byTime(a, b) { return starts(a) - starts(b); }
-  function mine() { var m = person(); return m ? all().filter(function (b) { return b.m === m.id && ends(b) > clockNow(); }).sort(byTime) : []; }
+  function mine() { var m = person(); return m ? all().filter(function (b) { return b.m === m.id && (ends(b) > clockNow() || A.on && b.came && !b.out); }).sort(byTime) : []; }
   function onDay(d) { return all().filter(function (b) { return b.d === d; }).sort(byTime); }
   /* true from a few minutes before the booking until it ends: the times the door should let them in */
   function doorOpen(b) { if (A.on) return !!b.door; return Date.now() >= starts(b) - cfg()[b.room].early * 6e4 && Date.now() < ends(b); }

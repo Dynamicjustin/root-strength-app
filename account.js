@@ -37,10 +37,19 @@
     if (!data) return []; if (staff && data.me.role === 'owner') return staff.map(function (b) { var x = data.mine.filter(function (y) { return y.id === b.id; })[0]; return x ? Object.assign({}, b, x) : b; });
     return data.mine.concat(data.busy.map(function (b, i) { return { id: 'x' + i, m: null, room: b.room, d: b.d, at: b.at, len: b.len }; }));
   }
+  /* where the phone is, only when the gym has turned the location check on and only while a door button is pressed. It is not kept. */
+  function here() { return new Promise(function (done) { if (!data || !data.doors || !data.doors.place || !navigator.geolocation) return done({}); navigator.geolocation.getCurrentPosition(function (p) { done({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }); }, function () { done({}); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }); }); }
+  /* asks for a door and waits for the answer from the real door. Resolves { ok } or { err } */
+  function open(door) {
+    return here().then(function (at) { at.door = door; return call('/open', at); }).then(function (j) {
+      if (!j.id) return { err: j.err || 'That didn\'t work. Try again.' }; var tries = 0;
+      return new Promise(function (done) { (function look() { setTimeout(function () { call('/me').then(function (m) { var l = m.doors && m.doors.last; if (l && l.id === j.id && l.st === 'done') { sync(); return done({ ok: 1 }); } if (l && l.id === j.id && l.st === 'fail' || ++tries > 20) return done({ err: 'The door didn\'t open. Try again, or use your fob.' }); look(); }); }, 1000); })(); });
+    });
+  }
   function now() { return Date.now() + skew; }
   function real(d, at) { return Date.parse(d + 'T00:00:00Z') + at * 6e4 + ((data && data.behind) || 18e6); }
   function today() { return new Date(now() - ((data && data.behind) || 18e6)).toISOString().slice(0, 10); }
-  window.RS_A = { on: on, token: token, sync: sync, post: post, call: call, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
+  window.RS_A = { on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
     cfg: function () { return data && data.cfg; }, saveCfg: function (c) { if (data && c) data.cfg = c; return post('/a/cfg', { cfg: c }); },
     join: function (f) { return enter('/join', f); }, signIn: function (f) { return enter('/in', f); }, reset: function (f) { return enter('/reset', f); }, signOut: function () { return call('/exit', {}).then(forget); } };
   if (on) { sync(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sync(); }); }

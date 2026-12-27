@@ -84,3 +84,7 @@ Never change an `id` once it is live: saved avatars and workout logs use it.
 - Off for everybody until launch. Open the app once with `?server=1` to try it on one phone, `?server=0` to go back.
 - Manitoba has stayed on UTC-5 all year since Nov 2026. The server and app use that number, not the phone's time zone.
 - `came` on a booking must be set when a door opens for it. The sauna stays shut to the next person until whoever came is out.
+- Doors: `tools/door/gym.src.ps1` runs on the gym PC (`tools/door/pack.py` makes the one-line `gym.txt` to paste). It asks the server every 2 seconds what each fob may do and makes UniFi match, using one timed UniFi visitor per member with their fob on it. The door rules are `access()` and `pass()` in `worker.js`; the PC decides nothing.
+- UniFi door names must contain Front (or Entry, Main) and Sauna (or Treatment). Key permissions: Visitor edit, Locations edit, Credentials edit, Devices view, System Log view.
+- After a gap of more than 90 seconds (power, internet or PC), whoever had the sauna counts as inside until they tap I'm out or the owner clears it.
+- Wiring: front strike fail-secure on COM+NO, treatment room strike fail-safe on COM+NC. The software is the same for both.

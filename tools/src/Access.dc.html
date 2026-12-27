@@ -43,7 +43,7 @@ body{margin:0}
 <button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="height: 52px; border-radius: 14px; border: 1px solid {{ d.border }}; background: {{ d.bg }}; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer">{{ d.name }}</button>
 </sc-for>
 </div>
-<p style="margin: 4px 0 0; font-size: 13px; color: #A3A8B3; text-align: center">Or hold your phone near the reader by the door.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #A3A8B3; text-align: center">Or tap your fob or key card on the reader by the door.</p>
 </section>
 </sc-if><section aria-label="How it works" style="padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px">How door access works</h2>
@@ -59,13 +59,27 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { phase: 'idle', door: 'front' }; }
-  componentWillUnmount() { clearTimeout(this._t); }
+  constructor(p) { super(p); this.state = { phase: 'idle', door: 'front', err: '' }; }
+  componentDidMount() { const A = window.RS_A; if (!A.on) return; this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); A.sync(); this.i = setInterval(A.sync, 10000); }
+  componentWillUnmount() { clearTimeout(this._t); clearInterval(this.i); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
+  /* with the server on, nothing here pretends: the button only works when the door would really open, and "open" means the door said so */
+  real(A, me, held, ph, doors, dn) {
+    const S = window.RS_S, B = window.RS_B, D = A.doors(), k = this.state.door, b = B.mine()[0], can = !!D.live && !!D[k] && D.have.includes(k), open = ph === 'open', full = k === 'sauna' && B.mine().some(x => x.room === 'sauna' && x.why === 'full' && B.starts(x) <= B.now());
+    const why = !me ? 'Sign in first, on the Book page.' : !D.linked || !(D.have || []).includes(k) ? dn + ' isn\'t connected yet.' : !D.live ? 'The gym computer isn\'t answering. Use your fob.' : full ? 'Please wait. The sauna isn\'t confirmed empty yet.' : !b ? 'Book a time first.' : k === 'sauna' && D.front ? 'The sauna opens at your sauna time.' : 'Opens when it\'s your time.';
+    return {
+      held, free: !held, bk: b ? { bg: '#0F2418', bd: '#1F4A31', c: '#3DDC84', tc: '#BFE9D0', i: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', h: b.door ? 'It\'s your time' : 'Your next booking', t: B.ROOMS[b.room].n + ' · ' + B.dayName(b.d) + ', ' + B.span(b) } : { bg: '#121317', bd: '#2A2C33', c: '#4CB8FF', tc: '#C4C8D0', i: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4', h: 'No booking yet', t: 'Tap to book the gym or sauna' },
+      unlock: () => { if (!can || ph === 'opening' || ph === 'ask') return; this.setState({ phase: 'ask', err: '' }); this.box = S.ask('Are you standing at the ' + dn.toLowerCase() + '? It unlocks right away.', 'Open it', () => { this.setState({ phase: 'opening' }); A.open(k).then(r => { clearTimeout(this._t); this.setState({ phase: r.ok ? 'open' : 'idle', err: r.err || '' }); if (r.ok) { S.sound.chime(); this._t = setTimeout(() => this.setState({ phase: 'idle' }), 5000); } }); }, 'Not yet', () => this.setState({ phase: 'idle' })); },
+      btnLabel: open ? 'Door open' : 'Open ' + dn, btnText: open ? 'Door open' : ph === 'opening' ? 'Opening…' : can ? 'Tap to open' : 'Locked', btnBg: open ? '#1F9D55' : can ? 'linear-gradient(150deg, #FF5A36, #B3180A)' : '#2A2C33', shackle: open ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4', ring: open ? '#3DDC84' : can ? '#FF5A36' : '#2A2C33', glow: open ? 'rgba(61,220,132,0.35)' : can ? 'rgba(255,70,30,0.35)' : 'rgba(0,0,0,0)',
+      status: open ? dn + ' is open. Come on in!' : ph === 'opening' ? 'Talking to the door…' : this.state.err || (can ? dn + ' · ready for you' : why), statusColor: open ? '#9BF0BF' : this.state.err ? '#FFB347' : '#D5D8DE',
+      doors: doors.map(d => ({ name: d[1], on: String(d[0] === k), bg: d[0] === k ? '#2A1410' : '#16171B', border: d[0] === k ? '#FF5A36' : '#2A2C33', pick: () => this.setState({ door: d[0], phase: 'idle', err: '' }) }))
+    };
+  }
   renderVals() {
     const ph = this.state.phase;
     const doors = [['front', 'Front door'], ['sauna', 'Sauna room']];
     const dn = doors.find(d => d[0] === this.state.door)[1];
-    const me = window.RS_S && window.RS_S.me(), held = !!(me && me.hold);
+    const A = window.RS_A, me = A.on ? A.me() : window.RS_S && window.RS_S.me(), held = !!(me && me.hold);
+    if (A.on) return this.real(A, me, held, ph, doors, dn);
     return {
       held, free: !held,
       bk: (() => { const B = window.RS_B, b = B && B.mine()[0]; return b ? { bg: '#0F2418', bd: '#1F4A31', c: '#3DDC84', tc: '#BFE9D0', i: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', h: B.doorOpen(b) ? 'It\'s your time' : 'Booking confirmed', t: B.ROOMS[b.room].n + ' · ' + B.dayName(b.d) + ', ' + B.span(b) } : { bg: '#121317', bd: '#2A2C33', c: '#4CB8FF', tc: '#C4C8D0', i: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4', h: 'No booking yet', t: 'Tap to book the gym or sauna' }; })(),
