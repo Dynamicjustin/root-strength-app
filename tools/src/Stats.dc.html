@@ -97,7 +97,7 @@ input{font:600 17px Inter,system-ui,sans-serif}
 </div>
 </sc-for>
 </section>
-<div style="padding: 0 20px 26px; display: flex; justify-content: center"><a href="Admin.dc.html" style="min-height: 44px; padding: 0 26px; border-radius: 22px; border: 1px solid #2A2C33; color: #A3A8B3; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Admin</a></div>
+<sc-if value="{{ oldAdmin }}"><div style="padding: 0 20px 26px; display: flex; justify-content: center"><a href="Admin.dc.html" style="min-height: 44px; padding: 0 26px; border-radius: 22px; border: 1px solid #2A2C33; color: #A3A8B3; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Admin</a></div></sc-if>
 </div>
 <dc-import name="TabBar" active="me" hint-size="390px,84px"></dc-import>
 </div>
@@ -152,7 +152,7 @@ class Component extends DCLogic {
       trend: tr.map((v, i) => ({ h: Math.round(20 + (v - 71.5) / 4 * 50) + 'px', c: i === tr.length - 1 ? '#FF5A36' : '#3A3C44' })),
       devices: devs.map(d => {
         const on = s.dev[d[0]];
-        return { name: d[1], note: on ? 'Connected · syncing ' + d[2].toLowerCase() : d[2], tone: on ? '#3DDC84' : '#A3A8B3', btn: on ? 'Connected' : 'Connect',
+        return { oldAdmin: !(window.RS_A && window.RS_A.on), name: d[1], note: on ? 'Connected · syncing ' + d[2].toLowerCase() : d[2], tone: on ? '#3DDC84' : '#A3A8B3', btn: on ? 'Connected' : 'Connect',
           bg: on ? 'transparent' : '#F2F3F5', fg: on ? '#9BF0BF' : '#0B0B0D', border: on ? '#1F4A31' : '#F2F3F5',
           toggle: () => this.setState({ dev: { ...s.dev, [d[0]]: !on } }) };
       })

@@ -35,10 +35,10 @@ a{color:#FF8A5C}
 <header style="position: relative; padding: 52px 20px 22px; background: radial-gradient(ellipse 90% 100% at 20% 0%, rgba(255,58,24,0.42) 0%, rgba(120,10,4,0.18) 45%, rgba(0,0,0,0) 75%); display: flex; flex-direction: column; gap: 18px">
 <canvas ref="{{ leafCv }}" aria-hidden="true" style="position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 366px; pointer-events: none"></canvas>
 <div style="position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between">
-<div style="display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ plain }}"><div style="display: flex; align-items: center; gap: 10px">
 <img src="/_blob/b6564c45b11472415c670d36986e5938" alt="Root Strength" style="width: 36px; height: 36px">
 <span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 0.12em">ROOT STRENGTH</span>
-</div>
+</div></sc-if><sc-if value="{{ team }}"><a href="Members.dc.html" style="min-height: 44px; padding: 0 18px 0 12px; border-radius: 22px; border: 1px solid #F5C451; background: rgba(20,14,6,0.72); color: #F5C451; font-size: 15px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 9px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5C451" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Account</a></sc-if>
 <div style="display: flex; gap: 8px">
 <a href="Music.dc.html" aria-label="Gym music" class="mu" style="position: relative; width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; text-decoration: none"><span class="mu-ring" aria-hidden="true"></span><span class="mu-disc" aria-hidden="true"></span><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32" style="position: relative; display: block"><defs><linearGradient id="muBand" x1="3" y1="0" x2="29" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF4A2A"></stop><stop offset=".5" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#2E9BFF"></stop></linearGradient><linearGradient id="muRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A5C"></stop><stop offset="1" stop-color="#D01E0C"></stop></linearGradient><linearGradient id="muBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ED2FF"></stop><stop offset="1" stop-color="#0D63D6"></stop></linearGradient><linearGradient id="muBar" x1="0" y1="9" x2="0" y2="23" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE27A"></stop><stop offset="1" stop-color="#FF7A1E"></stop></linearGradient></defs><path d="M5.2 17.5V15.6a10.8 10.8 0 0 1 21.6 0v1.9" fill="none" stroke="url(#muBand)" stroke-width="2.6" stroke-linecap="round"></path><rect x="3" y="15.4" width="5.2" height="9.6" rx="2.5" fill="url(#muRed)"></rect><rect x="23.8" y="15.4" width="5.2" height="9.6" rx="2.5" fill="url(#muBlue)"></rect><path d="M4.4 18.2v3.4M25.2 18.2v3.4" stroke="#FFFFFF" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round"></path><g transform="translate(-.8 3)"><rect class="mu-b mu-b1" x="10.2" y="13.0" width="2" height="6" rx="1" fill="url(#muBar)"></rect><rect class="mu-b mu-b2" x="13" y="11.0" width="2" height="10" rx="1" fill="url(#muBar)"></rect><rect class="mu-b mu-b3" x="15.8" y="9.5" width="2" height="13" rx="1" fill="url(#muBar)"></rect><rect class="mu-b mu-b4" x="18.6" y="11.5" width="2" height="9" rx="1" fill="url(#muBar)"></rect><rect class="mu-b mu-b5" x="21.4" y="13.0" width="2" height="6" rx="1" fill="url(#muBar)"></rect></g></svg><svg class="mu-n mu-n1" aria-hidden="true" width="11" height="13" viewBox="0 0 11 13"><path d="M4 10.2V1.2c.6 2 4.6 2 4.6 5" fill="none" stroke="#FF8A5C" stroke-width="1.5" stroke-linecap="round"></path><ellipse cx="2.7" cy="10.6" rx="2.2" ry="1.7" fill="#FF8A5C"></ellipse></svg><svg class="mu-n mu-n2" aria-hidden="true" width="13" height="13" viewBox="0 0 13 13"><path d="M4 10.2V2.6l7-1.4v7.6" fill="none" stroke="#7CC8FF" stroke-width="1.5" stroke-linejoin="round"></path><ellipse cx="2.7" cy="10.5" rx="2" ry="1.6" fill="#7CC8FF"></ellipse><ellipse cx="9.7" cy="9.1" rx="2" ry="1.6" fill="#7CC8FF"></ellipse></svg></a>
 <a href="{{ gHref }}" aria-label="My profile" style="width: 44px; height: 44px; display: block; border-radius: 22px"><dc-import name="GuardianBadge" size="{{ 44 }}" hint-size="44px,44px"></dc-import></a>
@@ -125,7 +125,7 @@ a{color:#FF8A5C}
 </div>
 <p style="margin: 0; font-size: 12px; color: #A3A8B3">Sample names and points. Only members who turn on "Show me on leaderboards" appear here.</p>
 </section>
-<div style="padding: 0 20px 26px; display: flex; justify-content: center"><a href="Admin.dc.html" style="min-height: 44px; padding: 0 26px; border-radius: 22px; border: 1px solid #2A2C33; color: #A3A8B3; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Admin</a></div>
+<sc-if value="{{ oldAdmin }}"><div style="padding: 0 20px 26px; display: flex; justify-content: center"><a href="Admin.dc.html" style="min-height: 44px; padding: 0 26px; border-radius: 22px; border: 1px solid #2A2C33; color: #A3A8B3; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Admin</a></div></sc-if>
 </div>
 <dc-import name="TabBar" active="home" hint-size="390px,84px"></dc-import>
 </div>
@@ -193,6 +193,7 @@ class Component extends DCLogic {
     this.frame = this.frame.bind(this);
   }
   componentDidMount() {
+    this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); if (window.RS_A) window.RS_A.sync();
     if (window.RS_APP && rsMe().sample) { window.location.hash = 'Welcome'; return; }
     const mm = window.RS_S && window.RS_S.me();
     if (window.RS_APP && mm && !mm.path) { window.location.hash = 'Path'; return; }
@@ -200,7 +201,7 @@ class Component extends DCLogic {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.em.still = true; this.em.to = setTimeout(() => this.drawLeaves(0, 16), 400); return; }
     this.em.raf = requestAnimationFrame(this.frame);
   }
-  componentWillUnmount() { if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
+  componentWillUnmount() { window.removeEventListener('rs-account', this.up); if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
   frame(ts) {
     const e = this.em; if (e.dead) return;
     const dt = e.last ? Math.min(50, ts - e.last) : 16; e.last = ts; e.T += dt;
@@ -336,7 +337,7 @@ class Component extends DCLogic {
       ['Sasha L.', 1985]
     ];
     return {
-      ...gv, gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
+      ...gv, team: !!(window.RS_A && window.RS_A.on && window.RS_A.token() && window.RS_A.staff()), oldAdmin: !(window.RS_A && window.RS_A.on), plain: !(window.RS_A && window.RS_A.on && window.RS_A.token() && window.RS_A.staff()), gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
       sub: I ? 'Tier ' + I.t.r + ' ' + I.t.name + ' · ' + I.t.word + (M && M.workouts ? ' · ' + M.workouts + ' workout' + (M.workouts > 1 ? 's' : '') : '') : '', pts: I ? I.pts.toLocaleString('en-US') : '0', ptsPct: Math.floor(share * 100) + '%', iceCv: this.iceCv, coinSrc: crown ? CROWN : I ? I.t.src : '', coinCol: crown ? '#F5C451' : I ? I.t.c : '#F2F3F5', coinGlow: (crown ? '#F5C451' : I ? I.t.c : '#1C8CFF') + '4D', coinName: crown ? 'Boreal Crown' : I ? I.t.name + ' coin' : '', coinWord: crown ? 'All 8 prestiges complete' : I ? 'Tier ' + I.t.r + ' · ' + I.t.word : '',
       hasNext: !!I && !crown, nextSrc: I ? S.TIERS[(I.ti + 1) % 8].src : '', leftNum: crown ? 'Legend.' : I ? I.left.toLocaleString('en-US') : '', leftText: crown ? 'You earned every coin.' : I ? (I.left === 1 ? 'point to ' : 'points to ') + I.next : '',
       tierLabel: I ? I.pts.toLocaleString('en-US') + ' points. ' + (crown ? 'Boreal Crown earned.' : 'Current coin: ' + I.t.name + ', tier ' + I.t.r + '. ' + I.left.toLocaleString('en-US') + (I.left === 1 ? ' point to ' : ' points to ') + I.next + '.') + ' Open Rewards' : 'Open Rewards',

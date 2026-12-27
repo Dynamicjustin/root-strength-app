@@ -37,6 +37,7 @@ body{margin:0}
 <sc-if value="{{ can }}"><a href="Book.dc.html" style="min-height: 48px; border-radius: 24px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; padding: 0 14px">Book a time</a></sc-if>
 <button type="button" onClick="{{ leave }}" style="min-height: 48px; border-radius: 24px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; padding: 0 14px">Sign out</button>
 </sc-if>
+<sc-if value="{{ out }}"><button type="button" onClick="{{ turnOff }}" style="min-height: 44px; border: 0; background: transparent; color: #A3A8B3; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">Turn the new parts off on this phone</button></sc-if>
 </div>
 </div>
 </div>
@@ -58,7 +59,7 @@ class Component extends DCLogic {
     };
     const st = !m ? {} : m.status === 'new' ? { h: 'Come and meet us', t: 'Your account is made. We approve every member in person before they can book or open the door.', bd: '#6B4E1C', bg: '#14110A' } : m.status === 'hold' ? { h: 'Your access is paused', t: 'Please talk to the Root Strength team.', bd: '#6A2418', bg: '#180D0B' } : { h: m.role === 'owner' ? 'Hi ' + m.first + '. You\'re the owner.' : 'You\'re in, ' + m.first + '!', t: m.role === 'owner' ? 'You can see and change everything.' : m.role === 'admin' ? 'You\'re on the gym team.' : 'You can book the gym and sauna.', bd: '#1F9D55', bg: '#0C1A12' };
     return {
-      title: m ? 'My account' : 'Join or sign in', off: !A.on, msg: s.msg, busy: s.busy, form: A.on && !m, inside: !!m, picking: s.tab === 'join', intro: s.tab === 'reset' ? 'Forgot your password? Ask the gym for a code, then pick a new password here.' : s.tab === 'owner' ? 'This makes the owner account. It needs the owner code.' : '',
+      title: m ? 'My account' : 'Join or sign in', off: !A.on, out: A.on && !m, turnOff: () => { this.box = S.ask('Go back to the regular app on this phone? Your workouts and food stay.', 'Turn off', () => { S.write('serverTest', null); window.location.hash = 'Main'; window.location.reload(); }, 'Keep it on'); }, msg: s.msg, busy: s.busy, form: A.on && !m, inside: !!m, picking: s.tab === 'join', intro: s.tab === 'reset' ? 'Forgot your password? Ask the gym for a code, then pick a new password here.' : s.tab === 'owner' ? 'This makes the owner account. It needs the owner code.' : '',
       tabs: [['join', 'Join'], ['in', 'Sign in']].map(([k, n]) => { const on = s.tab === k; return { n, on: String(on), bd: on ? '#FF5A36' : '#2A2C33', bg: on ? '#2A1410' : '#16171B', go: tab(k) }; }),
       fields: use.map(k => ({ n: F[k][0], type: F[k][1], ac: F[k][2], cap: F[k][3], im: F[k][4], v: v(k), set: (e) => this.setState({ [k]: e.target.value }) })),
       plans: [['month', 'Monthly', 'The gym is included every time you book. Paid at the start of each month.'], ['payg', 'Pay as you go', 'Pay for each visit when you book it.']].map(([k, n, t]) => { const on = s.plan === k; return { n, t, on: String(on), bd: on ? '#FF5A36' : '#2A2C33', bg: on ? '#2A1410' : '#121317', go: () => this.setState({ plan: k }) }; }),
