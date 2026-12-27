@@ -35,8 +35,8 @@ a{color:#FF8A5C}
 <header style="position: relative; padding: 52px 20px 22px; background: radial-gradient(ellipse 90% 100% at 20% 0%, rgba(255,58,24,0.42) 0%, rgba(120,10,4,0.18) 45%, rgba(0,0,0,0) 75%); display: flex; flex-direction: column; gap: 18px">
 <canvas ref="{{ leafCv }}" aria-hidden="true" style="position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 366px; pointer-events: none"></canvas>
 <div style="position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between">
-<sc-if value="{{ plain }}"><div style="display: flex; align-items: center; gap: 10px">
-<img src="/_blob/b6564c45b11472415c670d36986e5938" alt="Root Strength" style="width: 36px; height: 36px">
+<sc-if value="{{ plain }}"><div onPointerDown="{{ hold }}" onPointerUp="{{ letGo }}" onPointerLeave="{{ letGo }}" onPointerCancel="{{ letGo }}" style="min-height: 44px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; display: flex; align-items: center; gap: 10px">
+<img src="/_blob/b6564c45b11472415c670d36986e5938" alt="Root Strength" style="width: 36px; height: 36px; pointer-events: none">
 <span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 0.12em">ROOT STRENGTH</span>
 </div></sc-if><sc-if value="{{ team }}"><a href="Members.dc.html" style="min-height: 44px; padding: 0 18px 0 12px; border-radius: 22px; border: 1px solid #F5C451; background: rgba(20,14,6,0.72); color: #F5C451; font-size: 15px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 9px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5C451" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Account</a></sc-if>
 <div style="display: flex; gap: 8px">
@@ -125,7 +125,6 @@ a{color:#FF8A5C}
 </div>
 <p style="margin: 0; font-size: 12px; color: #A3A8B3">Sample names and points. Only members who turn on "Show me on leaderboards" appear here.</p>
 </section>
-<sc-if value="{{ oldAdmin }}"><div style="padding: 0 20px 26px; display: flex; justify-content: center"><a href="Admin.dc.html" style="min-height: 44px; padding: 0 26px; border-radius: 22px; border: 1px solid #2A2C33; color: #A3A8B3; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Admin</a></div></sc-if>
 </div>
 <dc-import name="TabBar" active="home" hint-size="390px,84px"></dc-import>
 </div>
@@ -201,7 +200,7 @@ class Component extends DCLogic {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.em.still = true; this.em.to = setTimeout(() => this.drawLeaves(0, 16), 400); return; }
     this.em.raf = requestAnimationFrame(this.frame);
   }
-  componentWillUnmount() { window.removeEventListener('rs-account', this.up); if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
+  componentWillUnmount() { clearTimeout(this.held); window.removeEventListener('rs-account', this.up); if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
   frame(ts) {
     const e = this.em; if (e.dead) return;
     const dt = e.last ? Math.min(50, ts - e.last) : 16; e.last = ts; e.T += dt;
@@ -337,7 +336,7 @@ class Component extends DCLogic {
       ['Sasha L.', 1985]
     ];
     return {
-      ...gv, team: !!(window.RS_A && window.RS_A.on && window.RS_A.token() && window.RS_A.staff()), oldAdmin: !(window.RS_A && window.RS_A.on), plain: !(window.RS_A && window.RS_A.on && window.RS_A.token() && window.RS_A.staff()), gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
+      ...gv, letGo: () => clearTimeout(this.held), hold: () => { clearTimeout(this.held); const A = window.RS_A, S = window.RS_S; if (!A || !S || A.token()) return; this.held = setTimeout(() => { if (A.on) { window.location.hash = 'Account'; return; } this.box = S.ask('Gym team only. Sign in on this phone? Your workouts and food stay.', 'Sign in', () => { S.write('serverTest', 1); window.location.hash = 'Account'; window.location.reload(); }, 'Not now'); }, 2000); }, team: !!(window.RS_A && window.RS_A.on && window.RS_A.token() && window.RS_A.staff()), plain: !(window.RS_A && window.RS_A.on && window.RS_A.token() && window.RS_A.staff()), gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
       sub: I ? 'Tier ' + I.t.r + ' ' + I.t.name + ' · ' + I.t.word + (M && M.workouts ? ' · ' + M.workouts + ' workout' + (M.workouts > 1 ? 's' : '') : '') : '', pts: I ? I.pts.toLocaleString('en-US') : '0', ptsPct: Math.floor(share * 100) + '%', iceCv: this.iceCv, coinSrc: crown ? CROWN : I ? I.t.src : '', coinCol: crown ? '#F5C451' : I ? I.t.c : '#F2F3F5', coinGlow: (crown ? '#F5C451' : I ? I.t.c : '#1C8CFF') + '4D', coinName: crown ? 'Boreal Crown' : I ? I.t.name + ' coin' : '', coinWord: crown ? 'All 8 prestiges complete' : I ? 'Tier ' + I.t.r + ' · ' + I.t.word : '',
       hasNext: !!I && !crown, nextSrc: I ? S.TIERS[(I.ti + 1) % 8].src : '', leftNum: crown ? 'Legend.' : I ? I.left.toLocaleString('en-US') : '', leftText: crown ? 'You earned every coin.' : I ? (I.left === 1 ? 'point to ' : 'points to ') + I.next : '',
       tierLabel: I ? I.pts.toLocaleString('en-US') + ' points. ' + (crown ? 'Boreal Crown earned.' : 'Current coin: ' + I.t.name + ', tier ' + I.t.r + '. ' + I.left.toLocaleString('en-US') + (I.left === 1 ? ' point to ' : ' points to ') + I.next + '.') + ' Open Rewards' : 'Open Rewards',
