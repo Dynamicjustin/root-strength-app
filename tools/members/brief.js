@@ -31,7 +31,7 @@ Manitoba stays 5 hours behind UTC all year since November 2026. Older phones and
 On the home screen, hold the small Root Strength logo at the top left for 2 seconds, then type the 4-digit PIN. Members see the same home screen and don't know about it. Owners share the Owner PIN. The Admin has another one. Each phone signs in once with email and password (Set up); after that it only asks for the PIN. It locks when you go back to the home screen, close the app, or leave it for 5 minutes. Five wrong tries lock that person out for 15 minutes.
 Forgot the Owner PIN: tap "I forgot the PIN", sign in again, pick a new one. The Admin PIN is set on Team.
 Tabs: People, Doors, Service (you), Bookings, Money, Team.
-- People: everyone, and new people waiting for approval. Tap a name for their page: Overview, Guardian and points, Payments, Fob and access.
+- People: everyone, and new people waiting for approval. Tap a name for their page: Overview, Guardian and points, Payments, Refunds, Fob and access.
 - Doors: open a door by hand, see if the gym computer is connected, who is inside, who came in, sauna warnings, connect a gym computer.
 - Bookings: each day's bookings, cancel one, and "Hours and rules" for hours, lengths, spots and prices.
 - Money: summary, add a cost or other income with a receipt photo, all entries, tax and documents.
@@ -46,7 +46,8 @@ Monthly members have gym visits included and get the member sauna price. Pay as 
 # Bookings and doors
 Every visit needs a booking. The fob or card, and the Open button in the app, only work during that member's own booking, from a few minutes before it starts until it ends. Back-to-back bookings run together. Gym spots are limited. The sauna is one booking at a time and always private. A sauna booking also opens the front door and does not use up a gym spot.
 The sauna stays locked to the next person until the one before is out. They tap "I'm out" when leaving, and that can let the next person in early. If someone forgets, or the power, internet or gym computer went off during a sauna visit, the server can't be sure it is empty, so the next person waits until the team checks and taps that it is empty.
-Door states you will see: open now = their fob and button should work. too early = their time hasn't started. over = finished. they tapped I'm out = they gave the booking up. waiting for the sauna to be empty = check the room, then clear it. account paused.
+Door states you will see: open now = their fob and button should work. too early = their time hasn't started. over = finished. they tapped I'm out = they gave the booking up. waiting for the sauna to be empty = check the room, then clear it. account paused. monthly payment late = see the next line.
+A missed monthly payment: they have 3 days after the due date, with a reminder in the app. After that new bookings, the fob and the Open button stop by themselves, and start again as soon as somebody records the payment (person's page, Payments, Monthly plan). Bookings they already made stay on the calendar. This is only for monthly members, never the team. Free visits don't lift it.
 If the gym turned on the location check, the phone button also needs location allowed and the person at the gym. A fob doesn't need that.
 
 # How a door opens
@@ -63,6 +64,13 @@ You can't see refused taps at the reader. You only see entries that worked.
 Link a fob: open the person's page, Fob and access, Link a fob. Then in UniFi Access: Settings, Card Inventory, Add New, Add NFC Card, and hold the new fob on the reader. It has to be done at the gym within 4 minutes.
 Lost fob: turn it off on the person's page or with your button, then link another one.
 Power cut: the front door stays locked from outside and people can always walk out. The treatment room door unlocks. If a door won't open at all, use the real key.
+
+# Refunds and making it right
+On the person's page, tap Refunds. Owners always have it. The Admin only has it if an Owner ticked "Give refunds and free visits" on Team.
+- Give money back: pick the payment, then a full refund or any smaller amount. It can never be more than what is left of that payment. It is written in the books as a refund. The app does not move money: they send it themselves, by cash, e-transfer or on their card machine.
+- Give free visits: sauna tokens or gym visits, added right away. Good for a glitch or a door that didn't open. Monthly members already have gym visits included, so give those a sauna token.
+- Visits not paid yet: the Let it go button means they don't have to pay for that visit.
+A refund given by mistake can be crossed out under Money, All entries. The fob deposit is given back under Payments, not here.
 
 # Money
 Recording a payment on a person's page only writes it down. The app does not take cards yet. The fob deposit is held for the member and is not income. Nothing in the books is erased: a mistake is crossed out and stays listed. Money and tax pages help with records. For tax questions, they should ask their accountant.
