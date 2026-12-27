@@ -1,0 +1,10 @@
+{
+  // Lets Cloudflare update the members server by itself when this repo changes (Workers Builds, root directory tools/members).
+  // OWNER_CODE is a secret kept in Cloudflare. It is not here, and a deploy leaves it alone.
+  "name": "root-strength-members",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "rootstrengthmembers", "database_id": "7144611c-6683-4149-b7f5-e126e1c829a1" }]
+}
