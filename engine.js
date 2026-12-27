@@ -141,7 +141,7 @@
       el.setAttribute(nm, String(v));
       el.__tplAttrs.push(nm);
     }
-    if ((tag === 'input' || tag === 'textarea' || tag === 'select') && el.hasAttribute('value')) el.__value = el.getAttribute('value');
+    if ((tag === 'input' || tag === 'textarea' || tag === 'select') && el.hasAttribute('value')) { el.__value = el.getAttribute('value'); if (tag === 'textarea') el.value = el.__value; }
     const kids = [];
     for (const ch of node.childNodes) renderNode(ch, scope, ctx, kids);
     kids.forEach((k) => el.appendChild(k));

@@ -14,7 +14,7 @@
       return r.json().then(function (j) { j.status = r.status; if (r.status === 401 && t) forget(); return j; });
     }).catch(function () { return { err: 'No answer. Check your internet and try again.', offline: true }; }).then(function (j) { if (j.error) j.err = j.error; return j; });
   }
-  function forget() { free = false; S.write('acct', null); S.write('acctData', null); data = null; staff = null; ping(); }
+  function forget() { free = false; window.RS_SVC = null; S.write('acct', null); S.write('acctData', null); data = null; staff = null; ping(); }
   function sync() {
     if (!on || !token()) return Promise.resolve(null); if (busy) return busy;
     busy = call('/me').then(function (j) {
@@ -63,12 +63,12 @@
     var o = { dev: dev, pts: m.points || 0, tier: i.t.name, lvl: i.lvl, work: m.workouts || 0, days: (m.days || []).length, embers: m.embers || 0, g: g && G && R ? { name: g.name, sp: G.SPECIES[g.sp].n, form: Math.min(g.form | 0, G.unlocked(R.level(m).lvl)), lvl: R.level(m).lvl, auto: g.auto === 0 ? 0 : 1 } : null }, k = JSON.stringify(o);
     if (S.read('snapSent', '') !== k) call('/snap', o).then(function (x) { if (x.ok) S.write('snapSent', k); });
   }
-  function nav(on) { return [['Members', 'People', 'people approve fobs pay'], ['Doors', 'Doors', 'doors fobs'], ['Bookings', 'Bookings', 'bookings hours'], ['Money', 'Money', 'taxes'], ['Team', 'Team', '']].filter(function (n) { return n[2] ? n[2].split(' ').some(can) : data && data.me.role === 'owner'; }).map(function (n) { return { n: n[1], href: n[0] + '.dc.html', on: n[0] === on ? 'page' : 'false', bg: n[0] === on ? '#2B1D07' : '#16171B', bd: n[0] === on ? '#F5C451' : '#2A2C33', fg: n[0] === on ? '#F5C451' : '#F2F3F5' }; }); }
+  function nav(on) { return [['Members', 'People', 'people approve fobs pay'], ['Doors', 'Doors', 'doors fobs'], ['Service', 'Service', 'service'], ['Bookings', 'Bookings', 'bookings hours'], ['Money', 'Money', 'taxes'], ['Team', 'Team', '']].filter(function (n) { return n[2] ? n[2].split(' ').some(can) : data && data.me.role === 'owner'; }).map(function (n) { return { n: n[1], href: n[0] + '.dc.html', on: n[0] === on ? 'page' : 'false', bg: n[0] === on ? '#2B1D07' : '#16171B', bd: n[0] === on ? '#F5C451' : '#2A2C33', fg: n[0] === on ? '#F5C451' : '#F2F3F5' }; }); }
   /* the hidden way in: hold the logo on the home screen, then the PIN. A phone signs in once, after that it only asks for the PIN.
      The server checks the PIN. It locks again on the home screen, after 5 minutes away, and when the app closes. */
   var free = false, away = 0, padEl = null;
   function isStaff() { return !!(data && data.can && data.can.length); }
-  function lock() { free = false; }
+  function lock() { free = false; window.RS_SVC = null; }
   function leave() { if (padEl) { padEl.remove(); padEl = null; } }
   function goTeam() { free = true; var n = nav('')[0]; window.location.hash = n ? n.href.replace('.dc.html', '') : 'Main'; }
   /* one round of 4 digits. go(pin) answers with a promise of an error message, or nothing when it is done */
@@ -106,5 +106,5 @@
   window.RS_A = { can: can, staff: isStaff, unlocked: function () { return free; }, lock: lock, knock: knock, newPin: newPin, owner: function () { return !!(data && data.me && data.me.role === 'owner'); }, paid: function () { return data && data.paid; }, nav: nav, on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
     cfg: function () { return data && data.cfg; }, saveCfg: function (c) { if (data && c) data.cfg = c; return post('/a/cfg', { cfg: c }); },
     join: function (f) { return enter('/join', f); }, signIn: function (f) { return enter('/in', f); }, reset: function (f) { return enter('/reset', f); }, signOut: function () { return call('/exit', {}).then(forget); } };
-  if (on) { sync(); document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') { away = Date.now(); return; } if (free && away && Date.now() - away > 3e5) { lock(); if (/^#(Members|Person|Doors|Bookings|Money|Team)/.test(window.location.hash)) window.location.hash = 'Main'; } sync(); }); }
+  if (on) { sync(); document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') { away = Date.now(); return; } if (free && away && Date.now() - away > 3e5) { lock(); if (/^#(Members|Person|Doors|Bookings|Money|Team|Service)/.test(window.location.hash)) window.location.hash = 'Main'; } sync(); }); }
 })();

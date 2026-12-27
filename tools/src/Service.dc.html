@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Service</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tm-f:focus{border-color:#FF5A36;outline:none;box-shadow:0 0 0 3px rgba(255,90,54,0.3)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column; padding-bottom: 28px">
+<header style="padding: 48px 16px 14px; display: flex; align-items: center; gap: 12px"><a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; border: 1px solid #2A2C33; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Service</h1></header>
+<nav aria-label="Gym team" style="padding: 0 16px 14px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0"><sc-for list="{{ nav }}" as="v"><a href="{{ v.href }}" aria-current="{{ v.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{ v.bd }}; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; flex-shrink: 0">{{ v.n }}</a></sc-for></nav><div style="padding: 0 16px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ off }}"><section style="padding: 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 23px">Not connected yet</h2><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C4C8D0">Service needs its own key from Anthropic. An Owner puts it in Cloudflare once. Ask Claude in your main chat for the steps.</p></section></sc-if><sc-if value="{{ empty }}"><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C4C8D0">Say what is going on in your own words. Service looks into it, tells you why, and gives you a button when there is something to fix. Nothing changes until you tap it.</p><div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ starts }}" as="k"><button type="button" onClick="{{ k.go }}" style="min-height: 46px; border-radius: 23px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 14px; text-align: left">{{ k.n }}</button></sc-for></div></sc-if><div role="log" aria-label="Service chat" style="display: flex; flex-direction: column; gap: 12px"><sc-for list="{{ chat }}" as="m"><div style="align-self: {{ m.side }}; max-width: 92%; display: flex; flex-direction: column; gap: 8px"><div style="padding: 12px 15px; border-radius: 18px; background: {{ m.bg }}; border: 1px solid {{ m.bd }}; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere">{{ m.t }}</div><sc-for list="{{ m.acts }}" as="k"><button type="button" onClick="{{ k.go }}" style="min-height: 50px; border-radius: 25px; border: 1px solid {{ k.bd }}; background: {{ k.bg }}; color: #F2F3F5; font: 700 15px Inter, system-ui, sans-serif; cursor: pointer; padding: 8px 16px">{{ k.n }}</button></sc-for><sc-if value="{{ m.bot }}"><button type="button" onClick="{{ m.copy }}" style="min-height: 44px; align-self: flex-start; border: 0; background: transparent; color: #8ED2FF; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 6px">{{ m.cp }}</button></sc-if></div></sc-for></div><sc-if value="{{ busy }}"><p role="status" style="margin: 0; font-size: 14px; line-height: 1.5; color: #C4C8D0">Looking into it…</p></sc-if><sc-if value="{{ msg }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #16171B; border: 1px solid #3A3C44; font-size: 14px; line-height: 1.45">{{ msg }}</p></sc-if><div id="svc-end" style="position: sticky; bottom: -28px; margin: 0 -16px -28px; padding: 12px 16px 28px; background: #08090B; border-top: 1px solid #1D1F25; display: flex; flex-direction: column; gap: 10px"><textarea class="tm-f" aria-label="What is going on?" placeholder="What's going on?" rows="3" maxlength="2000" value="{{ q }}" onChange="{{ setQ }}" style="box-sizing: border-box; width: 100%; padding: 12px 16px; border-radius: 16px; border: 1px solid #2A2C33; background: #121317; color: #F2F3F5; font: 16px/1.4 Inter, system-ui, sans-serif; resize: none"></textarea><div style="display: flex; gap: 10px"><sc-if value="{{ any }}"><button type="button" onClick="{{ fresh }}" style="min-height: 46px; border-radius: 23px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 14px">New chat</button></sc-if><button type="button" onClick="{{ send }}" disabled="{{ busy }}" style="min-height: 54px; border: 0; border-radius: 27px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; flex: 1">Send</button></div></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', msg: '', busy: false, off: false, chat: window.RS_SVC || [] }; }
+  componentDidMount() { const A = window.RS_A; if (!A.on || !A.me() || !A.unlocked() || !A.can('service')) return window.location.replace('#Main'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); this.load(); A.sync(); this.t = setInterval(() => this.load(), 15000); }
+  componentWillUnmount() { clearInterval(this.t); clearTimeout(this.ct); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
+  load() { if (this.asked) return; this.asked = 1; return window.RS_A.call('/a/service').then(r => { if (r.err) { this.asked = 0; this.setState({ msg: r.err }); } else this.setState({ off: !r.ready, msg: r.full ? 'Service reached its limit for today. It starts again after midnight.' : '' }); }); }
+  keep(chat, more) { window.RS_SVC = chat; this.setState(Object.assign({ chat }, more || {})); setTimeout(() => { const e = document.getElementById('svc-end'), b = e && e.parentNode.parentNode; if (b) b.scrollTop = b.scrollHeight; }, 60); }
+  /* what a button did is written into the chat, so the next question knows about it */
+  note(t, more) { if (window.RS_A.unlocked()) this.keep((window.RS_SVC || []).concat([{ sys: 1, t: t.t || t, say: t.say }]), Object.assign({ msg: '' }, more || {})); }
+  send(t) {
+    const s = this.state; t = String(t || s.q).trim(); if (!t || s.busy) return; const chat = (window.RS_SVC || []).concat([{ me: 1, t }]); this.keep(chat, { q: '', msg: '', busy: true });
+    const out = []; chat.forEach(m => { const me = !!(m.me || m.sys), x = (m.sys ? '(From the app: ' + (m.say || m.t) + ')' : m.t) + (m.acts && m.acts.length ? '\n(Buttons shown: ' + m.acts.map(a => a.label).join('; ') + ')' : ''), l = out[out.length - 1]; if (l && l.me === me) l.t += '\n' + x; else out.push({ me, t: x }); });
+    window.RS_A.call('/a/service', { chat: out.slice(-15) }).then(r => { if (window.RS_SVC !== chat) return this.setState({ busy: false }); if (r.err) { window.RS_SVC = chat.slice(0, -1); return this.setState({ chat: window.RS_SVC, busy: false, q: this.state.q || t, msg: r.err }); } this.keep(chat.concat([{ t: r.text, acts: r.acts }]), { busy: false }); });
+  }
+  tap(a) { if (a.done) return; this.box = window.RS_S.ask(a.ask, 'Yes', () => this.act(a, a.body), 'Not now'); }
+  act(a, body) {
+    const A = window.RS_A; if (this.doing) return; this.doing = 1; this.setState({ msg: 'One moment…' });
+    A.call(a.path, body).then(r => {
+      this.doing = 0; if (r.err) return this.note('"' + a.label + '" did not work. ' + r.err);
+      if (r.ask) { this.setState({ msg: '' }); this.box = window.RS_S.ask(r.ask + ' may be in the sauna right now. Knock and call out first. Open it anyway?', 'Open it', () => this.act(a, Object.assign({}, body, { sure: true })), 'Not now'); return; }
+      if (a.path !== '/a/open') { a.done = 1; return this.note(r.code ? { t: 'The code is ' + r.code + '. Give it only to them.', say: 'A new-password code was made and shown.' } : a.path === '/a/scan' ? 'Ready for the new fob. In UniFi Access: Settings, Card Inventory, Add New, Add NFC Card. Then hold it on the reader.' : 'Done: ' + a.label + '.'); }
+      let n = 0; const look = () => A.call('/a/home').then(h => { const f = h.force; if (f && f.id === r.id && f.st === 'done') return this.note('Done: the door opened.'); if (f && f.id === r.id && f.st === 'fail' || ++n > 15) return this.note('The door did not open. ' + (f && f.msg || 'The gym computer did not answer.')); setTimeout(look, 1000); }); setTimeout(look, 1200);
+    });
+  }
+  renderVals() {
+    const s = this.state, A = window.RS_A, chat = s.chat;
+    return {
+      nav: A.nav('Service'), msg: s.msg, off: s.off, busy: s.busy, any: chat.length > 0 && !s.busy, empty: !chat.length && !s.off, q: s.q, setQ: (e) => this.setState({ q: e.target.value }), send: () => this.send(),
+      fresh: () => this.keep([], { msg: '' }),
+      starts: ["A member can't get in", 'The doors say offline', "A fob isn't working", 'The sauna is stuck on the last person'].map(n => ({ n, go: () => this.setState({ q: n + '. ' }, () => { const t = document.querySelector('#svc-end textarea'); if (t) t.focus(); }) })),
+      chat: chat.map(m => ({ t: m.t, bot: !m.me && !m.sys, side: m.me ? 'flex-end' : 'flex-start', bg: m.me ? '#2A1410' : m.sys ? '#0C1A12' : '#121317', bd: m.me ? '#FF5A36' : m.sys ? '#1F6B40' : '#2A2C33', cp: s.copied === m ? 'Copied' : 'Copy', copy: () => { const ok = () => this.setState({ copied: m }); if (navigator.clipboard) navigator.clipboard.writeText(m.t).then(ok, () => this.setState({ msg: 'Press and hold the text to copy it.' })); },
+        acts: (m.acts || []).map(a => ({ n: a.done ? '✓ ' + a.label : a.label, bg: a.done ? '#16171B' : '#1F7A48', bd: a.done ? '#2A2C33' : '#2FAE68', go: () => this.tap(a) })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
