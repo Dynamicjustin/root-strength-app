@@ -1,10 +1,13 @@
 /* Root Strength bookings: opening hours, spots, who booked what, and how each visit is paid for.
-   IMPORTANT: like store.js, everything is saved on this device only. When the server is ready, book() and cancel() must run there,
-   because only a server can stop two phones from taking the last spot, take a payment, and tell UniFi Access about the time.
+   Two ways to run: with the members server on (account.js, RS_A.on), the server decides everything and this file shows its answers.
+   With it off, bookings are saved on this device only, as a trial.
    A booking is { id, m: member id, room, d: 'YYYY-MM-DD', at: minutes after midnight, len: minutes, how: plan|pass|token|pay, due: dollars, t: when it was made }. */
 (function () {
   'use strict';
-  var S = window.RS_S;
+  var S = window.RS_S, A = window.RS_A || { on: false };
+  function person() { return A.on ? A.me() : S.me(); }
+  function today() { return A.on ? A.today() : S.day(); }
+  function clockNow() { return A.on ? A.now() : Date.now(); }
   /* The gym's own hours (Dec 2026): 7 AM to 10 PM daily. The day is in two parts, split at 3:30 PM: len is the booking length before it, len2 after.
      Prices are still samples. The owner can change everything in Admin. Raise v when these change, so older saved settings don't hide them. */
   var START = {
@@ -15,10 +18,10 @@
   var LATE = 15; // minutes after the start that someone can still book the time that's already running
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function saved() { var s = S.read('bookCfg', null); return s && s.v === START.v ? s : null; }
-  function cfg() { var c = copy(START), s = saved() || {}; Object.keys(s).forEach(function (k) { if (c[k] && typeof c[k] === 'object' && !Array.isArray(c[k])) Object.assign(c[k], s[k]); else c[k] = s[k]; }); return c; }
-  function setCfg(f) { if (!f) return S.write('bookCfg', null); var c = cfg(); f(c); S.write('bookCfg', c); }
-  function isSample() { return !saved(); }
-  function all() { return S.read('bookings', []); }
+  function cfg() { if (A.on) return copy(A.cfg() || START); var c = copy(START), s = saved() || {}; Object.keys(s).forEach(function (k) { if (c[k] && typeof c[k] === 'object' && !Array.isArray(c[k])) Object.assign(c[k], s[k]); else c[k] = s[k]; }); return c; }
+  function setCfg(f) { if (A.on) { var n = null; if (f) { n = cfg(); f(n); } return A.saveCfg(n); } if (!f) return S.write('bookCfg', null); var c = cfg(); f(c); S.write('bookCfg', c); }
+  function isSample() { return !A.on && !saved(); }
+  function all() { return A.on ? A.bookings() : S.read('bookings', []); }
   function save(a) { var old = S.day(Date.now() - 60 * 864e5); S.write('bookings', a.filter(function (b) { return b.d >= old; })); }
 
   /* ---- time ---- */
@@ -26,17 +29,17 @@
   function add(d, n) { var x = date(d); x.setDate(x.getDate() + n); return S.day(x); }
   function clock(at) { var h = Math.floor(at / 60) % 24, m = at % 60; return ((h + 11) % 12 + 1) + ':' + ('0' + m).slice(-2) + (h < 12 ? ' AM' : ' PM'); }
   function span(b) { var a = clock(b.at), z = clock(b.at + b.len); return (a.slice(-2) === z.slice(-2) ? a.slice(0, -3) : a) + ' to ' + z; }
-  function dayName(d) { var t = S.day(); return d === t ? 'Today' : d === add(t, 1) ? 'Tomorrow' : date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
-  function starts(b) { return date(b.d, b.at).getTime(); }
-  function ends(b) { return date(b.d, b.at + b.len).getTime(); }
+  function dayName(d) { var t = today(); return d === t ? 'Today' : d === add(t, 1) ? 'Tomorrow' : date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function starts(b) { return A.on ? A.real(b.d, b.at) : date(b.d, b.at).getTime(); }
+  function ends(b) { return A.on ? A.real(b.d, b.at + b.len) : date(b.d, b.at + b.len).getTime(); }
 
   /* ---- the calendar ---- */
   function isOpen(d) { var c = cfg(); return c.days.indexOf(date(d).getDay()) >= 0 && c.shut.indexOf(d) < 0; }
-  function days() { var c = cfg(), out = [], t = S.day(); for (var i = 0; i < c.ahead; i++) { var d = add(t, i), x = date(d); out.push({ d: d, open: isOpen(d), wd: i ? x.toLocaleDateString('en-US', { weekday: 'short' }) : 'Today', n: x.getDate(), mon: x.toLocaleDateString('en-US', { month: 'short' }) }); } return out; }
+  function days() { var c = cfg(), out = [], t = today(); for (var i = 0; i < c.ahead; i++) { var d = add(t, i), x = date(d); out.push({ d: d, open: isOpen(d), wd: i ? x.toLocaleDateString('en-US', { weekday: 'short' }) : 'Today', n: x.getDate(), mon: x.toLocaleDateString('en-US', { month: 'short' }) }); } return out; }
   function at(room, d) { return all().filter(function (b) { return b.room === room && b.d === d; }); }
   function hits(b, s, len) { return b.at < s + len && s < b.at + b.len; }
   function slots(room, d) {
-    var c = cfg(), r = c[room], out = [], bs = at(room, d), me = S.me();
+    var c = cfg(), r = c[room], out = [], bs = at(room, d), me = person();
     if (!r || !isOpen(d) || r.len < 5 || r.len2 < 5) return out;
     var cut = Math.max(c.open, Math.min(c.split, c.close));
     [[c.open, cut, r.len], [cut, c.close, r.len2]].forEach(function (part) { for (var s = part[0]; s + part[2] <= part[1]; s += part[2] + r.gap) one(s, part[2]); });
@@ -45,7 +48,7 @@
       // the busiest moment inside the slot counts, so changing the slot length later can't overfill a room
       var inside = bs.filter(function (b) { return hits(b, s, len); }), most = 0;
       inside.forEach(function (x) { var p = Math.max(x.at, s); most = Math.max(most, inside.filter(function (b) { return b.at <= p && p < b.at + b.len; }).length); });
-      out.push({ at: s, len: len, t: clock(s), left: Math.max(0, r.spots - most), spots: r.spots, past: date(d, s + Math.min(LATE, len)).getTime() <= Date.now(), mine: !!me && inside.some(function (b) { return b.m === me.id; }) });
+      out.push({ at: s, len: len, t: clock(s), left: Math.max(0, r.spots - most), spots: r.spots, past: starts({ d: d, at: s + Math.min(LATE, len) }) <= clockNow(), mine: !!me && inside.some(function (b) { return b.m === me.id; }) });
     }
   }
 
@@ -77,7 +80,7 @@
     return { ok: b };
   }
   /* a member gets their pass or token back if they cancel in time. Staff cancelling always gives it back. */
-  function inTime(b) { return starts(b) - Date.now() >= cfg().cancel * 6e4; }
+  function inTime(b) { return starts(b) - clockNow() >= cfg().cancel * 6e4; }
   function cancel(id, staff) {
     var b = all().filter(function (x) { return x.id === id; })[0], me = S.me(); if (!b) return null;
     if (!staff && (!me || b.m !== me.id || starts(b) <= Date.now())) return null;
@@ -86,9 +89,12 @@
     return { back: back, b: b };
   }
   function byTime(a, b) { return starts(a) - starts(b); }
-  function mine() { var m = S.me(); return m ? all().filter(function (b) { return b.m === m.id && ends(b) > Date.now(); }).sort(byTime) : []; }
+  function mine() { var m = person(); return m ? all().filter(function (b) { return b.m === m.id && ends(b) > clockNow(); }).sort(byTime) : []; }
   function onDay(d) { return all().filter(function (b) { return b.d === d; }).sort(byTime); }
   /* true from a few minutes before the booking until it ends: the times the door should let them in */
-  function doorOpen(b) { return Date.now() >= starts(b) - cfg()[b.room].early * 6e4 && Date.now() < ends(b); }
-  window.RS_B = { START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
+  function doorOpen(b) { if (A.on) return !!b.door; return Date.now() >= starts(b) - cfg()[b.room].early * 6e4 && Date.now() < ends(b); }
+  /* what the screens call: the answer comes back the same way with or without the server */
+  function reserve(room, d, s) { return A.on ? A.post('/book', { room: room, d: d, at: s }) : Promise.resolve(book(room, d, s)); }
+  function release(id, staff) { return A.on ? A.post(staff ? '/a/cancel' : '/cancel', { id: id }) : Promise.resolve(cancel(id, staff)); }
+  window.RS_B = { person: person, today: today, now: clockNow, reserve: reserve, release: release, START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
 })();

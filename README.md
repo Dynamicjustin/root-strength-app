@@ -78,3 +78,9 @@ Never change an `id` once it is live: saved avatars and workout logs use it.
 ### Progress avatar
 - `body.js` (`RS_BODY`) and `tools/src/Progress.dc.html`. Off until a member turns it on; check-ins are kept on the phone under `rootStrength.body.MEMBER`. The rules for what changes the shape are at the top of `body.js`. It never touches the Guardian, points or tiers.
 - A gym scale can hand over a reading with `window.dispatchEvent(new CustomEvent('rs-scale', { detail: { kg: 80.2, fat: 24.1, mus: 34.5 } }))`. It only counts when the signed-in member has turned the feature on.
+
+### Member accounts and bookings
+- `tools/members/worker.js` is the server (Cloudflare Worker `root-strength-members`, D1 database bound as `DB`, secret `OWNER_CODE` for making the owner account). It decides who is a member, who has a spot and who may use a door. `account.js` (`RS_A`) talks to it, and `booking.js` shows its answers.
+- Off for everybody until launch. Open the app once with `?server=1` to try it on one phone, `?server=0` to go back.
+- Manitoba has stayed on UTC-5 all year since Nov 2026. The server and app use that number, not the phone's time zone.
+- `came` on a booking must be set when a door opens for it. The sauna stays shut to the next person until whoever came is out.

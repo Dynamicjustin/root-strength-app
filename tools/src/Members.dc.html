@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Members</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mb-f:focus{border-color:#FF5A36;outline:none;box-shadow:0 0 0 3px rgba(255,90,54,0.3)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column; padding-bottom: 28px">
+<header style="padding: 48px 16px 14px; display: flex; align-items: center; gap: 12px"><a href="Account.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; border: 1px solid #2A2C33; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Members</h1></header>
+<div style="padding: 0 16px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ msg }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #16171B; border: 1px solid #3A3C44; font-size: 14px; line-height: 1.45">{{ msg }}</p></sc-if>
+<sc-for list="{{ late }}" as="l"><section role="alert" style="padding: 16px; border-radius: 18px; background: #2A0F0A; border: 2px solid #FF5A36; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 23px">Check the sauna</h2><p style="margin: 0; font-size: 14px; line-height: 1.5">{{ l.t }}</p><button type="button" onClick="{{ l.go }}" style="min-height: 48px; border-radius: 24px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; padding: 0 14px">I checked. It's empty</button></section></sc-for>
+<a href="Bookings.dc.html" style="min-height: 58px; box-sizing: border-box; border-radius: 18px; border: 1px solid #24405C; background: linear-gradient(120deg, #0B2338, #0C1118); color: #8ED2FF; font: 700 15px/1.35 Inter, system-ui, sans-serif; padding: 10px 16px; text-decoration: none">Bookings<span style="display: block; font-weight: 500; font-size: 13px; color: #C4D8E8">{{ sum }}</span></a>
+<h2 style="margin: 4px 0 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px">Waiting for you</h2>
+<sc-if value="{{ noNew }}"><p style="margin: 0; padding: 18px 16px; border-radius: 16px; border: 1px dashed #3A3C44; text-align: center; font-size: 14px; color: #C4C8D0">No one is waiting.</p></sc-if>
+<sc-for list="{{ news }}" as="m"><section style="padding: 16px; border-radius: 18px; background: #14110A; border: 1px solid #6B4E1C; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1">{{ m.name }}</span><span style="font-size: 13px; color: #FFE2A0; overflow-wrap: anywhere">{{ m.sub }}</span></div>
+<sc-for list="{{ m.ticks }}" as="t"><button type="button" role="checkbox" aria-checked="{{ t.on }}" onClick="{{ t.go }}" style="min-height: 48px; border-radius: 14px; border: 1px solid {{ t.bd }}; background: {{ t.bg }}; color: #F2F3F5; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 7px; border: 2px solid {{ t.bd }}; color: #3DDC84; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ t.x }}</span>{{ t.n }}</button></sc-for>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Fob or card number (you can add it later)<input class="mb-f" type="text" autocomplete="off" value="{{ m.fob }}" onChange="{{ m.setFob }}" style="height: 52px; box-sizing: border-box; width: 100%; padding: 0 16px; border-radius: 14px; border: 1px solid #2A2C33; background: #121317; color: #F2F3F5; font: 16px Inter, system-ui, sans-serif"></label>
+<button type="button" onClick="{{ m.approve }}" style="min-height: 54px; border: 0; border-radius: 27px; background: linear-gradient(180deg, #FF4430, #C8140A); color: #FFFFFF; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; opacity: {{ m.op }}">Approve</button><button type="button" onClick="{{ m.remove }}" style="min-height: 44px; border-radius: 22px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 13px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 10px">Turn away and delete</button></section></sc-for>
+<h2 style="margin: 4px 0 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px">Members ({{ count }})</h2>
+<sc-for list="{{ list }}" as="m"><section style="border-radius: 18px; background: #121317; border: 1px solid {{ m.bd }}; display: flex; flex-direction: column"><button type="button" onClick="{{ m.open }}" aria-expanded="{{ m.on }}" style="min-height: 62px; border: 0; background: transparent; color: #F2F3F5; text-align: left; cursor: pointer; padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; font-family: Inter, system-ui, sans-serif"><span style="font-weight: 700; font-size: 16px">{{ m.name }}</span><span style="font-size: 13px; color: {{ m.sc }}">{{ m.sub }}</span></button>
+<sc-if value="{{ m.show }}"><div style="padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; line-height: 1.6; color: #A3A8B3; overflow-wrap: anywhere">{{ m.more }}</span><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ m.acts }}" as="a"><button type="button" onClick="{{ a.go }}" style="min-height: 44px; border-radius: 22px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5; font: 700 13px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 10px">{{ a.n }}</button></sc-for></div></div></sc-if></section></sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { home: null, msg: '', tick: {}, fob: {}, open: '' }; }
+  componentDidMount() { const A = window.RS_A, m = A.on && A.me(); if (!m || m.role !== 'owner') return window.location.replace('#Account'); this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); this.load(); A.sync(); this.t = setInterval(() => { this.load(); A.sync(); }, 15000); }
+  componentWillUnmount() { clearInterval(this.t); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
+  load() { return window.RS_A.call('/a/home').then(j => { if (j.members) this.setState({ home: j }); else if (j.err) this.setState({ msg: j.err }); }); }
+  send(path, body, done) { window.RS_A.post(path, body).then(r => { this.setState({ msg: r.err || (typeof done === 'function' ? done(r) : done) }); this.load(); }); }
+  renderVals() {
+    const S = window.RS_S, A = window.RS_A, B = window.RS_B, s = this.state, all = (s.home && s.home.members) || [], day = t => t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '', n = B.onDay(B.today()).length, plan = m => m.plan === 'month' ? 'Monthly' : 'Pay as you go';
+    const remove = (m, name) => { this.box = S.ask('Delete ' + name + '\'s account? Their name, email and future bookings are erased. This can\'t be undone.', 'Delete', () => this.send('/a/member', { id: m.id, status: 'gone' }, name + ' was deleted.'), 'Keep'); };
+    const members = all.filter(m => m.status !== 'new');
+    return {
+      msg: s.msg, sum: (n || 'None') + ' today · hours, spots and prices', noNew: !!s.home && members.length === all.length, count: members.length,
+      late: ((s.home && s.home.late) || []).map(l => ({ t: l.who + '\'s sauna time ended at ' + new Date(l.z).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ' and they haven\'t tapped "I\'m out". Make sure they\'re okay.', go: () => { this.box = S.ask('Did you check the sauna, and is it empty? The next person can go in as soon as you say yes.', 'Yes, it\'s empty', () => this.send('/a/clear', { id: l.id }, 'The sauna is open for the next person.'), 'Not yet'); } })),
+      news: all.filter(m => m.status === 'new').map(m => { const t = s.tick[m.id] || {}, name = m.first + ' ' + m.last, ready = t.waiver && t.idok && t.deposit; return {
+        name, sub: plan(m) + ' · ' + m.email + ' · joined ' + day(m.made), fob: s.fob[m.id] || '', setFob: (e) => this.setState({ fob: { ...s.fob, [m.id]: e.target.value } }), op: ready ? 1 : 0.5,
+        ticks: [['waiver', 'Waiver signed'], ['idok', 'ID checked'], ['deposit', '$50 deposit paid']].map(([k, n]) => ({ n, on: String(!!t[k]), x: t[k] ? '✓' : '', bd: t[k] ? '#1F9D55' : '#6B4E1C', bg: t[k] ? '#0F2418' : '#0D0B07', go: () => this.setState({ tick: { ...s.tick, [m.id]: { ...t, [k]: !t[k] } } }) })),
+        approve: () => ready ? this.send('/a/approve', { id: m.id, waiver: true, idok: true, deposit: true, fob: s.fob[m.id] || '' }, name + ' is approved and can book now.') : this.setState({ msg: 'Tick all three for ' + m.first + ' first.' }), remove: () => remove(m, name) }; }),
+      list: members.map(m => { const name = m.first + ' ' + m.last, on = s.open === m.id, own = m.role === 'owner', hold = m.status === 'hold', act = (n, go) => ({ n, go }); return {
+        name, on: String(on), show: on, open: () => this.setState({ open: on ? '' : m.id }), bd: hold ? '#6A2418' : '#2A2C33', sc: hold ? '#FF8A5C' : '#C4C8D0', sub: own ? 'Owner' : hold ? 'Access paused' : plan(m) + (m.fob ? ' · fob ' + m.fob : ' · no fob yet'),
+        more: m.email + (own ? '' : ' · ' + m.tokens + ' sauna tokens · ' + m.passes + ' gym visits · member since ' + day(m.since)),
+        acts: own ? [] : [act('+1 sauna token', () => this.send('/a/member', { id: m.id, tokens: 1 }, 'Gave ' + m.first + ' a sauna token.')), act('+1 gym visit', () => this.send('/a/member', { id: m.id, passes: 1 }, 'Gave ' + m.first + ' a gym visit.')),
+          act(m.plan === 'month' ? 'Switch to pay as you go' : 'Switch to monthly', () => this.send('/a/member', { id: m.id, plan: m.plan === 'month' ? 'payg' : 'month' }, m.first + '\'s plan was changed.')), act('New password code', () => this.send('/a/code', { id: m.id }, r => 'Code for ' + m.first + ': ' + r.code.slice(0, 4) + ' ' + r.code.slice(4) + '. It works once, for 24 hours. Only give it to them.')),
+          act(hold ? 'Give access back' : 'Pause access', () => this.send('/a/member', { id: m.id, status: hold ? 'ok' : 'hold' }, hold ? m.first + ' can book again.' : m.first + ' can\'t book or use their bookings now.')), act('Delete', () => remove(m, name))] }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/* Root Strength accounts: talks to the members server (tools/members/worker.js).
+   Off until the server is ready for everybody. Opening the app once with ?server=1 turns it on for that phone only, ?server=0 turns it off.
+   The password never leaves the phone: it is stretched here (PBKDF2, 600,000 rounds) and only the result is sent. */
+(function () {
+  'use strict';
+  var API = window.RS_MEMBERS || 'https://root-strength-members.dynamicjustin.workers.dev', S = window.RS_S, q = /[?&]server=([01])/.exec(location.search);
+  if (q) S.write('serverTest', q[1] === '1' ? 1 : null);
+  var on = !!S.read('serverTest', null), data = S.read('acctData', null), staff = null, skew = data ? data.skew || 0 : 0, busy = null, state = '';
+  function token() { return S.read('acct', null); }
+  function ping() { try { window.dispatchEvent(new Event('rs-account')); } catch (e) {} }
+  function call(path, body) {
+    var h = { 'Content-Type': 'application/json' }, t = token(); if (t) h.Authorization = 'Bearer ' + t;
+    return fetch(API + path, { method: body === undefined ? 'GET' : 'POST', headers: h, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) { j.status = r.status; if (r.status === 401 && t) forget(); return j; });
+    }).catch(function () { return { err: 'No answer. Check your internet and try again.', offline: true }; }).then(function (j) { if (j.error) j.err = j.error; return j; });
+  }
+  function forget() { S.write('acct', null); S.write('acctData', null); data = null; staff = null; ping(); }
+  function sync() {
+    if (!on || !token()) return Promise.resolve(null); if (busy) return busy;
+    busy = call('/me').then(function (j) {
+      state = j.offline ? 'offline' : ''; if (!j.me) return null; skew = j.now - Date.now(); j.skew = skew; data = j; S.write('acctData', j);
+      return j.me.role === 'owner' ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
+    }).then(function () { busy = null; ping(); return data; }); return busy;
+  }
+  /* every change asks the server, then looks again, so the screen always shows what the server says */
+  function post(path, body) { return call(path, body).then(function (j) { busy = null; return sync().then(function () { return j; }); }); }
+  function hex(b) { return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function stretch(email, pass) {
+    var e = new TextEncoder();
+    return crypto.subtle.importKey('raw', e.encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']).then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('root-strength|' + email.trim().toLowerCase()), iterations: 600000 }, k, 256); }).then(hex);
+  }
+  function enter(path, f) { return stretch(f.email, f.pass).then(function (k) { var b = { email: f.email, key: k }; ['first', 'last', 'plan', 'owner', 'code'].forEach(function (x) { if (f[x]) b[x] = f[x]; }); return call(path, b); }).then(function (j) { if (!j.token) return j; S.write('acct', j.token); return sync().then(function () { return j; }); }); }
+  /* the member in the shape the booking screens use */
+  function me() { var m = data && data.me; return m ? { id: m.id, first: m.first, last: m.last, email: m.email, role: m.role, status: m.status, plan: m.plan, monthly: m.plan === 'month', passes: m.passes, tokens: m.tokens, hold: m.status === 'hold', since: m.since } : null; }
+  /* the owner's phone sees everybody. Everyone else sees their own, plus which times are taken with no names. */
+  function bookings() {
+    if (!data) return []; if (staff && data.me.role === 'owner') return staff.map(function (b) { var x = data.mine.filter(function (y) { return y.id === b.id; })[0]; return x ? Object.assign({}, b, x) : b; });
+    return data.mine.concat(data.busy.map(function (b, i) { return { id: 'x' + i, m: null, room: b.room, d: b.d, at: b.at, len: b.len }; }));
+  }
+  function now() { return Date.now() + skew; }
+  function real(d, at) { return Date.parse(d + 'T00:00:00Z') + at * 6e4 + ((data && data.behind) || 18e6); }
+  function today() { return new Date(now() - ((data && data.behind) || 18e6)).toISOString().slice(0, 10); }
+  window.RS_A = { on: on, token: token, sync: sync, post: post, call: call, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
+    cfg: function () { return data && data.cfg; }, saveCfg: function (c) { if (data && c) data.cfg = c; return post('/a/cfg', { cfg: c }); },
+    join: function (f) { return enter('/join', f); }, signIn: function (f) { return enter('/in', f); }, reset: function (f) { return enter('/reset', f); }, signOut: function () { return call('/exit', {}).then(forget); } };
+  if (on) { sync(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sync(); }); }
+})();
