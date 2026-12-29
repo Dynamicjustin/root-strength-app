@@ -188,7 +188,7 @@ class Component extends DCLogic {
     this.emberCv = (el) => { this.em.cv = el; };
     this.flameCv = (el) => { this.em.fcv = el; };
     this.leafCv = (el) => { this.em.lcv = el; };
-    this.brandBox = (el) => { if (el) window.RS_BRAND.fill(el); }; this.brandUp = () => this.forceUpdate();
+    this.brandBox = (el) => { if (el) window.RS_BRAND.fill(el, undefined, true); }; this.brandUp = () => this.forceUpdate();
     this.ice = null; this.iceAt = 0; this.iceCv = (el) => { if (!el || (this.ice && this.ice.el === el) || !window.RS_FROST) return; if (this.ice) this.ice.run(); this.ice = { el: el, run: window.RS_FROST.ring(el, this.iceAt) }; };
     this.state = { fire: false };
     this.frame = this.frame.bind(this);
