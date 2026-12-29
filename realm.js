@@ -451,6 +451,45 @@
   /* a still picture of any Guardian in its gear, for lists and thumbnails */
   function still(cv, g, load, i, max) { var f = Figure(cv, { quiet: true, max: max || 420 }); return f.set(key(g, i || 0), load || {}).then(function () { return f; }, function () { return f; }); }
 
+  /* ---------- the moving Guardian ----------
+     It lives in its own frame (guardians3/index.html). hall() hands it the species, the form and the gear each time they change.
+     o.bare hides the pose buttons, o.pose is the first pose. The frame fades in over whatever picture sits behind it. */
+  var ART = { ash: 0, maple: 1, birch: 2, cedar: 3, oak: 4, poplar: 5, spruce: 6, willow: 7 };
+  function worn(L) { var w = {}; Object.keys(L || {}).forEach(function (k) { var n = ART[String(L[k] || '').split('_')[0]]; if (n != null) w[k] = n; }); return w; }
+  function hall(el, who, o) {
+    o = o || {}; var load = {}, ready = false, dead = false, t = 0, me;
+    function send(x) { if (!ready || dead || !el.contentWindow) return; var g = who(); if (!g) return; el.contentWindow.postMessage(Object.assign({ rsg: 1, sp: ART[SP[g.sp].k], lev: g.form, worn: worn(load), keep: 1 }, x), window.location.origin); }
+    function hear(e) { if (e.origin !== window.location.origin || e.source !== el.contentWindow || !e.data || e.data.rsg !== 2) return; if (e.data.ready) { ready = true; send(); } if (e.data.live) { el.style.opacity = 1; o.live && o.live(); } if (e.data.h && !o.fixed) el.style.height = Math.round(e.data.h) + 'px'; }
+    window.addEventListener('message', hear); var g = who();
+    el.style.opacity = 0; el.style.transition = 'opacity .6s'; el.src = 'guardians3/index.html?app=1' + (o.bare ? '&bare=1' : '') + '&pose=' + (o.pose || 0) + '&sp=' + (g ? ART[SP[g.sp].k] : 0) + '&lev=' + (g ? g.form : 0);
+    me = { busy: false, set: function (k, L) { load = Object.assign({}, L); send(); return Promise.resolve(); },
+      wear: function (id, q) { var it = BY[id]; load = Object.assign({}, load); load[it.slot] = id; send(); return new Promise(function (ok) { t = setTimeout(function () { q && q.hit && q.hit(); ok(); }, q && q.fast ? 260 : 420); }); },
+      take: function (k) { load = Object.assign({}, load); delete load[k]; send(); return Promise.resolve(); }, power: function () { send({ power: 1 }); },
+      kill: function () { dead = true; clearTimeout(t); window.removeEventListener('message', hear); try { el.src = 'about:blank'; } catch (e) {} } };
+    return me;
+  }
+  /* shot(): a picture of any Guardian in the exact gear it wears. Gives the plain picture straight away, and once the real one is taken the
+     window hears 'rs-shot' and the screen draws again. One hidden frame takes them one at a time and goes away when it is done. */
+  var SHOTS = {}, line = [], box = null, now = null, gone = 0, STORE = 'rs-shots-1';
+  function shotKey(g, L) { var w = worn(L); if (g.form === 3) { delete w.crown; delete w.cloak; } return ART[SP[g.sp].k] + '.' + g.form + '.' + Object.keys(w).sort().map(function (k) { return k + w[k]; }).join('.'); }
+  function shot(g, L, face) {
+    var k = shotKey(g, L), plain = G.img(g.sp, g.form, face ? 'face' : 'front'), s = SHOTS[k]; if (/\.$/.test(k)) return plain;
+    if (s) return s.body ? (face ? s.face : s.body) : plain;
+    SHOTS[k] = {}; var job = { id: k, sp: ART[SP[g.sp].k], lev: g.form, worn: worn(L) };
+    kept(k).then(function (h) { if (h) done(k, h[0], h[1]); else { line.push(job); setTimeout(nextShot, 900); } }); return plain;
+  }
+  function done(k, b, f) { SHOTS[k] = { body: URL.createObjectURL(b), face: URL.createObjectURL(f) }; try { window.dispatchEvent(new Event('rs-shot')); } catch (e) {} }
+  function kept(k) { if (!window.caches) return Promise.resolve(null); return caches.open(STORE).then(function (c) { return Promise.all(['b', 'f'].map(function (q) { return c.match('shot/' + q + k).then(function (r) { return r && r.blob(); }); })); }).then(function (a) { return a[0] && a[1] ? a : null; }, function () { return null; }); }
+  function keepShot(k, b, f) { if (window.caches) caches.open(STORE).then(function (c) { c.put('shot/b' + k, new Response(b)); c.put('shot/f' + k, new Response(f)); }).catch(function () {}); }
+  function nextShot() {
+    if (now || !line.length) return; clearTimeout(gone); now = line.shift();
+    if (box) return ask();
+    box = document.createElement('iframe'); box.setAttribute('aria-hidden', 'true'); box.tabIndex = -1; box.style.cssText = 'position:fixed;left:-2000px;top:0;width:474px;height:500px;border:0;pointer-events:none'; box.src = 'guardians3/index.html?app=1&bare=1&sp=' + now.sp + '&lev=' + now.lev; document.body.appendChild(box); now.t = setTimeout(giveUp, 40000);
+  }
+  function ask() { clearTimeout(now.t); now.t = setTimeout(giveUp, 30000); box.contentWindow.postMessage({ rsg: 1, snap: now.id, sp: now.sp, lev: now.lev, worn: now.worn }, window.location.origin); }
+  function giveUp() { now = null; if (box) box.remove(); box = null; nextShot(); }
+  window.addEventListener('message', function (e) { if (!box || e.origin !== window.location.origin || e.source !== box.contentWindow || !e.data || e.data.rsg !== 2) return; if (e.data.live && now) ask(); if (e.data.snap && now && e.data.snap === now.id) { clearTimeout(now.t); if (e.data.body && e.data.face) { keepShot(now.id, e.data.body, e.data.face); done(now.id, e.data.body, e.data.face); } now = null; if (line.length) nextShot(); else gone = setTimeout(function () { if (!now && box) { box.remove(); box = null; } }, 6000); } });
+
   /* floating embers over a picture; stops by itself when off screen */
   function sparks(cv) {
     if (!cv || cv.__sp) return; cv.__sp = 1; if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -461,6 +500,6 @@
     if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis && !raf) { last = 0; raf = requestAnimationFrame(frame); } }).observe(cv);
   }
   window.RS_R = { sparks: sparks, PATHS: PATHS, PI: PI, ACTS: ACTS, DEF: DEF, cfg: cfg, setCfg: setCfg, SLOTS: SLOTS, GEAR: GEAR, get: function (id) { return BY[id]; }, RARE: RARE, price: price, of: of, mine: mine, edit: edit, total: total, level: level, levelOf: levelOf, cum: cum, award: award, rollup: rollup, workout: workout, selfLog: selfLog, sync: sync,
-    attrs: attrs, power: power, bonus: bonus, sets: sets, owns: owns, canBuy: canBuy, buy: buy, equip: equip, remove: remove, BADGES: BADGES, badges: badges, wk: wk, Figure: Figure, still: still, key: key, embers: function () { var m = S.me(); return m ? (of(m), S.me().embers || 0) : 0; } };
+    attrs: attrs, power: power, bonus: bonus, sets: sets, owns: owns, canBuy: canBuy, buy: buy, equip: equip, remove: remove, BADGES: BADGES, badges: badges, wk: wk, Figure: Figure, hall: hall, shot: shot, still: still, key: key, embers: function () { var m = S.me(); return m ? (of(m), S.me().embers || 0) : 0; } };
   if (S.me()) { of(S.me()); sync(); rollup(); badges(); S.keep(); }
 })();

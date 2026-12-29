@@ -93,9 +93,9 @@ a{color:#FF8A5C}
 </a>
 </section>
 <section aria-label="Who levels up with me" style="padding: 18px 20px 0">
-<a href="{{ gHref }}" style="text-decoration: none; color: #F2F3F5; background: radial-gradient(ellipse 60% 120% at 0% 50%, {{ gGlow }}, rgba(0,0,0,0) 70%), #121317; border: 1px solid {{ gRing }}; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 14px">
-<dc-import name="GuardianBadge" size="{{ 64 }}" hint-size="64px,64px"></dc-import>
-<div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: {{ gCol }}">{{ gKick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1">{{ gName }}</span>
+<a href="{{ gHref }}" style="text-decoration: none; color: #F2F3F5; background: radial-gradient(ellipse 60% 120% at 0% 50%, {{ gGlow }}, rgba(0,0,0,0) 70%), #121317; border: 1px solid {{ gRing }}; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden">
+<sc-if value="{{ gPic }}"><span style="position: relative; width: 104px; height: 128px; margin: -12px 0 -12px -14px; flex-shrink: 0; overflow: hidden"><img src="{{ gPic }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%"><span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, #121317)"></span></span></sc-if><sc-if value="{{ gNoPic }}"><dc-import name="GuardianBadge" size="{{ 64 }}" hint-size="64px,64px"></dc-import></sc-if>
+<div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0"><span style="font-size: 11.500px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; color: {{ gCol }}">{{ gKick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1">{{ gName }}</span>
 <span style="height: 6px; border-radius: 3px; background: #24262C; overflow: hidden; margin-top: 4px"><span style="display: block; height: 100%; width: {{ gPct }}; background: {{ gCol }}; border-radius: 3px"></span></span>
 <span style="font-size: 12px; color: #C4C8D0">{{ gNext }}</span></div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A8B3" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"></path></svg>
@@ -192,6 +192,7 @@ class Component extends DCLogic {
     this.frame = this.frame.bind(this);
   }
   componentDidMount() {
+    this.shotIn = () => this.forceUpdate(); window.addEventListener('rs-shot', this.shotIn);
     if (window.RS_A) window.RS_A.lock();
     if (window.RS_APP && rsMe().sample) { window.location.hash = 'Welcome'; return; }
     const mm = window.RS_S && window.RS_S.me();
@@ -200,7 +201,7 @@ class Component extends DCLogic {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.em.still = true; this.em.to = setTimeout(() => this.drawLeaves(0, 16), 400); return; }
     this.em.raf = requestAnimationFrame(this.frame);
   }
-  componentWillUnmount() { clearTimeout(this.held); if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
+  componentWillUnmount() { window.removeEventListener('rs-shot', this.shotIn); clearTimeout(this.held); if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
   frame(ts) {
     const e = this.em; if (e.dead) return;
     const dt = e.last ? Math.min(50, ts - e.last) : 16; e.last = ts; e.T += dt;
@@ -336,7 +337,7 @@ class Component extends DCLogic {
       ['Sasha L.', 1985]
     ];
     return {
-      ...gv, letGo: () => clearTimeout(this.held), hold: () => { clearTimeout(this.held); this.held = setTimeout(() => window.RS_A && window.RS_A.knock(), 2000); }, gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
+      ...gv, gPic: gg && !isAv ? (window.RS_R && M ? window.RS_R.shot(gg, window.RS_R.of(M).load || {}) : GG.img(gg.sp, gg.form, 'front')) : '', gNoPic: !gg || isAv, letGo: () => clearTimeout(this.held), hold: () => { clearTimeout(this.held); this.held = setTimeout(() => window.RS_A && window.RS_A.knock(), 2000); }, gHref: isAv ? 'Stats.dc.html' : 'Guardian.dc.html',
       sub: I ? 'Tier ' + I.t.r + ' ' + I.t.name + ' · ' + I.t.word + (M && M.workouts ? ' · ' + M.workouts + ' workout' + (M.workouts > 1 ? 's' : '') : '') : '', pts: I ? I.pts.toLocaleString('en-US') : '0', ptsPct: Math.floor(share * 100) + '%', iceCv: this.iceCv, coinSrc: crown ? CROWN : I ? I.t.src : '', coinCol: crown ? '#F5C451' : I ? I.t.c : '#F2F3F5', coinGlow: (crown ? '#F5C451' : I ? I.t.c : '#1C8CFF') + '4D', coinName: crown ? 'Boreal Crown' : I ? I.t.name + ' coin' : '', coinWord: crown ? 'All 8 prestiges complete' : I ? 'Tier ' + I.t.r + ' · ' + I.t.word : '',
       hasNext: !!I && !crown, nextSrc: I ? S.TIERS[(I.ti + 1) % 8].src : '', leftNum: crown ? 'Legend.' : I ? I.left.toLocaleString('en-US') : '', leftText: crown ? 'You earned every coin.' : I ? (I.left === 1 ? 'point to ' : 'points to ') + I.next : '',
       tierLabel: I ? I.pts.toLocaleString('en-US') + ' points. ' + (crown ? 'Boreal Crown earned.' : 'Current coin: ' + I.t.name + ', tier ' + I.t.r + '. ' + I.left.toLocaleString('en-US') + (I.left === 1 ? ' point to ' : ' points to ') + I.next + '.') + ' Open Rewards' : 'Open Rewards',

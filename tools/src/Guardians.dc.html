@@ -38,7 +38,7 @@ body{margin:0}
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #A3A8B3">Four forms, one journey. Shown here as {{ spPlural }}; tap a species below to see its story.</p>
 <sc-for list="{{ chapters }}" as="ch" hint-placeholder-count="4">
 <div class="{{ inCls }}" style="display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: radial-gradient(ellipse 50% 90% at 0% 50%, {{ ch.glow }}, rgba(0,0,0,0) 70%), #121317; border: 1px solid {{ ch.border }}">
-<img src="{{ ch.src }}" alt="{{ ch.alt }}" style="width: 78px; height: 104px; object-fit: cover; object-position: 50% 18%; border-radius: 12px; flex-shrink: 0">
+<img src="{{ ch.src }}" alt="{{ ch.alt }}" style="width: 104px; height: 132px; object-fit: cover; object-position: 46% 45%; border-radius: 12px; flex-shrink: 0">
 <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: {{ ch.c }}">{{ ch.kick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 21px; line-height: 1">{{ ch.t }}</span><span style="font-size: 13px; line-height: 1.4; color: #C4C8D0">{{ ch.d }}</span></span>
 </div>
 </sc-for>
@@ -50,7 +50,7 @@ body{margin:0}
 <div role="radiogroup" aria-label="Tree species" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{ species }}" as="s" hint-placeholder-count="8">
 <button type="button" role="radio" aria-checked="{{ s.on }}" aria-label="{{ s.label }}" onClick="{{ s.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 8px; border-radius: 14px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: #F2F3F5; cursor: pointer; box-shadow: {{ s.shadow }}">
-<img src="{{ s.src }}" alt="" style="width: 100%; height: 70px; object-fit: cover; object-position: 50% 12%; border-radius: 10px">
+<img src="{{ s.src }}" alt="" style="width: 100%; height: 70px; object-fit: cover; object-position: 50% 45%; border-radius: 10px">
 <span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; line-height: 1">{{ s.name }}</span>
 <span style="font-size: 10px; font-weight: 700; color: {{ s.c }}; text-transform: uppercase">{{ s.trait }}</span>
 </button>
@@ -58,7 +58,7 @@ body{margin:0}
 </div>
 <div ref="{{ detailEl }}" class="{{ inCls }}" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid {{ ringSoft }}; background: radial-gradient(ellipse 60% 80% at 20% 30%, {{ glowSoft }}, rgba(0,0,0,0) 70%), #121317">
 <div style="display: flex; align-items: center; gap: 12px">
-<img src="{{ dSrc }}" alt="" style="width: 70px; height: 92px; object-fit: cover; object-position: 50% 15%; border-radius: 12px; flex-shrink: 0">
+<img src="{{ dSrc }}" alt="" style="width: 92px; height: 116px; object-fit: cover; object-position: 46% 45%; border-radius: 12px; flex-shrink: 0">
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">{{ dName }}</span><span style="font-size: 13px; color: #C4C8D0">{{ dTitle }}</span><span style="align-self: flex-start; margin-top: 4px; padding: 2px 10px; border-radius: 12px; background: {{ ring }}; color: #0B0B0D; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase">{{ dTrait }}</span></span>
 </div>
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D4D8DF"><b style="color: {{ ring }}">+{{ bonusPct }} points</b> on {{ dOn }}.</p>
@@ -87,7 +87,7 @@ body{margin:0}
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{ lineup }}" as="lu" hint-placeholder-count="8">
 <button type="button" onClick="{{ lu.pick }}" aria-label="{{ lu.label }}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 8px; border-radius: 14px; border: 1px solid #23252B; background: radial-gradient(ellipse 70% 50% at 50% 55%, {{ lu.glow }}, rgba(0,0,0,0) 75%), #0B0C0F; color: #F2F3F5; cursor: pointer">
-<img src="{{ lu.src }}" alt="" loading="lazy" style="width: 100%; height: 108px; object-fit: cover; object-position: 50% 15%; border-radius: 10px">
+<img src="{{ lu.src }}" alt="" loading="lazy" style="width: 100%; height: 132px; object-fit: cover; object-position: 46% 45%; border-radius: 10px">
 <span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 15px; line-height: 1">{{ lu.name }}</span>
 <span style="font-size: 9px; font-weight: 700; color: {{ lu.c }}; text-transform: uppercase">{{ lu.trait }}</span>
 </button>
@@ -114,7 +114,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     const G = window.RS_G, mine = G && G.load();
-    this.state = { sp: mine ? mine.sp : 0, st: 0, anim: 0 };
+    this.state = { sp: mine ? mine.sp : 0, st: 3, anim: 0 };
     this.banCv = (el) => { if (!el || el.__glow || !window.RS_G) return; el.__glow = true; this.stopBan = window.RS_G.legendGlow(el); };
     this.detailEl = (el) => { this.detail = el; };
   }
@@ -142,7 +142,7 @@ class Component extends DCLogic {
         c: i === 3 ? '#F5C451' : sp.c, glow: (i === 3 ? '#F5C451' : sp.c) + Math.round(G.AURA[i] * 60).toString(16).padStart(2, '0'), border: i === 3 ? 'rgba(245,196,81,0.55)' : '#23252B' })),
       species: G.SPECIES.map((x, i) => {
         const on = i === s.sp;
-        return { name: x.n, trait: x.tr, c: x.c, src: G.img(i, 0, 'front'), on: on ? 'true' : 'false', label: x.n + ', ' + x.tr,
+        return { name: x.n, trait: x.tr, c: x.c, src: G.img(i, 0, 'face'), on: on ? 'true' : 'false', label: x.n + ', ' + x.tr,
           border: on ? x.c : '#23252B', bg: on ? x.c + '22' : '#0E0F12', shadow: on ? '0 0 16px ' + x.c + '55' : 'none', pick: () => this.pick(i, true) };
       }),
       dSrc: G.img(s.sp, s.st, 'front'), dName: sp.n, dTitle: sp.t + ' · The ' + sp.tr + ' ' + G.STAGE_NAMES[s.st], dTrait: sp.tr, dOn: sp.on,

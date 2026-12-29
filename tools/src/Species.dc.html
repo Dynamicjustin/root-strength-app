@@ -35,9 +35,10 @@ body{margin:0}
 <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C4C8D0">Deep in the Boreal Forest, a Guardian is waiting to grow with you. Pick its species: each one has a trait, and you earn bonus points for the training that matches it.</p>
 <a href="Guardians.dc.html" style="align-self: flex-start; min-height: 40px; display: flex; align-items: center; color: #F5C451; font-weight: 800; font-size: 14px; text-decoration: none">How Guardians work ›</a>
 </div>
-<section aria-label="{{ prevLabel }}" style="position: relative; height: 330px; border-radius: 22px; border: 1px solid {{ ringSoft }}; background: radial-gradient(ellipse 60% 55% at 50% 60%, {{ glowSoft }}, rgba(0,0,0,0) 75%), radial-gradient(ellipse 120% 80% at 50% 100%, #0F1A12, #06070A 70%); overflow: hidden; flex-shrink: 0">
-<img class="{{ inCls }}" src="{{ prevSrc }}" alt="" style="position: absolute; left: 12%; top: 3%; width: 76%; height: 94%; object-fit: contain; -webkit-mask-image: radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%); mask-image: radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)">
+<section aria-label="{{ prevLabel }}" style="position: relative; height: 372px; border-radius: 22px; border: 1px solid {{ ringSoft }}; background: radial-gradient(ellipse 60% 55% at 50% 60%, {{ glowSoft }}, rgba(0,0,0,0) 75%), radial-gradient(ellipse 120% 80% at 50% 100%, #0F1A12, #06070A 70%); overflow: hidden; flex-shrink: 0">
+<img class="{{ inCls }}" src="{{ prevSrc }}" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 34%">
 <canvas ref="{{ auraCv }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen"></canvas>
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 66%, rgba(6,7,10,.92))"></span>
 <div style="position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px">
 <span style="display: flex; flex-direction: column"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1; text-shadow: 0 2px 10px #000">{{ spName }}</span><span style="font-size: 13px; color: #E6E8EC; text-shadow: 0 1px 6px #000">{{ spTitle }}</span></span>
 <span style="padding: 4px 12px; border-radius: 14px; background: {{ ring }}; color: #0B0B0D; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase">{{ spTrait }}</span>
@@ -47,7 +48,7 @@ body{margin:0}
 <div role="radiogroup" aria-label="Tree species" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{ list }}" as="s" hint-placeholder-count="8">
 <button type="button" role="radio" aria-checked="{{ s.on }}" aria-label="{{ s.label }}" onClick="{{ s.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 8px; border-radius: 14px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: #F2F3F5; cursor: pointer; box-shadow: {{ s.shadow }}">
-<img src="{{ s.src }}" alt="" style="width: 100%; height: 70px; object-fit: cover; object-position: 50% 12%; border-radius: 10px">
+<img src="{{ s.src }}" alt="" style="width: 100%; height: 70px; object-fit: cover; object-position: 50% 45%; border-radius: 10px">
 <span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; line-height: 1">{{ s.name }}</span>
 <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: {{ s.c }}; text-transform: uppercase">{{ s.trait }}</span>
 </button>
@@ -86,7 +87,7 @@ class Component extends DCLogic {
       spName: sp.n, spTitle: sp.t + ' · The ' + sp.tr + ' Seedling', spTrait: sp.tr, spOn: sp.on, bonusPct: Math.round(G.BONUS * 100) + '%',
       list: G.SPECIES.map((x, i) => {
         const on = i === s.sp;
-        return { name: x.n, trait: x.tr, c: x.c, src: G.img(i, 0, 'front'), on: on ? 'true' : 'false', label: x.n + ', ' + x.tr,
+        return { name: x.n, trait: x.tr, c: x.c, src: G.img(i, 0, 'face'), on: on ? 'true' : 'false', label: x.n + ', ' + x.tr,
           border: on ? x.c : '#23252B', bg: on ? x.c + '22' : '#0E0F12', shadow: on ? '0 0 16px ' + x.c + '55' : 'none',
           pick: () => this.setState({ sp: i, anim: s.anim + 1 }) };
       }),

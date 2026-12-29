@@ -50,7 +50,8 @@
   function save(g) { try { window.localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} try { window.dispatchEvent(new Event('rs-guardian')); } catch (e) {} }
   function create(sp, name) { var g = { v: DATA_VERSION, sp: sp, name: (name || '').trim() || SPECIES[sp].nm, lvl: 0, auto: 1, form: 0, since: new Date().toISOString() }; save(g); return g; }
   function clear() { try { window.localStorage.removeItem(KEY); } catch (e) {} }
-  function img(sp, form, view) { return 'guardians/g_' + SPECIES[sp].k + '_' + STAGES[form] + '_' + (view || 'front') + '.webp'; }
+  /* still pictures, all taken from the moving Guardian: n = as it is, g = in its own full gear, f = face close-up */
+  function img(sp, form, view) { return 'guardians/new/' + (view === 'face' ? 'f' : view === 'gear' ? 'g' : 'n') + '_' + SPECIES[sp].k + '_' + STAGES[form] + '.webp'; }
   function poseList(g, t) {
     if (t === 'turn') return VIEWS.map(function (v, i) { return { t: 'turn', i: i, label: v[2] + (v[1] ? ' (far side)' : ''), src: img(g.sp, g.form, v[0]), flip: !!v[1] }; });
     var key = SPECIES[g.sp].k + '_' + STAGES[g.form], labels = (POSES[key] || {})[t] || [];
@@ -234,10 +235,7 @@
   }
   /* The member's profile picture: an action pose they chose, or their Guardian's front view. */
   function profileAction(g) {
-    var p = g && g.pose;
-    if (!p || p.t !== 'a') return null;
-    var list = poseList(g, 'a');
-    return list[p.i] ? { slot: p.i, src: list[p.i].src, label: list[p.i].label } : null;
+    return null; // the old drawn poses are gone; the picture is always the new Guardian
   }
 
   /* The legend banner: a glow radiating from each of the eight Ancients in its species' colour. */
@@ -275,5 +273,5 @@
   }
   
   window.RS_G = { SPECIES: SPECIES, STAGES: STAGES, STAGE_NAMES: STAGE_NAMES, AT: AT, AURA: AURA, BONUS: BONUS, VIEWS: VIEWS,
-    unlocked: unlocked, fromOld: fromOld, load: load, save: save, create: create, clear: clear, img: img, color: color, where: where, next: next, title: title, eyes: function (g) { return (g && EYES[SPECIES[g.sp].k + '_' + STAGES[g.form]]) || []; }, aspect: function (g) { return FRONT_ASPECT[SPECIES[g.sp].k + '_' + STAGES[g.form]] || 0.68; }, pct: function (lvl) { return Math.min(100, lvl) + '%'; }, aura: aura, POSE_SETS: POSE_SETS, poseList: poseList, profilePose: profilePose, legendGlow: rsLegendGlow, poseFx: poseFx, profileAction: profileAction, FX_NAMES: FX_NAMES };
+    unlocked: unlocked, fromOld: fromOld, load: load, save: save, create: create, clear: clear, img: img, color: color, where: where, next: next, title: title, eyes: function () { return []; }, aspect: function () { return 0.8; }, pct: function (lvl) { return Math.min(100, lvl) + '%'; }, aura: aura, POSE_SETS: POSE_SETS, poseList: poseList, profilePose: profilePose, legendGlow: rsLegendGlow, poseFx: poseFx, profileAction: profileAction, FX_NAMES: FX_NAMES };
 })();
