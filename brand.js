@@ -7,7 +7,8 @@
   var API = window.RS_MEMBERS || 'https://root-strength-members.dynamicjustin.workers.dev';
   /* box: how the holiday art sits on the normal logo, as parts of the normal logo's width (left, top, size) */
   var BOX = [-0.0943, -0.2083, 1.19], RISE = 0.15;
-  var LIST = { christmas: { n: 'Christmas', f: 'christmas3', snd: 11.689, alt: 'Root Strength logo burning slowly, wearing a Santa hat in falling snow' } };
+  var LIST = { christmas: { n: 'Christmas', f: 'christmas3', snd: 11.689, alt: 'Root Strength logo burning slowly, wearing a Santa hat in falling snow' },
+    halloween: { n: 'Halloween', f: 'halloween1', snd: 35.067, alt: 'Root Strength logo burning slowly, wearing a witch hat, with a full moon, bats and pumpkins' } };
   var now = { app: 'normal', site: 'normal' };
   try { now = Object.assign(now, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   function set(j) { if (!j || !j.app || !j.site) return; var was = now[where]; now = { app: j.app, site: j.site }; try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) {} if (was !== now[where]) window.dispatchEvent(new Event('rs-brand')); }
