@@ -47,36 +47,13 @@ input[type=range]{accent-color:#F5C451}
 </header>
 <nav aria-label="Boreal Realm" class="rtabs four" style="margin: 0 16px 12px; grid-template-columns: 1fr 1.14fr 1.1fr .9fr"><a class="rtab" href="Guardian.dc.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6 6-3-3 7c0 5-3 8-6 10-3-2-6-5-6-10L3 5l6 3z"></path></svg>Guardian</a><a class="rtab" href="Market.dc.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l2.500 11h10.500l2.500-8H6.500M9 20h.01M17 20h.01"></path></svg>Marketplace</a><a class="rtab" href="Community.dc.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.500.7 3.500 2.700 3.500 5.500"></path></svg>Community</a><a class="rtab" href="Videos.dc.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.200v5.600l4.800-2.800z" fill="currentColor"></path></svg>Videos</a></nav>
 
-<section ref="{{ stageEl }}" tabindex="0" role="img" aria-roledescription="rotatable view" aria-label="{{ alt }}" onKeydown="{{ onKey }}" style="position: relative; margin: 0 16px; height: 440px; flex-shrink: 0; border-radius: 12px; border: 2px solid #A8702C; box-shadow: 0 0 0 1px #08070A, 0 0 0 2px rgba(255,208,138,.5), 0 0 26px {{ ringSoft }}; background: radial-gradient(ellipse 60% 50% at 50% 62%, {{ glowSoft }}, rgba(0,0,0,0) 75%), linear-gradient(180deg, rgba(5,4,7,.3), rgba(5,4,7,.05) 40%, rgba(5,4,7,.45)), url(realm/bg.webp) 50% 30% / 118% auto #060508; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline-color: #1F8FFF">
-<canvas ref="{{ auraCv }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
-<canvas id="gear" ref="{{ gearCv }}" class="{{ gearCls }}" aria-hidden="true" style="position: absolute; left: 0; top: 34px; width: 100%; height: calc(100% - 62px); object-fit: contain; pointer-events: none; visibility: {{ gearVis }}"></canvas>
-<img class="gimg {{ imgCls }}" src="{{ src }}" alt="" draggable="false" style="position: absolute; {{ imgBox }}; object-fit: {{ fit }}; pointer-events: none; visibility: {{ imgVis }}; transform: {{ flip }}; -webkit-mask-image: {{ mask }}; mask-image: {{ mask }}">
+<section aria-label="{{ alt }}" style="position: relative; margin: 0 16px; flex-shrink: 0; border-radius: 12px; border: 2px solid #A8702C; box-shadow: 0 0 0 1px #08070A, 0 0 0 2px rgba(255,208,138,.5), 0 0 26px {{ ringSoft }}; background: #060508; overflow: hidden">
+<iframe ref="{{ hallEl }}" title="{{ alt }}" style="display: block; width: 100%; height: 440px; border: 0; background: #060508"></iframe>
 <img class="{{ crownCls }}" src="guardians/crown_glow.webp" alt="" draggable="false" style="position: absolute; z-index: 3; left: 50%; top: -34%; width: 48%; opacity: 0; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen; filter: drop-shadow(0 0 18px #F5C451); -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%)">
-<canvas ref="{{ fxCv }}" aria-hidden="true" style="position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
 <div class="{{ flashCls }}" style="position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(50% 50% at 50% 50%, #FFFFFF, {{ ring }} 40%, rgba(0,0,0,0) 75%)"></div>
 <div class="{{ toastCls }}" aria-hidden="true" style="position: absolute; z-index: 6; left: 50%; top: 44%; width: 92%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; opacity: 0"><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.36em; text-transform: uppercase">{{ toastS }}</span><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 54px; line-height: 1; text-transform: uppercase; text-shadow: 0 0 22px {{ ring }}, 0 0 44px {{ ring }}">{{ toastB }}</span></div>
-<div style="position: absolute; z-index: 5; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none">
-<span style="padding: 4px 10px; border-radius: 14px; background: rgba(0,0,0,0.7); border: 1px solid {{ ringSoft }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">{{ formName }}</span>
-<span style="padding: 4px 10px; border-radius: 14px; background: rgba(0,0,0,0.7); border: 1px solid {{ ringSoft }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">{{ viewName }}</span>
-</div>
-<button type="button" onClick="{{ left }}" aria-label="Turn left" style="position: absolute; z-index: 5; left: 8px; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.65); color: #FFFFFF; font-size: 22px; cursor: pointer">‹</button>
-<button type="button" onClick="{{ right }}" aria-label="Turn right" style="position: absolute; z-index: 5; right: 8px; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.65); color: #FFFFFF; font-size: 22px; cursor: pointer">›</button>
-<div style="position: absolute; z-index: 5; left: 0; right: 0; bottom: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none">
-<div style="display: flex; gap: 6px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ d.c }}"></span></sc-for></div>
-<span style="font-size: 12px; color: #C4C8D0; background: rgba(0,0,0,0.65); padding: 2px 10px; border-radius: 10px">{{ hint }}</span>
-</div>
+<span style="position: absolute; z-index: 5; top: 12px; left: 12px; pointer-events: none; padding: 4px 10px; border-radius: 14px; background: rgba(0,0,0,0.7); border: 1px solid {{ ringSoft }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">{{ formName }}</span>
 </section>
-
-<section aria-label="Poses" style="margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px">
-<div role="group" aria-label="Pose type" style="display: flex; gap: 6px; padding: 0 16px; overflow-x: auto; scrollbar-width: none">
-<sc-for list="{{ sets }}" as="st" hint-placeholder-count="4"><button type="button" onClick="{{ st.pick }}" aria-pressed="{{ st.on }}" style="flex-shrink: 0; min-height: 40px; padding: 0 16px; border-radius: 9px; border: 1px solid {{ st.border }}; background: {{ st.bg }}; color: {{ st.fg }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer">{{ st.label }}</button></sc-for>
-</div>
-<div role="group" aria-label="Poses" style="display: flex; gap: 8px; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none">
-<sc-for list="{{ thumbs }}" as="th" hint-placeholder-count="6"><button type="button" onClick="{{ th.pick }}" aria-pressed="{{ th.on }}" aria-label="{{ th.label }}" style="flex-shrink: 0; width: 76px; padding: 0 0 6px; border-radius: 14px; border: 2px solid {{ th.border }}; background: #0E0F12; color: #F2F3F5; cursor: pointer; box-shadow: {{ th.shadow }}; display: flex; flex-direction: column; align-items: center; gap: 4px; overflow: hidden"><img src="{{ th.src }}" alt="" loading="lazy" style="width: 100%; height: 86px; object-fit: {{ th.fit }}; object-position: {{ th.pos }}; transform: {{ th.flip }}"><span style="font-size: 11px; font-weight: 700; line-height: 1.15; padding: 0 3px; text-align: center">{{ th.label }}</span></button></sc-for>
-</div>
-</section>
-
-<sc-if value="{{ isAction }}" hint-placeholder-val="{{ false }}"><div style="margin: 10px 16px 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #121317; border: 1px solid {{ ringSoft }}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: {{ ring }}">ACTION · {{ fxName }}</span><span style="font-size: 13px; line-height: 1.35; color: #C4C8D0">{{ fxTxt }}</span></span><button type="button" onClick="{{ setProfile }}" aria-pressed="{{ onProfileStr }}" style="flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 22px; border: {{ setBorder }}; background: {{ setBg }}; color: {{ setFg }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer">{{ setLabel }}</button></div></sc-if>
 
 <section aria-label="Guardian level" class="rsf" style="margin: 18px 16px 0; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: center; gap: 14px">
@@ -163,6 +140,16 @@ var RS_FX_TXT = [
   'Light streaks rush past as your Guardian drives forward.',
   'A storm of leaves and a blazing aura: full power.'
 ];
+/* The moving Guardian (guardians3/index.html) lives in its own frame. This hands it the species, the form and the gear each time they change. */
+var RS_ART = { ash: 0, maple: 1, birch: 2, cedar: 3, oak: 4, poplar: 5, spruce: 6, willow: 7 };
+function RS_HALL(el, who) {
+  let load = {}, ready = false, dead = false, t = 0;
+  const send = (x) => { if (!ready || dead || !el.contentWindow) return; const g = who(); if (!g) return; const worn = {}; Object.keys(load).forEach((k) => { const n = RS_ART[String(load[k] || '').split('_')[0]]; if (n != null) worn[k] = n; }); el.contentWindow.postMessage(Object.assign({ rsg: 1, sp: RS_ART[window.RS_G.SPECIES[g.sp].k], lev: g.form, worn, keep: 1 }, x), window.location.origin); };
+  const hear = (e) => { if (e.origin !== window.location.origin || e.source !== el.contentWindow || !e.data || e.data.rsg !== 2) return; if (e.data.ready) { ready = true; send(); } if (e.data.h) el.style.height = Math.round(e.data.h) + 'px'; };
+  window.addEventListener('message', hear); const g = who();
+  el.src = 'guardians3/index.html?app=1&sp=' + (g ? RS_ART[window.RS_G.SPECIES[g.sp].k] : 0) + '&lev=' + (g ? g.form : 0);
+  return { busy: false, set: (k, L) => { load = Object.assign({}, L); send(); return Promise.resolve(); }, wear: (id, o) => { const it = window.RS_R.get(id); load = Object.assign({}, load, { [it.slot]: id }); send(); return new Promise((ok) => { t = setTimeout(() => { o && o.hit && o.hit(); ok(); }, o && o.fast ? 260 : 420); }); }, take: (k) => { load = Object.assign({}, load); delete load[k]; send(); return Promise.resolve(); }, power: () => send({ power: 1 }), kill: () => { dead = true; clearTimeout(t); window.removeEventListener('message', hear); } };
+}
 var RS_CH = [
   ['The Seedling', 'Your Guardian sprouts the day you join: small, curious and full of potential.'],
   ['The Sapling', 'Roots take hold. Training becomes a habit and your Guardian grows taller and steadier.'],
@@ -175,27 +162,8 @@ class Component extends DCLogic {
     const G = window.RS_G;
     this.state = { g: G ? G.load() : null, preview: false, view: 0, mode: 'a', saved: 0, slot: null, tryL: null, out: false, crown: 0, flash: 0, toast: 0, toastS: '', toastB: '', pop: 0, busy: false, playing: false };
     this.fx = { burst: 0, timers: [] };
-    this.gearCv = (el) => { if (!el || el.__fig || !window.RS_R) return; el.__fig = true; this.gc = el; this.fig = window.RS_R.Figure(el, { glow: () => window.RS_G.color(this.state.g) }); this.syncFig(); };
-    this.auraCv = (el) => {
-      if (!el || el.__aura || !window.RS_G) return;
-      el.__aura = true;
-      this.stopAura = window.RS_G.aura(el, () => { const g = this.state.g; this.fx.burst = Math.max(0, this.fx.burst - 0.016); return { form: g ? g.form : 0, color: window.RS_G.color(g), burst: this.fx.burst }; }, { soft: 1, rx: 0.56, ry: 0.5, cy: 0.56, scale: 0.5 }); // a glow behind him, no ring
-    };
-    this.fxCv = (el) => {
-      if (!el || el.__fx || !window.RS_G) return;
-      el.__fx = true;
-      this.stopFx = window.RS_G.poseFx(el, this.gc, () => { const s = this.state; return { slot: s.mode === 'a' && !s.out && !(this.fig && this.fig.busy) ? s.view : -1, color: window.RS_G.color(s.g) }; });
-    };
+    this.hallEl = (el) => { if (!el || el.__hall || !window.RS_R) return; el.__hall = true; this.gc = el; this.fig = RS_HALL(el, () => this.state.g); this.syncFig(); };
     this.banCv = (el) => { if (!el || el.__glow || !window.RS_G) return; el.__glow = true; this.stopBan = window.RS_G.legendGlow(el); };
-    this.stageEl = (el) => {
-      if (!el || el.__drag) return;
-      el.__drag = true;
-      let x0 = null, acc = 0;
-      el.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; x0 = e.clientX; acc = 0; try { el.setPointerCapture(e.pointerId); } catch (er) {} });
-      el.addEventListener('pointermove', (e) => { if (x0 == null) return; acc += e.clientX - x0; x0 = e.clientX; while (Math.abs(acc) > 50) { this.turn(acc > 0 ? -1 : 1); acc -= Math.sign(acc) * 50; } });
-      const up = () => { x0 = null; };
-      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    };
   }
   componentDidMount() {
     const G = window.RS_G;
@@ -206,8 +174,8 @@ class Component extends DCLogic {
   }
   componentDidUpdate() { this.syncFig(); }
   loadNow() { const R = window.RS_R, r = R && R.mine(); return this.state.tryL || (r && r.load) || {}; }
-  sigOf(load) { const s = this.state, k = window.RS_R.key(s.g, s.mode === 'a' ? s.view : 0); return k + JSON.stringify(load); }
-  syncFig() { const s = this.state; if (!this.fig || !s.g || s.mode !== 'a') return; const L = this.loadNow(), sig = this.sigOf(L); if (sig === this.sig) return; this.sig = sig; this.fig.set(window.RS_R.key(s.g, s.view), L).catch(() => {}); }
+  sigOf(load) { const g = this.state.g; return g.sp + '/' + g.form + JSON.stringify(load); }
+  syncFig() { const s = this.state; if (!this.fig || !s.g || s.mode !== 'a') return; const L = this.loadNow(), sig = this.sigOf(L); if (sig === this.sig) return; this.sig = sig; this.fig.set('', L).catch(() => {}); }
   /* plays the accessory flying on to the Guardian */
   wear(id, own, fast) {
     const R = window.RS_R, it = R.get(id), next = Object.assign({}, this.loadNow(), { [it.slot]: id });
@@ -216,9 +184,9 @@ class Component extends DCLogic {
     if (this.state.mode !== 'a') { this.setState({ mode: 'a', view: 0 }); return new Promise((ok) => this.later(() => ok(go()), 450)); }
     return go();
   }
-  async trySet(k) { const R = window.RS_R, run = (this.run = (this.run || 0) + 1); this.sig = this.sigOf({}); if (this.state.mode === 'a') await this.fig.set(R.key(this.state.g, this.state.view), {}); this.setState({ tryL: {} }); const el = this.gc.closest('section'); el && el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  async trySet(k) { const R = window.RS_R, run = (this.run = (this.run || 0) + 1); this.sig = this.sigOf({}); if (this.state.mode === 'a') await this.fig.set('', {}); this.setState({ tryL: {} }); const el = this.gc.closest('section'); el && el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     for (const q of ['cloak', 'greaves', 'armour', 'amulet', 'gauntlets', 'ring', 'lantern', 'blade', 'shield', 'crown']) { if (this.run !== run || !this.fig) return; await this.wear(k + '_' + q, false, true); } }
-  componentWillUnmount() { this.run = -1; this.askBox && this.askBox.remove(); this.fig && this.fig.kill(); this.fig = null; this.stopFx && this.stopFx(); this.stopAura && this.stopAura(); this.stopBan && this.stopBan(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
+  componentWillUnmount() { this.run = -1; this.askBox && this.askBox.remove(); this.fig && this.fig.kill(); this.fig = null; this.stopBan && this.stopBan(); this.fx.timers.forEach(clearTimeout); clearInterval(this.playT); }
   later(fn, ms) { this.fx.timers.push(setTimeout(fn, ms)); }
   store(g) { if (!this.state.preview) window.RS_G.save(g); this.setState({ g: g }); }
   savePatch(patch) {
@@ -300,7 +268,7 @@ class Component extends DCLogic {
     const pp = g.pose || { t: 'turn', i: 0 }, onProfile = pp.t === cur.t && pp.i === cur.i;
     const nf = G.STAGE_NAMES[Math.min(3, g.form + 1)];
     return {
-      gearCv: this.gearCv, banCv: this.banCv, auraCv: this.auraCv, fxCv: this.fxCv, stageEl: this.stageEl, wash: col + '2E', ring: col, ringSoft: col + '77', glowSoft: col + '26',
+      hallEl: this.hallEl, banCv: this.banCv, wash: col + '2E', ring: col, ringSoft: col + '77', glowSoft: col + '26',
       spLine: (sp.n + ' · ' + G.title(g)).toUpperCase(), gName: g.name,
       alt: g.name + ', your ' + sp.n + ' ' + G.STAGE_NAMES[g.form] + ', ' + cur.label,
       gearCls: s.out ? 'gimg out' : 'gimg' + (s.pop ? (s.pop % 2 ? ' popA' : ' popB') : ''), gearVis: s.mode === 'a' ? 'visible' : 'hidden', imgVis: s.mode === 'a' ? 'hidden' : 'visible', src: s.mode === 'a' ? G.img(g.sp, g.form, 'front') : cur.src, flip: cur.flip ? 'scaleX(-1)' : 'none', fit: 'contain', mask: cur.t === 'turn' ? 'radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)' :  'none', imgBox:  cur.t === 'e' ? 'left: 8%; top: 6%; width: 84%; height: 84%' : 'left: 9%; top: 4%; width: 82%; height: 88%',

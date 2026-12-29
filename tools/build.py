@@ -223,7 +223,7 @@ self.addEventListener('fetch', (e) => {
     return res;
   });
   const lost = () => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()));
-  const pic = here && /\\.(webp|png|jpg|svg|woff2)$/.test(p), core = CORE[p] && (v ? v === V || v === CORE[p] : pic);
+  const pic = here && /\\.(webp|png|jpg|svg|woff2|bin)$/.test(p), core = CORE[p] && (v ? v === V || v === CORE[p] : pic);
   if (core) return e.respondWith(caches.open(CACHE).then((c) => c.match(p)).then((r) => r || net(CACHE)).catch(lost));
   // other pictures and data: the saved copy is shown straight away, and pictures are checked for a newer one in the background
   if (fonts || pic || v) return e.respondWith(caches.open(SEEN).then((c) => c.match(req)).then((r) => { if (!r) return net(SEEN); if (pic && !v && !fresh.has(p)) { fresh.add(p); e.waitUntil(net(SEEN).catch(() => {})); } return r; }).catch(lost));
