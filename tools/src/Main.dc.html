@@ -46,7 +46,7 @@ a{color:#FF8A5C}
 </div>
 <div style="position: relative; width: 320px; align-self: center; margin: {{ logoGap }} 0 2px">
 <img ref="{{ logoImg }}" class="rs-logo-glow" src="/_blob/5c6cce4ba4fdcca7b00ea4a0ff109b10" alt="Root Strength logo: a flame and crystal emblem in red, white and blue above roots" style="position: relative; z-index: 1; display: block; width: 100%; height: auto; opacity: {{ logoOp }}">
-<canvas ref="{{ flameCv }}" class="rs-logo-glow" aria-hidden="true" style="position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: {{ flameOp }}"></canvas>
+<canvas ref="{{ flameCv }}" class="rs-logo-glow" aria-hidden="true" style="position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
 <sc-if value="{{ holiday }}"><div ref="{{ brandBox }}" style="position: absolute; z-index: 1; left: -9.43%; top: -21.39%; width: 119%; aspect-ratio: 1; pointer-events: none"></div></sc-if>
 <canvas ref="{{ emberCv }}" aria-hidden="true" style="position: absolute; z-index: 2; left: -8%; top: -12%; width: 116%; height: 112%; pointer-events: none; mix-blend-mode: screen"></canvas>
 </div>
@@ -218,7 +218,7 @@ class Component extends DCLogic {
       const pulse = 0.5 + 0.5 * Math.sin(T / 1400), ag = cx.createRadialGradient(g.x, g.y, g.r * 0.9, g.x, g.y, g.r * 1.45);
       ag.addColorStop(0, 'rgba(255,80,40,' + (0.08 + 0.07 * pulse) + ')'); ag.addColorStop(0.5, 'rgba(50,140,255,' + (0.04 + 0.06 * pulse) + ')'); ag.addColorStop(1, 'rgba(0,0,0,0)');
       cx.fillStyle = ag; cx.beginPath(); cx.arc(g.x, g.y, g.r * 1.45, 0, 6.283); cx.fill();
-      e.acc += window.RS_BRAND && window.RS_BRAND.on() ? 0 : dt * 0.11; // the holiday logo brings its own sparks
+      e.acc += dt * 0.11;
        while (e.acc > 1 && P.length < 700) { rsSpawn(P, g); e.acc--; }
       const up = g.r / 260 * 0.00006;
       for (let i = P.length - 1; i >= 0; i--) {
@@ -286,7 +286,7 @@ class Component extends DCLogic {
   }
   drawFlame(t) {
     const e = this.em, cv = e.fcv, img = e.img;
-    if (!cv || !img || !img.complete || !img.naturalWidth || !img.offsetWidth || window.RS_BRAND && window.RS_BRAND.on()) return;
+    if (!cv || !img || !img.complete || !img.naturalWidth || !img.offsetWidth) return;
     const W = img.offsetWidth, H = img.offsetHeight;
     if (!e.fl || e.fl.W !== W || e.fl.H !== H) e.fl = rsBuildFlame(img, W, H);
     const F = e.fl, w = F.w, h = F.h, d = F.d;
@@ -347,7 +347,7 @@ class Component extends DCLogic {
       gift: gf.length ? { on: true, what: 'You got ' + gf.map(l => S.say(l.kind, l.n)).slice(0, 3).join(' + '), why: 'From Root Strength: ' + (gf[0].why || 'enjoy') + '.', ok: () => { S.giftsSeen(); S.sound.wake(); S.sound.chime(); this.forceUpdate(); } } : { on: false },
       greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
       bk: (() => { const B = window.RS_B, b = B && B.mine()[0]; if (!b) return { glow: 'rgba(76,184,255,0.22)', bd: '#24405C', c: '#4CB8FF', top: 'BOOK', n: '+', h: 'Book a time', t: 'Gym or sauna. Pick a day and go.' }; const c = B.ROOMS[b.room].c, d = B.date(b.d), now = B.starts(b) <= Date.now(); return { glow: c + '38', bd: c + '66', c, top: (b.d === window.RS_S.day() ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' })).toUpperCase(), n: d.getDate(), h: B.ROOMS[b.room].n + ' · ' + B.span(b), t: now ? 'Happening now' : B.mine().length > 1 ? 'Next of ' + B.mine().length + ' bookings' : 'Your next booking' }; })(),
-      logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, holiday: !!(window.RS_BRAND && window.RS_BRAND.on()), brandBox: this.brandBox, logoGap: window.RS_BRAND && window.RS_BRAND.on() ? '34px' : '4px', flameOp: window.RS_BRAND && window.RS_BRAND.on() ? 0 : 1, logoOp: this.state.fire || window.RS_BRAND && window.RS_BRAND.on() ? 0 : 1,
+      logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, holiday: !!(window.RS_BRAND && window.RS_BRAND.on()), brandBox: this.brandBox, logoGap: window.RS_BRAND && window.RS_BRAND.on() ? '34px' : '4px', logoOp: this.state.fire ? 0 : 1,
       board: rows.sort((a, b) => b[1] - a[1]).map(r => [...r, S ? S.info(r[1]) : null]).map((r, i) => ({
         rank: i + 1, name: r[0], pts: r[1].toLocaleString('en-US'), coin: r[2] ? (r[2].crown ? CROWN : r[2].t.src) : '', coinName: r[2] ? (r[2].crown ? 'Boreal Crown' : r[2].t.name + ' coin') : '',
         rankColor: i < 3 ? '#FF8A2A' : '#A3A8B3',
