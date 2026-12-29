@@ -5,7 +5,7 @@ from html import escape
 
 SRC = os.path.join(os.path.dirname(__file__), 'src')
 OUT = os.path.join(os.path.dirname(__file__), '..')
-SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin', 'Market', 'Community', 'Nutrition', 'Foods', 'Food', 'FoodNew', 'FoodGoals', 'FoodLog', 'Videos', 'Progress', 'Book', 'Bookings', 'Account', 'Members', 'Service', 'Person', 'Doors', 'Money', 'Team']
+SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin', 'Market', 'Community', 'Nutrition', 'Foods', 'Food', 'FoodNew', 'FoodGoals', 'FoodLog', 'Videos', 'Progress', 'Book', 'Bookings', 'Account', 'Members', 'Service', 'Person', 'Doors', 'Money', 'Promos', 'Team']
 COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge', 'ExPicker', 'RealmPaths']
 EXT = {f.split('.')[0]: f for f in os.listdir(os.path.join(OUT, 'assets'))}
 
@@ -102,6 +102,7 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 </div>
 <script src="demo.js?v={digest('demo.js')}"></script>
 <script src="guardians.js?v={digest('guardians.js')}"></script>
+<script src="brand.js?v={digest('brand.js')}"></script>
 <script src="packs/exercises.js?v={digest('packs/exercises.js')}"></script>
 <script src="packs/avatar.js?v={digest('packs/avatar.js')}"></script>
 <script src="exercises.js?v={digest('exercises.js')}"></script>
@@ -167,7 +168,7 @@ if ('serviceWorker' in navigator && !window.RS_DEMO) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'demo.js', 'guardians.js', 'packs/exercises.js', 'packs/avatar.js', 'exercises.js', 'store.js', 'account.js', 'booking.js', 'books.js', 'avatar.js', 'body.js', 'frost.js', 'guardians/tab_maple.webp', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+files = ['./', 'index.html', 'demo.js', 'guardians.js', 'brand.js', 'packs/exercises.js', 'packs/avatar.js', 'exercises.js', 'store.js', 'account.js', 'booking.js', 'books.js', 'avatar.js', 'body.js', 'frost.js', 'guardians/tab_maple.webp', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
          'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['sauna/' + f for f in sorted(os.listdir(os.path.join(OUT, 'sauna')))] + ['gauges/' + f for f in sorted(os.listdir(os.path.join(OUT, 'gauges')))] + ['realm/' + f for f in sorted(os.listdir(os.path.join(OUT, 'realm')))] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
 CLIPV = re.search(r"CV = '\?v=(\d+)'", open(os.path.join(OUT, 'exercises.js'), encoding='utf-8').read())[1]
 core = {f: digest('index.html' if f == './' else f) for f in files}
@@ -216,7 +217,7 @@ const fresh = new Set(), HOME = new URL('./', self.location).pathname;
 self.addEventListener('fetch', (e) => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url), here = u.origin === location.origin, fonts = u.hostname.startsWith('fonts.'), p = here && u.pathname.startsWith(HOME) ? u.pathname.slice(HOME.length) || './' : '', v = u.searchParams.get('v');
-  if (/^exercises\\/[^/]+\\.mp4$/.test(p)) return e.respondWith(clip(req));
+  if (/^(exercises|brand)\\/[^/]+\\.mp4$/.test(p)) return e.respondWith(clip(req));
   if (req.headers.has('range') || /\\.mp4$/.test(u.pathname)) return; // other videos stream straight from the network
   const net = (name) => fetch(req, fonts ? {} : { cache: 'no-cache' }).then((res) => {
     if (res && res.ok && (here || fonts) && p !== 'version.json') { const copy = res.clone(); caches.open(name).then((c) => c.put(req, copy)).catch(() => {}); }

@@ -44,9 +44,10 @@ a{color:#FF8A5C}
 <a href="{{ gHref }}" aria-label="My profile" style="width: 44px; height: 44px; display: block; border-radius: 22px"><dc-import name="GuardianBadge" size="{{ 44 }}" hint-size="44px,44px"></dc-import></a>
 </div>
 </div>
-<div style="position: relative; width: 320px; align-self: center; margin: 4px 0 2px">
+<div style="position: relative; width: 320px; align-self: center; margin: {{ logoGap }} 0 2px">
 <img ref="{{ logoImg }}" class="rs-logo-glow" src="/_blob/5c6cce4ba4fdcca7b00ea4a0ff109b10" alt="Root Strength logo: a flame and crystal emblem in red, white and blue above roots" style="position: relative; z-index: 1; display: block; width: 100%; height: auto; opacity: {{ logoOp }}">
-<canvas ref="{{ flameCv }}" class="rs-logo-glow" aria-hidden="true" style="position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
+<canvas ref="{{ flameCv }}" class="rs-logo-glow" aria-hidden="true" style="position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: {{ flameOp }}"></canvas>
+<sc-if value="{{ holiday }}"><div ref="{{ brandBox }}" style="position: absolute; z-index: 1; left: -9.43%; top: -21.39%; width: 119%; aspect-ratio: 1; pointer-events: none"></div></sc-if>
 <canvas ref="{{ emberCv }}" aria-hidden="true" style="position: absolute; z-index: 2; left: -8%; top: -12%; width: 116%; height: 112%; pointer-events: none; mix-blend-mode: screen"></canvas>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
@@ -187,12 +188,13 @@ class Component extends DCLogic {
     this.emberCv = (el) => { this.em.cv = el; };
     this.flameCv = (el) => { this.em.fcv = el; };
     this.leafCv = (el) => { this.em.lcv = el; };
+    this.brandBox = (el) => { if (el) window.RS_BRAND.fill(el); }; this.brandUp = () => this.forceUpdate();
     this.ice = null; this.iceAt = 0; this.iceCv = (el) => { if (!el || (this.ice && this.ice.el === el) || !window.RS_FROST) return; if (this.ice) this.ice.run(); this.ice = { el: el, run: window.RS_FROST.ring(el, this.iceAt) }; };
     this.state = { fire: false };
     this.frame = this.frame.bind(this);
   }
   componentDidMount() {
-    this.shotIn = () => this.forceUpdate(); window.addEventListener('rs-shot', this.shotIn);
+    window.addEventListener('rs-brand', this.brandUp); this.shotIn = () => this.forceUpdate(); window.addEventListener('rs-shot', this.shotIn);
     if (window.RS_A) window.RS_A.lock();
     if (window.RS_APP && rsMe().sample) { window.location.hash = 'Welcome'; return; }
     const mm = window.RS_S && window.RS_S.me();
@@ -201,7 +203,7 @@ class Component extends DCLogic {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.em.still = true; this.em.to = setTimeout(() => this.drawLeaves(0, 16), 400); return; }
     this.em.raf = requestAnimationFrame(this.frame);
   }
-  componentWillUnmount() { window.removeEventListener('rs-shot', this.shotIn); clearTimeout(this.held); if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
+  componentWillUnmount() { window.removeEventListener('rs-brand', this.brandUp); window.removeEventListener('rs-shot', this.shotIn); clearTimeout(this.held); if (this.ice) this.ice.run(); this.ice = null; this.em.dead = true; cancelAnimationFrame(this.em.raf); clearTimeout(this.em.to); }
   frame(ts) {
     const e = this.em; if (e.dead) return;
     const dt = e.last ? Math.min(50, ts - e.last) : 16; e.last = ts; e.T += dt;
@@ -216,7 +218,8 @@ class Component extends DCLogic {
       const pulse = 0.5 + 0.5 * Math.sin(T / 1400), ag = cx.createRadialGradient(g.x, g.y, g.r * 0.9, g.x, g.y, g.r * 1.45);
       ag.addColorStop(0, 'rgba(255,80,40,' + (0.08 + 0.07 * pulse) + ')'); ag.addColorStop(0.5, 'rgba(50,140,255,' + (0.04 + 0.06 * pulse) + ')'); ag.addColorStop(1, 'rgba(0,0,0,0)');
       cx.fillStyle = ag; cx.beginPath(); cx.arc(g.x, g.y, g.r * 1.45, 0, 6.283); cx.fill();
-      e.acc += dt * 0.11; while (e.acc > 1 && P.length < 700) { rsSpawn(P, g); e.acc--; }
+      e.acc += window.RS_BRAND && window.RS_BRAND.on() ? 0 : dt * 0.11; // the holiday logo brings its own sparks
+       while (e.acc > 1 && P.length < 700) { rsSpawn(P, g); e.acc--; }
       const up = g.r / 260 * 0.00006;
       for (let i = P.length - 1; i >= 0; i--) {
         const p = P[i]; p.l += dt; const k = p.l / p.m; if (k >= 1) { P.splice(i, 1); continue; }
@@ -283,7 +286,7 @@ class Component extends DCLogic {
   }
   drawFlame(t) {
     const e = this.em, cv = e.fcv, img = e.img;
-    if (!cv || !img || !img.complete || !img.naturalWidth || !img.offsetWidth) return;
+    if (!cv || !img || !img.complete || !img.naturalWidth || !img.offsetWidth || window.RS_BRAND && window.RS_BRAND.on()) return;
     const W = img.offsetWidth, H = img.offsetHeight;
     if (!e.fl || e.fl.W !== W || e.fl.H !== H) e.fl = rsBuildFlame(img, W, H);
     const F = e.fl, w = F.w, h = F.h, d = F.d;
@@ -344,7 +347,7 @@ class Component extends DCLogic {
       gift: gf.length ? { on: true, what: 'You got ' + gf.map(l => S.say(l.kind, l.n)).slice(0, 3).join(' + '), why: 'From Root Strength: ' + (gf[0].why || 'enjoy') + '.', ok: () => { S.giftsSeen(); S.sound.wake(); S.sound.chime(); this.forceUpdate(); } } : { on: false },
       greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
       bk: (() => { const B = window.RS_B, b = B && B.mine()[0]; if (!b) return { glow: 'rgba(76,184,255,0.22)', bd: '#24405C', c: '#4CB8FF', top: 'BOOK', n: '+', h: 'Book a time', t: 'Gym or sauna. Pick a day and go.' }; const c = B.ROOMS[b.room].c, d = B.date(b.d), now = B.starts(b) <= Date.now(); return { glow: c + '38', bd: c + '66', c, top: (b.d === window.RS_S.day() ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' })).toUpperCase(), n: d.getDate(), h: B.ROOMS[b.room].n + ' · ' + B.span(b), t: now ? 'Happening now' : B.mine().length > 1 ? 'Next of ' + B.mine().length + ' bookings' : 'Your next booking' }; })(),
-      logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, logoOp: this.state.fire ? 0 : 1,
+      logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, holiday: !!(window.RS_BRAND && window.RS_BRAND.on()), brandBox: this.brandBox, logoGap: window.RS_BRAND && window.RS_BRAND.on() ? '34px' : '4px', flameOp: window.RS_BRAND && window.RS_BRAND.on() ? 0 : 1, logoOp: this.state.fire || window.RS_BRAND && window.RS_BRAND.on() ? 0 : 1,
       board: rows.sort((a, b) => b[1] - a[1]).map(r => [...r, S ? S.info(r[1]) : null]).map((r, i) => ({
         rank: i + 1, name: r[0], pts: r[1].toLocaleString('en-US'), coin: r[2] ? (r[2].crown ? CROWN : r[2].t.src) : '', coinName: r[2] ? (r[2].crown ? 'Boreal Crown' : r[2].t.name + ' coin') : '',
         rankColor: i < 3 ? '#FF8A2A' : '#A3A8B3',

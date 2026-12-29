@@ -16,7 +16,7 @@ body{margin:0}
 </helmet>
 <div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: radial-gradient(ellipse 90% 55% at 50% 18%, rgba(255,58,24,0.28) 0%, rgba(31,143,255,0.08) 45%, rgba(0,0,0,0) 75%), #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
 <div style="flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 56px 24px 32px; display: flex; flex-direction: column; gap: 22px">
-<img src="/_blob/5c6cce4ba4fdcca7b00ea4a0ff109b10" alt="Root Strength logo: a flame and crystal emblem in red, white and blue above roots" style="width: 230px; height: auto; align-self: center; filter: drop-shadow(0 0 22px rgba(255,45,31,0.35))">
+<div style="position: relative; width: 230px; align-self: center; flex-shrink: 0; margin-top: {{ logoGap }}"><img src="/_blob/5c6cce4ba4fdcca7b00ea4a0ff109b10" alt="Root Strength logo: a flame and crystal emblem in red, white and blue above roots" style="display: block; width: 100%; height: auto; opacity: {{ logoOp }}; filter: drop-shadow(0 0 22px rgba(255,45,31,0.35))"><sc-if value="{{ holiday }}"><div ref="{{ brandBox }}" style="position: absolute; z-index: 1; left: -9.43%; top: -21.39%; width: 119%; aspect-ratio: 1; pointer-events: none"></div></sc-if></div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 38px; line-height: 1">Welcome to Root Strength</h1>
 <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C4C8D0">Tell us your name, then choose who you'll be: a Guardian that grows with you, or your own avatar.</p>
@@ -49,9 +49,13 @@ class Component extends DCLogic {
     try { saved = JSON.parse(window.localStorage.getItem('rootStrength.profile') || 'null'); } catch (e) { saved = null; }
     this.state = { first: saved && saved.first ? saved.first : '', last: saved && saved.last ? saved.last : '', tried: false, user: null };
   }
+  componentDidMount() { this.up = () => this.forceUpdate(); window.addEventListener('rs-brand', this.up); }
+  componentWillUnmount() { window.removeEventListener('rs-brand', this.up); }
   renderVals() {
     const s = this.state, S = window.RS_S, ok = s.first.trim().length > 0, user = s.user != null ? s.user : (S ? S.suggestUser(s.first.trim(), s.last.trim()) : ''), old = S && s.tried && user ? S.byUser(user) : null, err = s.tried && (!ok || !user || !!old);
+    const hol = !!(window.RS_BRAND && window.RS_BRAND.on());
     return {
+      holiday: hol, logoOp: hol ? 0 : 1, logoGap: hol ? '22px' : '0px', brandBox: this.brandBox = this.brandBox || ((el) => { if (el) window.RS_BRAND.fill(el); }),
       first: s.first, last: s.last, user, setUser: (e) => this.setState({ user: e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''), tried: false }), error: !ok ? 'Enter your first name to continue.' : !user ? 'Pick a sign-in name.' : 'That sign-in name is already on this phone. Pick another, or carry on as them.', taken: !!old, resumeLabel: old ? 'Continue as ' + old.first : '', resume: () => { S.signIn(old.id); window.location.hash = old.path ? 'Main' : 'Path'; }, showError: err, firstBorder: s.tried && !ok ? '#FF5A36' : '#2A2C33',
       setFirst: (e) => this.setState({ first: e.target.value }),
       setLast: (e) => this.setState({ last: e.target.value }),

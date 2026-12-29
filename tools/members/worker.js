@@ -166,6 +166,8 @@ export default {
     const say = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: H }), no = (error, s) => say({ error }, s || 400);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: Object.assign(H, { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' }) });
     const url = new URL(req.url), path = url.pathname, now = Date.now(); if (path === '/') return say({ hello: 'Root Strength members', database: !!env.DB, ownerCode: String(env.OWNER_CODE || '').length >= 10 });
+    /* which logo is on, for the app and for the website. Anyone may read it: it holds nothing else */
+    if (path === '/brand' && req.method === 'GET') { let b = null; try { const r = await env.DB.prepare("SELECT j FROM conf WHERE k = 'brand'").first(); b = r && JSON.parse(r.j); } catch (e) { /* no table yet: the normal logo */ } H['Access-Control-Allow-Origin'] = '*'; return say(Object.assign({ app: 'normal', site: 'normal' }, b)); }
     if (!env.DB) return no('no database', 500); if (from && !HOME.includes(from)) return no('not allowed', 403);
     const db = env.DB, one = (q, ...a) => db.prepare(q).bind(...a).first(), all = async (q, ...a) => (await db.prepare(q).bind(...a).all()).results, run = (q, ...a) => db.prepare(q).bind(...a).run();
     try {
@@ -302,7 +304,7 @@ export default {
         if (await pinOk(pins, role === 'owner' ? 'admin' : 'owner', body.pin) ) { /* the two PINs may not match */ return no('The Owner and Admin PINs have to be different.'); }
         const salt = rnd(16); pins[role] = { salt, h: await pinHash(role, salt, body.pin) }; await setConf('pins', pins); await run('DELETE FROM lim WHERE k = ?', k); await log(me.id, null, (role === 'owner' ? 'Owner' : 'Admin') + ' PIN changed'); return say({ ok: 1 });
       }
-      const need = { '/a/book': 'bookings', '/a/cfg': 'hours', '/a/cancel': 'bookings', '/a/clear': 'doors', '/a/open': 'doors', '/a/link': 'fobs', '/a/place': 'fobs', '/a/scan': 'fobs', '/a/unfob': 'fobs', '/a/approve': 'approve', '/a/gift': 'points', '/a/realm': 'points', '/a/pay': 'pay', '/a/refund': 'refund', '/a/credit': 'refund', '/a/waive': 'refund', '/a/person': 'people', '/a/books': 'taxes', '/a/spend': 'taxes', '/a/void': 'taxes', '/a/bookset': 'taxes', '/a/receipt': 'taxes', '/a/service': 'service', '/a/team': 'owner', '/a/code': 'owner' }[path];
+      const need = { '/a/book': 'bookings', '/a/cfg': 'hours', '/a/cancel': 'bookings', '/a/clear': 'doors', '/a/open': 'doors', '/a/link': 'fobs', '/a/place': 'fobs', '/a/scan': 'fobs', '/a/unfob': 'fobs', '/a/approve': 'approve', '/a/gift': 'points', '/a/realm': 'points', '/a/pay': 'pay', '/a/refund': 'refund', '/a/credit': 'refund', '/a/waive': 'refund', '/a/person': 'people', '/a/books': 'taxes', '/a/spend': 'taxes', '/a/void': 'taxes', '/a/bookset': 'taxes', '/a/receipt': 'taxes', '/a/service': 'service', '/a/team': 'owner', '/a/brand': 'owner', '/a/code': 'owner' }[path];
       if (need && !can(need)) return no('Your account isn\'t set up for that. Ask Justin or Pam.', 403);
       const MONEY = 'INSERT INTO money (id, d, kind, cat, m, cents, gst, pst, biz, how, note, who, t, undo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', books = async () => Object.assign({}, BOOKS, await getConf('books')), HOW = ['cash', 'etransfer', 'card', 'bank', 'other'];
       const owes = (id) => all("SELECT booking.id, room, d, at, due FROM booking LEFT JOIN paidb ON paidb.b = booking.id WHERE m = ? AND gone = 0 AND how = 'pay' AND due > 0 AND paidb.b IS NULL ORDER BY s LIMIT 100", id);
@@ -321,6 +323,10 @@ export default {
           entries: can('doors') ? await all('SELECT entry.t, door, how, first, last FROM entry LEFT JOIN member ON member.id = entry.m ORDER BY entry.t DESC LIMIT 30') : [] });
       }
       /* what each activity is worth and what gear costs. Every phone picks it up the next time it looks */
+      if (POST('/a/brand')) { // Holiday and Promotions: swap the logo in one place
+        if (!['app', 'site'].includes(body.where) || typeof body.k !== 'string' || !/^[a-z]{3,20}$/.test(body.k)) return no('Pick a logo.');
+        const b = Object.assign({ app: 'normal', site: 'normal' }, await getConf('brand')); b[body.where] = body.k; await setConf('brand', b); await log(me.id, null, (body.where === 'app' ? 'App' : 'Website') + ' logo: ' + body.k); return say(b);
+      }
       if (POST('/a/realm')) {
         if (body.off) await run("DELETE FROM conf WHERE k = 'realm'"); else { const pick = (o, keys, top) => { const r = {}; for (const k of keys) { const v = o && o[k]; if (!Number.isInteger(v) || v < 0 || v > top) return null; r[k] = v; } return r; }, acts = pick(body.acts, ['strength', 'cardio', 'recovery', 'attendance', 'month', 'plan', 'mobility', 'balanced', 'newex', 'pb', 'anniversary', 'challenge', 'community'], 100000), prices = pick(body.prices, ['Common', 'Rare', 'Epic', 'Legendary'], 100000); if (!acts || !prices || !Number.isInteger(body.weekCap) || body.weekCap < 100 || body.weekCap > 100000) return no('One of those numbers isn\'t right.'); await setConf('realm', { acts, prices, weekCap: body.weekCap }); }
         await log(me.id, null, body.off ? 'XP and gear prices back to the start' : 'Changed XP and gear prices'); return say({ ok: 1 });
