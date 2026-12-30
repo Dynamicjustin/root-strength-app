@@ -26,7 +26,7 @@
   function crackle(el, v, h, alive) {
     var f = h.f, nm = h.say || 'fire sound';
     var want = true, node = null, vol = null, t0 = 0, D = h.snd, SY = h.sync, V = h.vol || 1, fix = 0; try { want = localStorage.getItem(QUIET) !== '0'; } catch (e) {}
-    var b = document.createElement('button'); b.type = 'button'; b.style.cssText = 'position:absolute;right:3%;top:47%;width:44px;height:44px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent';
+    var b = document.createElement('button'); b.type = 'button'; b.style.cssText = 'position:absolute;right:' + (site ? 10 : 3) + '%;top:47%;width:44px;height:44px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent';
     var face = function () { b.setAttribute('aria-label', 'Turn the ' + nm + (want ? ' off' : ' on')); b.innerHTML = '<span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#0b0c10b3;border:1px solid #ffffff40;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff"/>' + (want ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="m16 9.5 5 5M21 9.5l-5 5"/>') + '</svg></span>'; };
     var stop = function () { if (!node) return; var n = node, g = vol; node = null; try { g.gain.setTargetAtTime(0, ac.currentTime, 0.08); n.stop(ac.currentTime + 0.4); } catch (e) {} };
     var start = function () {
@@ -56,7 +56,7 @@
     'float s=smoothstep(-.22,.30,b.x+(w.x)*.35);vec3 col=mix(R,B,s);' +
     'float sp=0.;for(int i=0;i<2;i++){vec3 g=vec3(b*(9.+float(i)*4.)+40.,o*7.-t*(1.1+float(i)*.5)+40.);vec3 j=floor(g);float e=h(j+3.);if(e>.90){vec2 z=fract(vec2(atan(b.y,b.x)*8.,g.z))-.5;sp+=smoothstep(.16,.0,length(z))*(e-.9)*10.*smoothstep(.95,.15,o)*smoothstep(.02,.12,o);}}' + // a few sparks
     'float m=clamp(a+sp*.8*up,0.,1.);vec2 E=smoothstep(0.,.07,v)*smoothstep(0.,.07,1.-v);m*=E.x*E.y;gl_FragColor=vec4((col*m+mix(vec3(1.,.6,.25),vec3(.5,.85,1.),s)*sp*.5*up*E.x*E.y),m*.72);}';
-  function ring(el, k, h, still, css) {
+  function ring(el, k, h, still, css, loud) {
     var c = document.createElement('canvas'), gl, logo = new Image(), S = 560; c.width = c.height = S; c.setAttribute('aria-hidden', 'true'); c.style.cssText = css + 'opacity:0';
     try { gl = c.getContext('webgl', { premultipliedAlpha: true, antialias: false }); } catch (e) {} if (!gl) return;
     var P = gl.createProgram(), ok = 1; [[gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, FIRE]].forEach(function (q) { var x = gl.createShader(q[0]); gl.shaderSource(x, q[1]); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { ok = 0; if (window.console) console.warn('brand fire', gl.getShaderInfoLog(x)); } gl.attachShader(P, x); });
@@ -67,6 +67,8 @@
     var go = function () { if (!raf && ready && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(draw); } };
     var draw = function (now) { raf = 0; if (gone()) return stop(); if (!seen || document.hidden) return; raf = requestAnimationFrame(draw); if (last && now - last < 30) return; T += last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; gl.uniform1f(ut, T % 3600); gl.drawArrays(gl.TRIANGLES, 0, 3); if (c.style.opacity !== '1') { c.style.opacity = logo.style.opacity = 1; still.style.opacity = 0; } };
     c.addEventListener('webglcontextlost', function () { cancelAnimationFrame(raf); raf = 0; ready = false; c.style.opacity = logo.style.opacity = 0; still.style.opacity = 1; });
+    // the app's front page already plays the forest and fire sound beside this logo. The website asks for it here (loud)
+    if (loud && site && (window.AudioContext || window.webkitAudioContext)) crackle(el, { get paused() { return !seen; }, currentTime: 0 }, NATURE, function () { return !gone(); });
     logo.onload = function () { ready = true; go(); }; logo.src = base + 'brand/' + h.ring; document.addEventListener('visibilitychange', go);
   }
   /* fills an empty box with the holiday art: the still picture first, then the moving one when the phone lets it play */
@@ -75,7 +77,7 @@
     var h = LIST[k]; if (!h) return;
     var css = 'position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;margin:0;display:block;border:0;filter:none;animation:none;pointer-events:none;', i = new Image(); i.alt = h.alt; i.src = base + 'brand/' + h.f + '.webp'; i.style.cssText = css; el.appendChild(i);
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (h.ring) return ring(el, k, h, i, css);
+    if (h.ring) return ring(el, k, h, i, css, loud);
     var c = document.createElement('canvas'), v = document.createElement('video'), gl; c.width = c.height = 960; c.setAttribute('aria-hidden', 'true'); c.style.cssText = css + 'opacity:0'; try { gl = c.getContext('webgl', { premultipliedAlpha: true, antialias: false }); } catch (e) {} if (!gl) return;
     var P = gl.createProgram();
     [[gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D T;void main(){float y=clamp(v.y,.002,.998)*.5,a=texture2D(T,vec2(v.x,y+.5)).g;a=a<.02?0.:a;gl_FragColor=vec4(min(texture2D(T,vec2(v.x,y)).rgb,vec3(a)),a);}']].forEach(function (q) { var x = gl.createShader(q[0]); gl.shaderSource(x, q[1]); gl.compileShader(x); gl.attachShader(P, x); });
@@ -105,7 +107,7 @@
       var wrap = document.querySelector('.logo'), img = wrap && wrap.querySelector('img'); if (!img) return;
       var box = document.createElement('div'); box.style.cssText = 'position:absolute;z-index:2;pointer-events:none'; wrap.insertBefore(box, img.nextSibling);
       var fit = function () { var k = on(), W = img.offsetWidth; if (!W) return; document.documentElement.style.overflowAnchor = k ? 'none' : ''; img.style.opacity = k ? 0 : ''; wrap.style.paddingTop = k ? Math.round(W * RISE) + 'px' : ''; box.style.left = img.offsetLeft + W * BOX[0] + 'px'; box.style.top = img.offsetTop + W * BOX[1] + 'px'; box.style.width = box.style.height = W * BOX[2] + 'px'; };
-      var show = function () { var k = on(); box.style.display = k ? '' : 'none'; fill(box, k); fit(); };
+      var show = function () { var k = on(); box.style.display = k ? '' : 'none'; fill(box, k, true); fit(); };
       show(); window.addEventListener('rs-brand', show); window.addEventListener('resize', fit); img.addEventListener('load', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(img);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
