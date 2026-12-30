@@ -21,23 +21,23 @@
   /* a slow, calm fire, round and round (snd is how long one round is, in seconds; sync: the sound follows the picture).
      then: a story that plays once each time the page is opened; after it this second video keeps burning round and round, with its own sound s. Phones only allow sound after a touch, so it fades in at the first one. The small speaker button turns it off, and that is remembered */
   var ac = null, bufs = {}, QUIET = 'rs-crackle';
-  function crackle(el, v, k, alive) {
-    var f = LIST[k].f;
-    var want = true, node = null, vol = null, t0 = 0, D = LIST[k].snd, SY = LIST[k].sync, V = 1, fix = 0; try { want = localStorage.getItem(QUIET) !== '0'; } catch (e) {}
+  function crackle(el, v, h, alive) {
+    var f = h.f, nm = h.say || 'fire sound';
+    var want = true, node = null, vol = null, t0 = 0, D = h.snd, SY = h.sync, V = h.vol || 1, fix = 0; try { want = localStorage.getItem(QUIET) !== '0'; } catch (e) {}
     var b = document.createElement('button'); b.type = 'button'; b.style.cssText = 'position:absolute;right:3%;top:47%;width:44px;height:44px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent';
-    var face = function () { b.setAttribute('aria-label', want ? 'Turn the fire sound off' : 'Turn the fire sound on'); b.innerHTML = '<span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#0b0c10b3;border:1px solid #ffffff40;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff"/>' + (want ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="m16 9.5 5 5M21 9.5l-5 5"/>') + '</svg></span>'; };
+    var face = function () { b.setAttribute('aria-label', 'Turn the ' + nm + (want ? ' off' : ' on')); b.innerHTML = '<span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#0b0c10b3;border:1px solid #ffffff40;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff"/>' + (want ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="m16 9.5 5 5M21 9.5l-5 5"/>') + '</svg></span>'; };
     var stop = function () { if (!node) return; var n = node, g = vol; node = null; try { g.gain.setTargetAtTime(0, ac.currentTime, 0.08); n.stop(ac.currentTime + 0.4); } catch (e) {} };
     var start = function () {
       if (node || !want || !ac || ac.state !== 'running' || v.paused || !alive()) return;
       if (!bufs[f]) { bufs[f] = 1; fetch(base + 'brand/' + f + '.mp3').then(function (q) { if (!q.ok) throw 0; return q.arrayBuffer(); }).then(function (q) { return new Promise(function (y, n) { ac.decodeAudioData(q, y, n); }); }).then(function (q) { bufs[f] = q; start(); }).catch(function () { bufs[f] = 0; }); return; } if (bufs[f] === 1) return;
-      node = ac.createBufferSource(); node.buffer = bufs[f]; node.loop = !(SY && LIST[k].then); node.loopStart = 0.4; node.loopEnd = 0.4 + D; vol = ac.createGain(); vol.gain.value = 0; vol.gain.setTargetAtTime(V, ac.currentTime, SY ? 0.15 : 1.2); node.connect(vol); vol.connect(ac.destination); var at = SY ? (v.currentTime + (ac.outputLatency || ac.baseLatency || 0)) % D : Math.random() * 8; node.start(0, 0.4 + at); t0 = ac.currentTime - at;
+      node = ac.createBufferSource(); node.buffer = bufs[f]; node.loop = !(SY && h.then); node.loopStart = 0.4; node.loopEnd = 0.4 + D; vol = ac.createGain(); vol.gain.value = 0; vol.gain.setTargetAtTime(V, ac.currentTime, SY ? 0.15 : 1.2); node.connect(vol); vol.connect(ac.destination); var at = SY ? (v.currentTime + (ac.outputLatency || ac.baseLatency || 0)) % D : h.top ? 0 : Math.random() * 8; node.start(0, 0.4 + at); t0 = ac.currentTime - at;
     };
     var wake = function () { if (!alive()) return off(); if (!want) return; try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } if (ac.state === 'running') start(); else ac.resume().then(start, function () {}); } catch (e) {} };
     var EV = ['touchend', 'click', 'keydown'], off = function () { EV.forEach(function (n) { document.removeEventListener(n, wake); }); clearInterval(tick); stop(); };
     EV.forEach(function (n) { document.addEventListener(n, wake, { passive: true }); });
     b.addEventListener('click', function (e) { e.stopPropagation(); want = !want; try { localStorage.setItem(QUIET, want ? '1' : '0'); } catch (x) {} face(); if (want) wake(); else stop(); });
     var tick = setInterval(function () { if (!alive()) return off(); if (v.paused || document.hidden) return stop(); if (SY && node) { var o = Math.abs((ac.currentTime - t0 - (ac.outputLatency || ac.baseLatency || 0)) % D - v.currentTime % D); if (Math.min(o, D - o) > (fix < 3 ? 0.09 : 0.3)) { fix++; stop(); } } start(); }, 500);
-    el.__rest = function (w) { var th = LIST[k].then; stop(); v = w; f = th.s; D = th.snd; SY = 0; V = th.vol; start(); }; // the story is over: on with the quiet fire
+    el.__rest = function (w) { var th = h.then; stop(); v = w; f = th.s; D = th.snd; SY = 0; V = th.vol; start(); }; // the story is over: on with the quiet fire
     face(); el.appendChild(b); start();
   }
   /* fills an empty box with the holiday art: the still picture first, then the moving one when the phone lets it play */
@@ -61,9 +61,13 @@
     var gone = function () { return el.__k !== k || !el.isConnected; }, stop = function () { [v, w].forEach(function (q) { if (q) { q.pause(); q.removeAttribute('src'); q.load(); } }); if (io) io.disconnect(); document.removeEventListener('visibilitychange', go); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); };
     var go = function () { if (gone()) return stop(); if (document.hidden || !seen) return v.pause(); if (v.paused) { var p = v.play(); if (p) p.catch(function () {}); } };
     var draw = function () { if (gone()) return stop(); if (v.readyState >= 2 && v.currentTime !== t0) { t0 = v.currentTime; try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLES, 0, 3); if (c.style.opacity !== '1') { c.style.opacity = 1; i.style.opacity = 0; } } catch (e) { return stop(); } } requestAnimationFrame(draw); };
-    c.addEventListener('webglcontextlost', function () { c.style.opacity = 0; i.style.opacity = 1; }); go(); document.addEventListener('visibilitychange', go); requestAnimationFrame(draw); if (loud && h.snd && (window.AudioContext || window.webkitAudioContext)) crackle(el, v, k, function () { return !gone(); });
+    c.addEventListener('webglcontextlost', function () { c.style.opacity = 0; i.style.opacity = 1; }); go(); document.addEventListener('visibilitychange', go); requestAnimationFrame(draw); if (loud && h.snd && (window.AudioContext || window.webkitAudioContext)) crackle(el, v, h, function () { return !gone(); });
   }
-  window.RS_BRAND = { LIST: LIST, BOX: BOX, RISE: RISE, on: on, now: function () { return { app: now.app, site: now.site }; }, set: set, refresh: refresh, fill: fill, tryOn: tryOn, mine: function () { return mine; } };
+  /* the normal logo on the app's front page: a forest with the fire rising and simmering down, 96 s round and round (real recordings, all public domain).
+     A holiday logo has its own sound, so this one rests while a holiday is on */
+  var NATURE = { f: 'nature1', snd: 96, vol: 0.55, top: 1, say: 'forest and fire sound' };
+  function nature(el) { if (!el || el.__nat || !(window.AudioContext || window.webkitAudioContext)) return; el.__nat = el.__keep = true; crackle(el, { paused: false, currentTime: 0 }, NATURE, function () { return el.isConnected && !on(); }); }
+  window.RS_BRAND = { nature: nature, LIST: LIST, BOX: BOX, RISE: RISE, on: on, now: function () { return { app: now.app, site: now.site }; }, set: set, refresh: refresh, fill: fill, tryOn: tryOn, mine: function () { return mine; } };
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   setInterval(function () { if (!document.hidden) refresh(); }, 300000);
   if (site) { // the website's front page

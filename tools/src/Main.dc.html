@@ -48,6 +48,7 @@ a{color:#FF8A5C}
 <img ref="{{ logoImg }}" class="rs-logo-glow" src="/_blob/5c6cce4ba4fdcca7b00ea4a0ff109b10" alt="Root Strength logo: a flame and crystal emblem in red, white and blue above roots" style="position: relative; z-index: 1; display: block; width: 100%; height: auto; opacity: {{ logoOp }}">
 <canvas ref="{{ flameCv }}" class="rs-logo-glow" aria-hidden="true" style="position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: {{ flameOp }}"></canvas>
 <sc-if value="{{ holiday }}"><div ref="{{ brandBox }}" style="position: absolute; z-index: 1; left: -9.43%; top: -21.39%; width: 119%; aspect-ratio: 1; pointer-events: none"></div></sc-if>
+<sc-if value="{{ plain }}"><div ref="{{ natBox }}" style="position: absolute; z-index: 3; left: -9.43%; top: -21.39%; width: 119%; aspect-ratio: 1; pointer-events: none"></div></sc-if>
 <canvas ref="{{ emberCv }}" aria-hidden="true" style="position: absolute; z-index: 2; left: -8%; top: -12%; width: 116%; height: 112%; pointer-events: none; mix-blend-mode: screen"></canvas>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
@@ -188,7 +189,7 @@ class Component extends DCLogic {
     this.emberCv = (el) => { this.em.cv = el; };
     this.flameCv = (el) => { this.em.fcv = el; };
     this.leafCv = (el) => { this.em.lcv = el; };
-    this.brandBox = (el) => { if (el) window.RS_BRAND.fill(el, undefined, true); }; this.brandUp = () => this.forceUpdate();
+    this.brandBox = (el) => { if (el) window.RS_BRAND.fill(el, undefined, true); }; this.natBox = (el) => { if (el && window.RS_BRAND) window.RS_BRAND.nature(el); }; this.brandUp = () => this.forceUpdate();
     this.ice = null; this.iceAt = 0; this.iceCv = (el) => { if (!el || (this.ice && this.ice.el === el) || !window.RS_FROST) return; if (this.ice) this.ice.run(); this.ice = { el: el, run: window.RS_FROST.ring(el, this.iceAt) }; };
     this.state = { fire: false };
     this.frame = this.frame.bind(this);
@@ -347,7 +348,7 @@ class Component extends DCLogic {
       gift: gf.length ? { on: true, what: 'You got ' + gf.map(l => S.say(l.kind, l.n)).slice(0, 3).join(' + '), why: 'From Root Strength: ' + (gf[0].why || 'enjoy') + '.', ok: () => { S.giftsSeen(); S.sound.wake(); S.sound.chime(); this.forceUpdate(); } } : { on: false },
       greeting: (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + me.first,
       bk: (() => { const B = window.RS_B, b = B && B.mine()[0]; if (!b) return { glow: 'rgba(76,184,255,0.22)', bd: '#24405C', c: '#4CB8FF', top: 'BOOK', n: '+', h: 'Book a time', t: 'Gym or sauna. Pick a day and go.' }; const c = B.ROOMS[b.room].c, d = B.date(b.d), now = B.starts(b) <= Date.now(); return { glow: c + '38', bd: c + '66', c, top: (b.d === window.RS_S.day() ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' })).toUpperCase(), n: d.getDate(), h: B.ROOMS[b.room].n + ' · ' + B.span(b), t: now ? 'Happening now' : B.mine().length > 1 ? 'Next of ' + B.mine().length + ' bookings' : 'Your next booking' }; })(),
-      logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, holiday: !!(window.RS_BRAND && window.RS_BRAND.on()), brandBox: this.brandBox, logoGap: window.RS_BRAND && window.RS_BRAND.on() ? '34px' : '4px', flameOp: window.RS_BRAND && window.RS_BRAND.on() ? 0 : 1, logoOp: this.state.fire || window.RS_BRAND && window.RS_BRAND.on() ? 0 : 1,
+      logoImg: this.logoImg, emberCv: this.emberCv, flameCv: this.flameCv, leafCv: this.leafCv, holiday: !!(window.RS_BRAND && window.RS_BRAND.on()), brandBox: this.brandBox, natBox: this.natBox, plain: !(window.RS_BRAND && window.RS_BRAND.on()), logoGap: window.RS_BRAND && window.RS_BRAND.on() ? '34px' : '4px', flameOp: window.RS_BRAND && window.RS_BRAND.on() ? 0 : 1, logoOp: this.state.fire || window.RS_BRAND && window.RS_BRAND.on() ? 0 : 1,
       board: rows.sort((a, b) => b[1] - a[1]).map(r => [...r, S ? S.info(r[1]) : null]).map((r, i) => ({
         rank: i + 1, name: r[0], pts: r[1].toLocaleString('en-US'), coin: r[2] ? (r[2].crown ? CROWN : r[2].t.src) : '', coinName: r[2] ? (r[2].crown ? 'Boreal Crown' : r[2].t.name + ' coin') : '',
         rankColor: i < 3 ? '#FF8A2A' : '#A3A8B3',
