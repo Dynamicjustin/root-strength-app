@@ -7,8 +7,10 @@
   var API = window.RS_MEMBERS || 'https://root-strength-members.dynamicjustin.workers.dev';
   /* box: how the holiday art sits on the normal logo, as parts of the normal logo's width (left, top, size) */
   var BOX = [-0.0943, -0.2083, 1.19], RISE = 0.15;
-  /* My Logo Base: the logo picture itself never moves. The fire around its ring is drawn live (ring), so there is no video, and it is the picture to build the next holidays on */
-  var LIST = { base: { n: 'My Logo Base', f: 'base1', ring: 'base1_logo.webp', nat: 1, alt: 'Root Strength logo, perfectly still, with red and blue fire moving around its ring' },
+  /* My Logo Base (flow): the same moving flames the app's own front page draws inside the logo, for the website too. The website's Normal stays as it is.
+     Ring of Fire (ring): the logo picture stays still and the fire is drawn round its ring. Neither one is a video */
+  var LIST = { base: { n: 'My Logo Base', f: 'base2', flow: 'base1_logo.webp', nat: 1, alt: 'Root Strength logo with red, white and blue fire flowing up through its flames' },
+    ringfire: { n: 'Ring of Fire', f: 'base1', ring: 'base1_logo.webp', nat: 1, alt: 'Root Strength logo, perfectly still, with red and blue fire moving around its ring' },
     christmas: { n: 'Christmas', f: 'christmas3', snd: 11.689, alt: 'Root Strength logo burning slowly, wearing a Santa hat in falling snow' },
     halloween: { n: 'Halloween', f: 'halloween2', snd: 35.067, alt: 'Root Strength logo burning slowly, wearing a witch hat, with a full moon, bats and pumpkins' },
     valentine: { n: 'Valentine\'s Day', f: 'valentine1', snd: 15, sync: 1, then: { f: 'valentine1b', s: 'christmas3', snd: 11.689, vol: 0.8 }, alt: 'Root Strength logo burning in front of a glowing heart, a Seedling in a rose and a Seedling Cupid with blossoms' } };
@@ -41,6 +43,36 @@
     var tick = setInterval(function () { if (!alive()) return off(); if (v.paused || document.hidden) return stop(); if (SY && node) { var o = Math.abs((ac.currentTime - t0 - (ac.outputLatency || ac.baseLatency || 0)) % D - v.currentTime % D); if (Math.min(o, D - o) > (fix < 3 ? 0.09 : 0.3)) { fix++; stop(); } } start(); }, 500);
     el.__rest = function (w) { var th = h.then; stop(); v = w; f = th.s; D = th.snd; SY = 0; V = th.vol; start(); }; // the story is over: on with the quiet fire
     face(); el.appendChild(b); start();
+  }
+  /* the flames of the logo itself, flowing. This is the app's own front page drawing (tools/src/Main.dc.html, rsBuildFlame and drawFlame): keep the two the same */
+  function flow(el, k, h, still, css, loud) {
+    var mk = function (w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, cv = document.createElement('canvas'), img = new Image(), F = null, T = 0, last = 0, raf = 0, seen = true, ready = false;
+    cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = css + 'opacity:0;left:' + -BOX[0] / BOX[2] * 100 + '%;top:' + -BOX[1] / BOX[2] * 100 + '%;width:' + 100 / BOX[2] + '%;height:auto;animation:' + (site ? 'glow' : 'rsLogoGlow') + ' 9s ease-in-out infinite'; el.appendChild(cv);
+    var build = function () { // the app draws it 320 wide at double sharpness: d keeps the waves the same size on the logo at any width
+      var W = Math.max(320, Math.min(700, cv.offsetWidth || 320)), w = Math.round(W * Math.min(2, Math.max(1, window.devicePixelRatio || 1))); w = Math.max(640, Math.min(860, w)); if (F && Math.abs(F.w - w) < 40) return; var hh = Math.round(w * img.naturalHeight / img.naturalWidth), src = mk(w, hh), s = src.getContext('2d', { willReadFrequently: true }); s.drawImage(img, 0, 0, w, hh); var mask = null;
+      try { var id = s.getImageData(0, 0, w, hh), m = mk(w, hh), mc = m.getContext('2d'), od = mc.createImageData(w, hh), a = id.data, o = od.data; for (var i = 0; i < a.length; i += 4) { var l = Math.max(a[i], a[i + 1], a[i + 2]), v = (l - 50) / 90; v = v < 0 ? 0 : v > 1 ? 1 : v; o[i] = o[i + 1] = o[i + 2] = 255; o[i + 3] = v * a[i + 3]; } mc.putImageData(od, 0, 0); mask = m; } catch (e) { mask = null; }
+      var K = [{ c: [255, 60, 25], bx: 0.36, dir: 1 }, { c: [255, 150, 45], bx: 0.42, dir: 1 }, { c: [255, 248, 236], bx: 0.52, dir: 0 }, { c: [50, 145, 255], bx: 0.64, dir: -1 }, { c: [150, 215, 255], bx: 0.6, dir: -1 }], bl = [];
+      for (var n = 0; n < 18; n++) bl.push({ k: K[n % K.length], P: 2200 + Math.random() * 2200, ph: Math.random(), r: (0.07 + Math.random() * 0.08) * w, wob: Math.random() * 6.283 });
+      F = { w: w, h: hh, d: w / 320, src: src, mask: mask, bl: bl, a: mk(w, hh), b: mk(w, hh), c: mk(w, hh) }; cv.width = w; cv.height = hh;
+    };
+    var paint = function (t) {
+      var w = F.w, h = F.h, d = F.d, cx = 0.506 * w, cy = 0.371 * h, R = 0.238 * w, top = 0.02 * h, bot = cy + R, A = F.a.getContext('2d'), B = F.b.getContext('2d'), step = Math.max(2, Math.round(2 * d));
+      A.globalCompositeOperation = 'source-over'; A.globalAlpha = 1; A.clearRect(0, 0, w, h); B.clearRect(0, 0, w, h);
+      for (var y = Math.floor(top); y < bot; y += step) { var q = 1 - (y - top) / (bot - top), amp = (0.6 + 2.6 * q) * d, dx = Math.sin(y * 0.045 / d - t * 0.0042) * amp + Math.sin(y * 0.11 / d + t * 0.0027) * amp * 0.4, sy = y + Math.sin(t * 0.003 + y * 0.03 / d) * 1.2 * d * q; A.drawImage(F.src, 0, sy, w, step, dx, y, w, step); if (F.mask) B.drawImage(F.mask, 0, sy, w, step, dx, y, w, step); }
+      if (F.mask) {
+        var c = F.c.getContext('2d'), Hh = bot - top; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.globalCompositeOperation = 'lighter';
+        F.bl.forEach(function (b) { var z = ((t / b.P) + b.ph) % 1, y = bot - z * Hh * 1.15, prog = Math.min(1, (bot - y) / Hh), x0 = (b.k.bx + b.k.dir * 0.12 * prog) * w + Math.sin(t * 0.0016 + b.wob) * 0.04 * w, al = Math.sin(Math.min(1, z * 1.15) * Math.PI) * 0.9, col = b.k.c.join(','), g = c.createRadialGradient(x0, y, 0, x0, y, b.r); g.addColorStop(0, 'rgba(' + col + ',' + Math.max(0, al) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = g; c.beginPath(); c.arc(x0, y, b.r, 0, 6.283); c.fill(); });
+        c.globalCompositeOperation = 'destination-in'; c.drawImage(F.b, 0, 0); c.globalCompositeOperation = 'source-over';
+        A.globalCompositeOperation = 'source-atop'; A.globalAlpha = 0.65; A.drawImage(F.c, 0, 0); A.globalCompositeOperation = 'lighter'; A.globalAlpha = Math.max(0, 0.18 + 0.08 * Math.sin(t * 0.011) + 0.05 * Math.sin(t * 0.027)); A.drawImage(F.c, 0, 0); A.globalAlpha = 1; A.globalCompositeOperation = 'source-over';
+      }
+      var x = cv.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(F.src, 0, 0); x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.rect(0.44 * w, top, 0.17 * w, cy - top); x.clip(); x.clearRect(0, 0, w, h); x.drawImage(F.a, 0, 0); x.restore();
+    };
+    var io = window.IntersectionObserver ? new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; go(); }) : null; if (io) io.observe(el);
+    var gone = function () { return el.__k !== k || !el.isConnected; }, stop = function () { cancelAnimationFrame(raf); raf = 0; if (io) io.disconnect(); document.removeEventListener('visibilitychange', go); window.removeEventListener('resize', size); }, size = function () { if (ready && !gone() && cv.offsetWidth) build(); };
+    var go = function () { if (!raf && ready && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(draw); } };
+    var draw = function (now) { raf = 0; if (gone()) return stop(); if (!seen || document.hidden) return; raf = requestAnimationFrame(draw); if (last && now - last < 15) return; T += last ? Math.min(50, now - last) : 16; last = now; paint(T); if (cv.style.opacity !== '1') { cv.style.opacity = 1; still.style.opacity = 0; } };
+    if (loud && site && (window.AudioContext || window.webkitAudioContext)) crackle(el, { get paused() { return !seen; }, currentTime: 0 }, NATURE, function () { return !gone(); });
+    if (site) img.crossOrigin = 'anonymous'; img.onload = function () { ready = true; build(); go(); }; img.src = base + 'brand/' + h.flow + (site ? '?c=1' : ''); document.addEventListener('visibilitychange', go); window.addEventListener('resize', size);
   }
   /* fire that licks outward and up all the way round the ring: red on the left, blue on the right, like the ring itself. The still logo lies on top of it */
   var FIRE = 'precision highp float;varying vec2 v;uniform float t;' +
@@ -77,6 +109,7 @@
     var h = LIST[k]; if (!h) return;
     var css = 'position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;margin:0;display:block;border:0;filter:none;animation:none;pointer-events:none;', i = new Image(); i.alt = h.alt; i.src = base + 'brand/' + h.f + '.webp'; i.style.cssText = css; el.appendChild(i);
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (h.flow) return flow(el, k, h, i, css, loud);
     if (h.ring) return ring(el, k, h, i, css, loud);
     var c = document.createElement('canvas'), v = document.createElement('video'), gl; c.width = c.height = 960; c.setAttribute('aria-hidden', 'true'); c.style.cssText = css + 'opacity:0'; try { gl = c.getContext('webgl', { premultipliedAlpha: true, antialias: false }); } catch (e) {} if (!gl) return;
     var P = gl.createProgram();
@@ -106,8 +139,8 @@
     var start = function () {
       var wrap = document.querySelector('.logo'), img = wrap && wrap.querySelector('img'); if (!img) return;
       var box = document.createElement('div'); box.style.cssText = 'position:absolute;z-index:2;pointer-events:none'; wrap.insertBefore(box, img.nextSibling);
-      var fit = function () { var k = on(), W = img.offsetWidth; if (!W) return; document.documentElement.style.overflowAnchor = k ? 'none' : ''; img.style.opacity = k ? 0 : ''; wrap.style.paddingTop = k ? Math.round(W * RISE) + 'px' : ''; box.style.left = img.offsetLeft + W * BOX[0] + 'px'; box.style.top = img.offsetTop + W * BOX[1] + 'px'; box.style.width = box.style.height = W * BOX[2] + 'px'; };
-      var show = function () { var k = on(); box.style.display = k ? '' : 'none'; fill(box, k, true); fit(); };
+      var fit = function () { var k = on(), W = img.offsetWidth; if (!W) return; document.documentElement.style.overflowAnchor = k ? 'none' : ''; img.style.opacity = k ? 0 : ''; wrap.style.paddingTop = k && !LIST[k].flow ? Math.round(W * RISE) + 'px' : ''; box.style.left = img.offsetLeft + W * BOX[0] + 'px'; box.style.top = img.offsetTop + W * BOX[1] + 'px'; box.style.width = box.style.height = W * BOX[2] + 'px'; };
+      var show = function () { var k = on(); box.style.display = k ? '' : 'none'; box.style.zIndex = k && LIST[k].flow ? 1 : 2; fill(box, k, true); fit(); };
       show(); window.addEventListener('rs-brand', show); window.addEventListener('resize', fit); img.addEventListener('load', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(img);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
