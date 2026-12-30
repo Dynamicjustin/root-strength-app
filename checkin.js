@@ -39,17 +39,14 @@
   }
   /* ---- recovery cards: a clinic keeps a printed code, the member scans it. Everything is checked on this phone: nothing is sent anywhere, and nothing says which clinic it was.
      Only fingerprints of the codes are kept here, so a code can't be read out of the app. */
-  var CARDS = ['c7e57c9f610e916db931adceb501fd616a915599543eb41b4a55258017797502'];
+  var CARDS = [ // card No. 1 to No. 5, in order. To turn a card off, change its line to ''
+    '28d73580acb3d9121857c7401a3671a889009ed377e1bf3096a5b2de8167f0a1',
+    '783b0b76a520fe5bb60ddb4427fea2ffeba638d97ed2e40b25b3d2409d61f0a0',
+    '0bfe6f8c8512c9e8673b4448a6e22a1a228249668362f0a785b452d42ca1ac14',
+    '073330068b0e333a9a760a6184f43e38f2f82577efc58eebfe98315ee5883a8d',
+    '6ed5ea23d6b006a776ef6b95edffb400e4296f4651e49824ea1a6d1e7b99a4a8'
+  ];
   function good(text) { if (!/^RSR1-[A-Z2-9]{26}$/.test(text || '')) return Promise.resolve(false); return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (b) { return CARDS.indexOf(Array.from(new Uint8Array(b)).map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('')) >= 0; }); }
-  /* no card at the clinic: the member shows their own code, the therapist scans it with any phone, taps Yes and reads out 4 numbers. The code is random, good for 30 minutes, and never sent to us. */
-  var ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', HALF = 30 * 60000, Q = null;
-  function own() { var r = new Uint8Array(16), d = load(); crypto.getRandomValues(r); d.own = { c: Array.from(r).map(function (v) { return ABC[v % 32]; }).join(''), t: Date.now(), bad: 0 }; save(d); return d.own; }
-  function ownNow() { var o = load().own; return o && Date.now() - o.t < HALF ? o : null; }
-  function ownEnd() { var d = load(); delete d.own; save(d); }
-  function ownUrl(o) { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'confirm.html#' + o.c; }
-  function draw(cv, text) { Q = Q || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'scan/qr.js?v=' + (window.RS_VERSION || 1); s.onload = ok; s.onerror = function () { Q = null; no(); }; document.head.appendChild(s); }); return Q.then(function () { var q = window.qrcode(0, 'M'); q.addData(text); q.make(); var n = q.getModuleCount(), k = 12, m = 4, x = cv.getContext('2d'); cv.width = cv.height = (n + m * 2) * k; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000'; for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + m) * k, (r + m) * k, k, k); }); }
-  function answer(txt) { // 'ok', 'no', 'gone' (used up or too old)
-    var o = ownNow(); if (!o) return Promise.resolve('gone'); return crypto.subtle.digest('SHA-256', new TextEncoder().encode('rs-treatment|' + o.c)).then(function (b) { if (('000' + new DataView(b).getUint32(0) % 10000).slice(-4) === txt) { ownEnd(); return 'ok'; } var d = load(); d.own.bad++; if (d.own.bad >= 5) delete d.own; save(d); return d.own ? 'no' : 'gone'; }); }
   function scan(done) { // done('ok') or done('no') once a code has been read; closing calls nothing
     var o = document.createElement('div'), was = document.activeElement, st = null, dead = false, timer = 0, X = null; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Scan a recovery card');
     o.style.cssText = 'position:fixed;inset:0;z-index:98;background:#050608;color:#F2F3F5;font:15px/1.45 Inter,system-ui,sans-serif;display:flex;justify-content:center';
@@ -70,5 +67,5 @@
   }
   function drop() { var d = load(); delete d.now; save(d); }
   function wipe() { S.write(K, null); }
-  window.RS_IN = { KINDS: KINDS, MIN: MIN, load: load, own: own, ownNow: ownNow, ownEnd: ownEnd, ownUrl: ownUrl, draw: draw, answer: answer, scan: scan, good: good, start: start, begin: begin, blind: blind, finish: finish, drop: drop, wipe: wipe };
+  window.RS_IN = { KINDS: KINDS, MIN: MIN, load: load, scan: scan, good: good, start: start, begin: begin, blind: blind, finish: finish, drop: drop, wipe: wipe };
 })();

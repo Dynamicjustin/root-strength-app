@@ -45,6 +45,9 @@ body{margin:0}
 </div>
 <p style="margin: 4px 0 0; font-size: 13px; color: #A3A8B3; text-align: center">Or tap your fob or key card on the reader by the door.</p>
 </section>
+<section id="rc-card" aria-label="Recovery card" style="margin: 18px 16px 0; padding: 18px 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1">Had a treatment?</h2><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C4C8D0">Massage, chiropractic, acupuncture or physio. If your clinic has our recovery card, scan it once a week to earn points.</p>
+<sc-if value="{{ won }}"><section role="status" aria-label="Recovery confirmed" style="padding: 24px 16px; border-radius: 18px; background: radial-gradient(ellipse 85% 95% at 50% 0%, rgba(255,138,31,0.34), rgba(0,0,0,0) 78%), #14100C; border: 1px solid #A2461A; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 34px; line-height: 1">Recovery confirmed</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; color: #FF8A1F">+{{ wonA }} Recovery</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; color: #3BE07F">+{{ wonB }} Consistency</span><span style="font-size: 14px; line-height: 1.5; color: #E9D9C8">{{ wonT }}</span></section></sc-if><sc-if value="{{ rcMsg }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #1A1B20; border: 1px solid #3A3C44; font-size: 14px; line-height: 1.45">{{ rcMsg }}</p></sc-if>
+<button type="button" onClick="{{ rcScan }}" style="min-height: 52px; border-radius: 26px; border: 1.5px solid #C8591C; background: transparent; color: #FFB07A; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 16px">Scan recovery card</button><p style="margin: 0; font-size: 13px; line-height: 1.5; color: #C4C8D0">Private: we don't collect where you went, who you saw or why. The card is checked on your phone, and nothing about your visit is sent.</p></section>
 </sc-if><section aria-label="How it works" style="padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 20px">How door access works</h2>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
@@ -59,15 +62,21 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { phase: 'idle', door: 'front', err: '' }; }
+  constructor(p) { super(p); this.state = { phase: 'idle', door: 'front', err: '', won: null, rcMsg: '' }; }
+  /* the recovery card a clinic keeps: read and checked on this phone, once a week */
+  rc() {
+    const s = this.state, w = s.won, put = o => { if (this.gone) return; this.setState(o); if (o.won || o.rcMsg) setTimeout(() => { const el = document.getElementById('rc-card'); if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 80); };
+    return { won: !!w, wonA: w ? w[0].n : 0, wonB: w && w[1] ? w[1].n : 0, wonT: 'Added to your profile. Your next treatment counts from Monday.', rcMsg: s.rcMsg,
+      rcScan: () => { put({ won: null, rcMsg: '' }); if (!window.RS_S.me()) return put({ rcMsg: 'Make your profile first, then scan the card.' }); window.RS_IN.scan(r => { if (r !== 'ok') return put({ rcMsg: 'That isn\'t a recovery card, or it has been turned off.' }); const got = window.RS_R.treated(); if (!got) return put({ rcMsg: 'You already earned your treatment points this week. The next one counts from Monday.' }); if (!got[0].n) return put({ rcMsg: 'You\'ve already reached the most points you can earn in one week. Nice work!' }); window.RS_S.sound.wake(); window.RS_S.sound.chime(); put({ won: got }); }); } };
+  }
   componentDidMount() { const A = window.RS_A; if (!A.on) return; this.up = () => this.forceUpdate(); window.addEventListener('rs-account', this.up); A.sync(); this.i = setInterval(A.sync, 10000); }
-  componentWillUnmount() { clearTimeout(this._t); clearInterval(this.i); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
+  componentWillUnmount() { this.gone = true; clearTimeout(this._t); clearInterval(this.i); window.removeEventListener('rs-account', this.up); this.box && this.box.remove(); }
   /* with the server on, nothing here pretends: the button only works when the door would really open, and "open" means the door said so */
   real(A, me, held, ph, doors, dn) {
     const S = window.RS_S, B = window.RS_B, D = A.doors(), k = this.state.door, b = B.mine()[0], can = !!D.live && !!D[k] && D.have.includes(k), open = ph === 'open', full = k === 'sauna' && B.mine().some(x => x.room === 'sauna' && x.why === 'full' && B.starts(x) <= B.now());
     const why = !me ? 'Sign in first, on the Book page.' : !D.linked || !(D.have || []).includes(k) ? dn + ' isn\'t connected yet.' : !D.live ? 'The gym computer isn\'t answering. Use your fob.' : full ? 'Please wait. The sauna isn\'t confirmed empty yet.' : !b ? 'Book a time first.' : k === 'sauna' && D.front ? 'The sauna opens at your sauna time.' : 'Opens when it\'s your time.';
     const DU = A.on && A.dues() || null, stopped = !!(DU && DU.stop), dday = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-    return {
+    return { ...this.rc(),
       heldH: stopped ? 'Your monthly payment is late' : 'Your access is paused', heldT: stopped ? 'It was due ' + dday(DU.due) + ', so booking and doors are off for now. They come back by themselves as soon as you\'ve paid. Any bookings you made are still saved.' : 'Scan in is off for now. Please talk to the Root Strength team and they\'ll help you sort it out.', remind: !!DU && !stopped, remindT: DU && !stopped ? (DU.due === A.today() ? 'It\'s due today' : 'It was due ' + dday(DU.due)) + '. Please pay by ' + dday(DU.last) + ' to keep booking and door access on.' : '',
       held, free: !held, bk: b ? { bg: '#0F2418', bd: '#1F4A31', c: '#3DDC84', tc: '#BFE9D0', i: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', h: b.door ? 'It\'s your time' : 'Your next booking', t: B.ROOMS[b.room].n + ' · ' + B.dayName(b.d) + ', ' + B.span(b) } : { bg: '#121317', bd: '#2A2C33', c: '#4CB8FF', tc: '#C4C8D0', i: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4', h: 'No booking yet', t: 'Tap to book the gym or sauna' },
       unlock: () => { if (!can || ph === 'opening' || ph === 'ask') return; this.setState({ phase: 'ask', err: '' }); this.box = S.ask('Are you standing at the ' + dn.toLowerCase() + '? It unlocks right away.', 'Open it', () => { this.setState({ phase: 'opening' }); A.open(k).then(r => { clearTimeout(this._t); this.setState({ phase: r.ok ? 'open' : 'idle', err: r.err || '' }); if (r.ok) { S.sound.chime(); this._t = setTimeout(() => this.setState({ phase: 'idle' }), 5000); } }); }, 'Not yet', () => this.setState({ phase: 'idle' })); },
@@ -82,7 +91,7 @@ class Component extends DCLogic {
     const dn = doors.find(d => d[0] === this.state.door)[1];
     const A = window.RS_A, me = A.on ? A.me() : window.RS_S && window.RS_S.me(), held = !!(me && me.hold) || !!(A.on && A.dues() && A.dues().stop);
     if (A.on) return this.real(A, me, held, ph, doors, dn);
-    return {
+    return { ...this.rc(),
       heldH: 'Your access is paused', heldT: 'Scan in is off for now. Please talk to the Root Strength team and they\'ll help you sort it out.', remind: false, remindT: '',
       held, free: !held,
       bk: (() => { const B = window.RS_B, b = B && B.mine()[0]; return b ? { bg: '#0F2418', bd: '#1F4A31', c: '#3DDC84', tc: '#BFE9D0', i: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', h: B.doorOpen(b) ? 'It\'s your time' : 'Booking confirmed', t: B.ROOMS[b.room].n + ' · ' + B.dayName(b.d) + ', ' + B.span(b) } : { bg: '#121317', bd: '#2A2C33', c: '#4CB8FF', tc: '#C4C8D0', i: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4', h: 'No booking yet', t: 'Tap to book the gym or sauna' }; })(),
