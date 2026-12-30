@@ -1,0 +1,12 @@
+{
+  // The member app at app.rootstrength.ca. Cloudflare builds it by itself when main changes (Workers Builds, root directory tools/cloud).
+  // It only talks to the members, door and foods servers through the bindings below. It never changes them.
+  "name": "root-strength-app",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" },
+  "services": [{ "binding": "MEMBERS", "service": "root-strength-members" }, { "binding": "DOOR", "service": "root-strength-door" }, { "binding": "FOODS", "service": "root-strength-foods" }],
+  "d1_databases": [{ "binding": "MOVE", "database_name": "root-strength-move", "database_id": "5cda2ddf-43e5-4e28-9445-75712d83a0c2" }]
+}

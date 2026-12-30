@@ -1,2 +1,4 @@
 tools/studio/clip.js
 __pycache__/
+tools/cloud/dist/
+.wrangler/

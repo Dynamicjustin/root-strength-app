@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#08090B"><title>Bring my stuff over</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100svh;background:#08090B;color:#F2F3F5;font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;padding:calc(28px + env(safe-area-inset-top)) 18px 40px}main{max-width:440px;margin:0 auto;display:grid;gap:16px}h1{margin:0;font-size:30px;line-height:1.1}p,ol{margin:0;color:#C4C8D0}ol{padding-left:22px}.b{min-height:54px;border:0;border-radius:27px;background:#D8230F;color:#fff;font:700 17px Inter,system-ui,sans-serif;cursor:pointer;width:100%}.b:disabled{opacity:.6}.c{padding:16px;border-radius:18px;background:#121317;border:1px solid #2A2C33;display:grid;gap:12px}#code{font:800 30px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;color:#fff;user-select:all}input{width:100%;height:56px;border-radius:14px;border:1px solid #4A4D57;background:#08090B;color:#fff;font:700 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;text-transform:uppercase}#m{padding:12px 14px;border-radius:14px;border:1px solid #6A2418;background:#1A0F0C;color:#FFC2AC}#m.ok{border-color:#1F9D55;background:#0C1A12;color:#BDF0D0}a{color:#8ED2FF}[hidden]{display:none!important}:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}</style></head>
+<body><main><h1 id="h"></h1>
+<div id="old" hidden class="c"><p>This makes a code for your new app. Your points, workouts, food log, Guardian or avatar and sign-in come along. Nothing is removed from this app.</p><button class="b" id="mk">Make my code</button><div id="got" hidden style="display:grid;gap:12px"><div id="code" role="status"></div><ol><li>Open the new app at <b>app.rootstrength.ca</b></li><li>Tap <b>Bring my stuff</b> and type this code</li></ol><p>It works for one hour. Don't share it: whoever has it can sign in as you.</p></div></div>
+<form id="new" hidden class="c"><p>In the old app, open <b>Account</b>, tap <b>Move to the new app (test)</b>, and make a code. Then type it here.</p><label><span style="display:block;margin-bottom:6px;font-weight:700">Your code</span><input id="in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX" required></label><label id="rl" hidden style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="rc" style="width:24px;height:24px;flex:none"><span>This phone already has things saved in the new app. Replace them with my old ones.</span></label><button class="b" id="br">Bring my stuff over</button></form>
+<div id="m" role="alert" hidden></div><a href="./">Back to the app</a></main>
+<script>
+(function () {
+  'use strict';
+  var AT = 'https://app.rootstrength.ca', NEW = !!window.RS_NEW || location.origin === AT, API = (NEW ? location.origin : window.RS_MOVE || AT) + '/_move', $ = function (i) { return document.getElementById(i); }, AZ = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', SKIP = { 'rootStrength.installDismissed': 1, 'rootStrength.moveAsked': 1 };
+  var enc = new TextEncoder(), hex = function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
+  function msg(t, ok) { $('m').hidden = !t; $('m').className = ok ? 'ok' : ''; $('m').textContent = t || ''; }
+  function b64(u) { var s = '', i; for (i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }
+  function un64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function id(c) { return crypto.subtle.digest('SHA-256', enc.encode('root-strength-move|' + c)).then(hex); }
+  /* the code itself never leaves the phone: the server only gets a fingerprint of it, and the contents already locked */
+  function key(c, salt, use) { return crypto.subtle.importKey('raw', enc.encode(c), 'PBKDF2', false, ['deriveKey']).then(function (k) { return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: 600000 }, k, { name: 'AES-GCM', length: 256 }, false, [use]); }); }
+  function send(o) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }, function () { return { error: 'No answer. Check your internet and try again.' }; }).then(function (j) { if (j.error) throw new Error(j.error); return j; }); }
+  function newCode() { var o = '', b = new Uint8Array(1); while (o.length < 12) { crypto.getRandomValues(b); if (b[0] < 248) o += AZ[b[0] % 31]; } return o; }
+  function keys() { var a = [], i; for (i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^(rootStrength\.|rs-)/.test(k) && !SKIP[k]) a.push(k); } return a; }
+  $('h').textContent = NEW ? 'Bring my stuff over' : 'Move to the new app'; $(NEW ? 'new' : 'old').hidden = false; $('rl').style.display = 'none';
+  $('mk').addEventListener('click', function () {
+    var b = this, c = newCode(), all = {}, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)); keys().forEach(function (k) { all[k] = localStorage.getItem(k); });
+    if (!all['rootStrength.profile'] && !all['rootStrength.members']) return msg('There is nothing saved in the app on this phone yet.'); b.disabled = true; b.textContent = 'Locking it up…'; msg('');
+    Promise.all([id(c), key(c, salt, 'encrypt')]).then(function (r) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, r[1], enc.encode(JSON.stringify({ v: 1, t: Date.now(), all: all }))).then(function (x) { var u = new Uint8Array(28 + x.byteLength); u.set(salt); u.set(iv, 16); u.set(new Uint8Array(x), 28); return send({ do: 'put', id: r[0], d: b64(u) }); }); })
+      .then(function () { $('code').textContent = c.match(/.{4}/g).join('-'); $('got').hidden = false; b.textContent = 'Make a new code'; }, function (e) { msg(e.message || 'That did not work. Try again.'); b.textContent = 'Make my code'; }).then(function () { b.disabled = false; });
+  });
+  var got = null;
+  $('new').addEventListener('submit', function (e) {
+    e.preventDefault(); var b = $('br'), c = $('in').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), fid; if (c.length !== 12) return msg('The code has 12 letters and numbers.');
+    var have = !!localStorage.getItem('rootStrength.profile'); if (have && !$('rc').checked) { $('rl').style.display = 'flex'; $('rl').hidden = false; return msg('Tick the box first if you want to replace what is already here.'); }
+    b.disabled = true; b.textContent = 'Bringing it over…'; msg('');
+    id(c).then(function (i) { fid = i; return got && got.c === c ? got : send({ do: 'get', id: i }); }).then(function (j) { got = { c: c, d: j.d }; var u = un64(j.d); return key(c, u.slice(0, 16), 'decrypt').then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(16, 28) }, k, u.slice(28)); }); }).then(function (x) {
+      var o = JSON.parse(new TextDecoder().decode(x)), was = {}, mine = keys(); if (o.v !== 1 || !o.all) throw new Error('That code did not work.'); mine.forEach(function (k) { was[k] = localStorage.getItem(k); });
+      try { mine.forEach(function (k) { localStorage.removeItem(k); }); Object.keys(o.all).forEach(function (k) { if (/^(rootStrength\.|rs-)/.test(k)) localStorage.setItem(k, o.all[k]); }); if (Object.keys(o.all).some(function (k) { return localStorage.getItem(k) !== o.all[k]; })) throw 0; }
+      catch (z) { keys().forEach(function (k) { localStorage.removeItem(k); }); Object.keys(was).forEach(function (k) { localStorage.setItem(k, was[k]); }); throw new Error('This phone would not save it, so nothing was changed. Free up some space and try again.'); }
+      return send({ do: 'done', id: fid }).catch(function () {});
+    }).then(function () { $('new').hidden = true; msg('Done! Everything is here now. Opening your app…', true); setTimeout(function () { location.replace('./'); }, 1600); }, function (z) { msg(z.name === 'OperationError' ? 'That code did not work. Check it and try again.' : z.message || 'That did not work. Try again.'); b.disabled = false; b.textContent = 'Bring my stuff over'; });
+  });
+})();
+</script></body></html>
