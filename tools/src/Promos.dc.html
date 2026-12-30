@@ -37,7 +37,7 @@ class Component extends DCLogic {
   renderVals() {
     const A = window.RS_A, B = window.RS_BRAND, now = B.now(), s = this.state, all = [['normal', 'Normal']].concat(Object.keys(B.LIST).map(k => [k, B.LIST[k].n]));
     return { title: A.owner() ? 'Owner' : 'Gym team', nav: A.nav('Promos'), msg: s.msg, tries: Object.keys(B.LIST).map(k => { const me = B.mine() === k, n = B.LIST[k].n; return { on: String(me), bd: me ? '#3DDC84' : '#3A3C44', t: me ? 'Stop trying ' + n + ' on this phone' : 'Try ' + n + ' on this phone only', go: () => { B.tryOn(me ? '' : k); this.setState({ msg: me ? 'This phone shows the same logo as everyone else again.' : n + ' is on, on this phone only. Tap See the app to look.' }); } }; }),
-      places: [['app', 'App logo', '#Main', '', 'See the app'], ['site', 'Website logo', 'https://winter-voice-d578.dynamicjustin.workers.dev/', '_blank', 'See the website']].map(([w, n, see, tab, go]) => ({ n, see, tab, go, isApp: w === 'app',
+      places: [['app', 'App logo', '#Main', '', 'See the app'], ['site', 'Website logo', 'https://rootstrength.ca/', '_blank', 'See the website']].map(([w, n, see, tab, go]) => ({ n, see, tab, go, isApp: w === 'app',
         opts: all.map(([k, t]) => { const on = (B.LIST[now[w]] ? now[w] : 'normal') === k, wait = s.busy === w + k; return { n: t, on: String(on), src: 'brand/pick_' + k + '.webp', bd: on ? '#3DDC84' : '#2A2C33', c: on ? '#7EE2A8' : '#A3A8B3', t: wait ? 'Changing…' : on ? 'On now' : 'Tap to turn on', pick: () => this.pick(w, k, t) }; }) })) };
   }
 }
