@@ -6,7 +6,7 @@
   "compatibility_date": "2026-12-24",
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/*.mp4"], "html_handling": "none", "not_found_handling": "none" },
   "services": [{ "binding": "MEMBERS", "service": "root-strength-members" }, { "binding": "DOOR", "service": "root-strength-door" }, { "binding": "FOODS", "service": "root-strength-foods" }],
   "d1_databases": [{ "binding": "MOVE", "database_name": "root-strength-move", "database_id": "5cda2ddf-43e5-4e28-9445-75712d83a0c2" }]
 }

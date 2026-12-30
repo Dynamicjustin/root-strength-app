@@ -34,6 +34,14 @@ async function move(req, env, u) {
   if (b.do === 'done' && from === u.origin) { await db.prepare('DELETE FROM part WHERE id = ?').bind(id).run(); return say({ ok: 1 }, 200, H); }
   return say({ error: 'Not allowed.' }, 403, H);
 }
+/* iPhones only play a video when they can ask for it in pieces, and the file store always sends the whole thing. So the piece is cut here. */
+export async function clip(req, env) {
+  const q = new Headers(req.headers), want = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') || ''); q.delete('Range'); if (want) ['If-None-Match', 'If-Modified-Since'].forEach((k) => q.delete(k));
+  const r = await env.ASSETS.fetch(new Request(req.url, { method: req.method, headers: q })), h = new Headers(r.headers); h.set('Accept-Ranges', 'bytes'); if (r.status !== 200 || req.method !== 'GET' || !want || !want[1] && !want[2]) return new Response(r.body, { status: r.status, headers: h });
+  const b = await r.arrayBuffer(), n = b.byteLength, a = want[1] ? +want[1] : Math.max(0, n - +want[2]), z = want[1] && want[2] ? Math.min(+want[2], n - 1) : n - 1;
+  if (a >= n || a > z) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+  h.set('Content-Range', 'bytes ' + a + '-' + z + '/' + n); h.set('Content-Length', String(z - a + 1)); h.delete('ETag'); return new Response(b.slice(a, z + 1), { status: 206, headers: h });
+}
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
@@ -41,6 +49,7 @@ export default {
       if (u.pathname.startsWith('/_srv/')) return await pass(req, env, u);
       if (u.pathname === '/_move') return await move(req, env, u);
     } catch (e) { console.error(u.pathname, e && e.message); return say({ error: 'Something went wrong. Try again.' }, 500); }
+    if (/\.mp4$/i.test(u.pathname)) return clip(req, env);
     if ((req.method === 'GET' || req.method === 'HEAD') && u.pathname.endsWith('/')) { u.pathname += 'index.html'; return env.ASSETS.fetch(new Request(u, req)); }
     return new Response('Not found', { status: 404 });
   }
