@@ -65,7 +65,7 @@
   }
   /* the normal logo on the app's front page: a forest with the fire rising and simmering down, 96 s round and round (real recordings, all public domain).
      A holiday logo has its own sound, so this one rests while a holiday is on */
-  var NATURE = { f: 'nature1', snd: 96, vol: 0.55, top: 1, say: 'forest and fire sound' };
+  var NATURE = { f: 'nature2', snd: 96, vol: 0.55, top: 1, say: 'forest and fire sound' };
   function nature(el) { if (!el || el.__nat || !(window.AudioContext || window.webkitAudioContext)) return; el.__nat = el.__keep = true; crackle(el, { paused: false, currentTime: 0 }, NATURE, function () { return el.isConnected && !on(); }); }
   window.RS_BRAND = { nature: nature, LIST: LIST, BOX: BOX, RISE: RISE, on: on, now: function () { return { app: now.app, site: now.site }; }, set: set, refresh: refresh, fill: fill, tryOn: tryOn, mine: function () { return mine; } };
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
