@@ -21,7 +21,8 @@
     strength: ['Strength workout', 'strength', 240, 1, 5, 0], cardio: ['Cardio session', 'endurance', 160, 1, 4, 0], recovery: ['Sauna or recovery', 'recovery', 120, 1, 4, 0],
     attendance: ['Trained 3 days this week', 'consistency', 200, 1, 1, 0], month: ['12 training days this month', 'consistency', 500, 1, 1, 1],
     plan: ['Workout logged and finished', 'discipline', 60, 1, 5, 0], mobility: ['Mobility session', 'balance', 80, 1, 3, 0], balanced: ['Balanced week', 'balance', 80, 1, 1, 0],
-    newex: ['Tried something new', 'adaptability', 40, 3, 3, 0], pb: ['Personal record', 'growth', 300, 1, 2, 4], anniversary: ['Membership anniversary', 'consistency', 1000, 1, 1, 1], challenge: ['Challenge completed', 'growth', 300, 2, 3, 0], community: ['Community spirit', null, 50, 2, 4, 0]
+    newex: ['Tried something new', 'adaptability', 40, 3, 3, 0], pb: ['Personal record', 'growth', 300, 1, 2, 4], anniversary: ['Membership anniversary', 'consistency', 1000, 1, 1, 1], challenge: ['Challenge completed', 'growth', 300, 2, 3, 0], community: ['Community spirit', null, 50, 2, 4, 0],
+    treat: ['Recovery treatment', 'recovery', 180, 1, 1, 0], treatc: ['Looked after yourself', 'consistency', 40, 1, 1, 0]
   };
   var DEF = { weekCap: 2800, selfPct: 100, emberPer: 4, starter: 600, prices: { Common: 300, Rare: 650, Epic: 1300, Legendary: 2600 }, week: 1610, gearCap: 5, acts: {} };
   Object.keys(ACTS).forEach(function (k) { DEF.acts[k] = ACTS[k][2]; });
@@ -104,6 +105,9 @@
   }
   /* sauna, cardio or stretching done away from the workout logger: the member says it happened, so it is marked self-logged */
   function selfLog(act) { var m = S.me(), a = award(m.id, act, { self: true, ref: act + S.day() }), out = a ? [a] : []; if (a) out = out.concat(rollup(m.id)); badges(m.id); return out; }
+  /* a recovery card scanned at a massage, chiropractic, acupuncture or physio visit. All kinds are worth the same and nothing says which it was. Once a week. */
+  function treated() { var m = S.me(); if (!m) return null; var ref = 't' + wk(), a = award(m.id, 'treat', { ref: ref }), b = a && award(m.id, 'treatc', { ref: ref }); if (a) badges(m.id); return a ? [a, b].filter(Boolean) : null; }
+  function untreat() { var m = S.me(); if (!m) return; edit(function (r, x) { r.log = r.log.filter(function (l) { if (l.a !== 'treat' && l.a !== 'treatc') return true; r.xp[l.p] = Math.max(0, (r.xp[l.p] || 0) - l.n); x.embers = Math.max(0, (x.embers || 0) - (l.em || 0)); return false; }); }); sync(); }
   function sync(id) { // keeps the saved Guardian's level the same as the member's level
     var m = id ? S.get(id) : S.me(); if (!m) return; var L = level(m).lvl;
     S.patch(m.id, function (x) { if (x.guardian) { x.guardian.lvl = L; x.guardian.v = 3; } });
@@ -499,7 +503,7 @@
       x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; for (var k = P.length - 1; k >= 0; k--) { var q = P[k]; q.y -= q.v * dt; if (q.y < -8) { P.splice(k, 1); add(false); continue; } x.globalAlpha = Math.max(0, Math.min(1, q.y / H * 1.5)) * (0.55 + 0.45 * Math.sin(t * 0.005 + q.p)); x.drawImage(dot, q.x + Math.sin(t * q.w + q.p) * 14 - q.s, q.y - q.s, q.s * 2, q.s * 2); } raf = requestAnimationFrame(frame); }
     if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis && !raf) { last = 0; raf = requestAnimationFrame(frame); } }).observe(cv);
   }
-  window.RS_R = { sparks: sparks, PATHS: PATHS, PI: PI, ACTS: ACTS, DEF: DEF, cfg: cfg, setCfg: setCfg, SLOTS: SLOTS, GEAR: GEAR, get: function (id) { return BY[id]; }, RARE: RARE, price: price, of: of, mine: mine, edit: edit, total: total, level: level, levelOf: levelOf, cum: cum, award: award, rollup: rollup, workout: workout, selfLog: selfLog, sync: sync,
+  window.RS_R = { treated: treated, untreat: untreat, sparks: sparks, PATHS: PATHS, PI: PI, ACTS: ACTS, DEF: DEF, cfg: cfg, setCfg: setCfg, SLOTS: SLOTS, GEAR: GEAR, get: function (id) { return BY[id]; }, RARE: RARE, price: price, of: of, mine: mine, edit: edit, total: total, level: level, levelOf: levelOf, cum: cum, award: award, rollup: rollup, workout: workout, selfLog: selfLog, sync: sync,
     attrs: attrs, power: power, bonus: bonus, sets: sets, owns: owns, canBuy: canBuy, buy: buy, equip: equip, remove: remove, BADGES: BADGES, badges: badges, wk: wk, Figure: Figure, hall: hall, shot: shot, still: still, key: key, embers: function () { var m = S.me(); return m ? (of(m), S.me().embers || 0) : 0; } };
   if (S.me()) { of(S.me()); sync(); rollup(); badges(); S.keep(); }
 })();
