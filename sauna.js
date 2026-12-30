@@ -52,9 +52,16 @@
   var TUBE = FLOW + 'void main(){vec2 m=vec2(gl_FragCoord.x/S.y,1.-gl_FragCoord.y/S.y);gl_FragColor=vec4(bed(m),1.);}';
   function img(n) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = (n.indexOf('/') < 0 ? 'sauna/' : '') + n + '.webp'; }); }
   function sh(gl, k, s) { var o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
-  function engine(cv, green) { // null when the phone has no WebGL
+  /* a whole bed of the same coals, for the Sauna button on Home: the same heat rolling through, a little flame light, no ring */
+  var BED = FS.slice(0, FS.indexOf('void main()')) + 'void main(){vec2 u=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y)/S;float ar=S.x/S.y;vec2 p=vec2(u.x*104.,u.y*104./ar),v=p/vec2(192.,152.)+vec2(.20,.10);vec3 a=texture2D(A,v).rgb,b=texture2D(B,v).rgb;' +
+    'float ph=b.z,br=.055*sin(t*.8+ph*19.)+.03*sin(t*2.1+ph*41.),wv=fb(vec2(p.x*.045+1.7*sin(t*.13),p.y*.045+t*.30)),wq=fb(p*.14+vec2(wv*2.,t*.55)),roll=smoothstep(.36,.68,wv*.62+wq*.38);' +
+    'float H=clamp(b.x*(.80+br*1.6)+(.04+.30*roll)*(.34+b.x*.85)+.08*(wq-.5),0.,1.),L=b.y*b.y*(1.0+br+.5*roll);' +
+    'vec3 c=a*a*1.05+vec3(1.,.20,.022)*4.6*pow(H,2.7)+vec3(.8,.58,.24)*.85*pow(H,7.5)+vec3(1.,.17,.03)*1.15*L;c=1.-exp(-c);' +
+    'float fn=fb(vec2(p.x*.075+(fb(vec2(p.x*.04,p.y*.05+t*.9))-.5)*2.4,p.y*.035+t*1.35)),fl=smoothstep(.50,.78,fn)*roll;c=min(c+vec3(1.,.28,.04)*fl*.30,1.);' +
+    'c+=(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c,1.);}';
+  function engine(cv, green, own) { // null when the phone has no WebGL
     var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;
-    var p = gl.createProgram(); gl.attachShader(p, sh(gl, gl.VERTEX_SHADER, 'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}')); gl.attachShader(p, sh(gl, gl.FRAGMENT_SHADER, green ? RING : FS)); gl.linkProgram(p); gl.useProgram(p);
+    var p = gl.createProgram(); gl.attachShader(p, sh(gl, gl.VERTEX_SHADER, 'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}')); gl.attachShader(p, sh(gl, gl.FRAGMENT_SHADER, own || (green ? RING : FS))); gl.linkProgram(p); gl.useProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'v'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'v'), 2, gl.FLOAT, false, 0, 0);
     var U = function (n) { return gl.getUniformLocation(p, n); }, ut = U('t'), uP = U('P'), uS = U('S'), uK = U('K'); var kept = {}; gl.uniform1i(U('A'), 0); gl.uniform1i(U(green ? 'T' : 'B'), 1);
     return {
@@ -123,5 +130,23 @@
     if (still) { if (window.ResizeObserver) new ResizeObserver(function () { if (!dead) draw(2); }).observe(cv); } else raf = requestAnimationFrame(step);
     function stop() { if (dead) return; dead = true; cancelAnimationFrame(raf); if (!--users && PT) PT.free(); } stop.set = function (v, k) { share = v; if (k && k !== kind) { kind = k; pic = null; at = 0; pull(k); return; } if (still && !dead) { at = v; draw(2); } }; return stop;
   }
-  window.RS_SAUNA = { gauge: gauge, bar: bar };
+  /* bed(coalsCanvas, sparksCanvas) -> stop(). Phones without WebGL, or with motion turned down, get the still picture */
+  function bed(cv, sp) {
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, dead = false, raf = 0, E = null, t0 = 0, last = 0, Q = [], next = 200, x = sp.getContext('2d'), fine = 1, slow = 0;
+    function size(c) { var d = Math.max(2, Math.min(3, window.devicePixelRatio || 1)) * (c === cv ? fine : 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (w && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; } return w; }
+    function sparks(dt, t) {
+      var W = sp.clientWidth, H = sp.clientHeight, k = sp.width / W; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; next -= dt;
+      if (next < 0) { next = 90 + Math.random() * 260; Q.push({ x: Math.random() * W, y: H * (0.35 + Math.random() * 0.6), vy: -14 - Math.random() * 26, l: 0, m: 1100 + Math.random() * 1700, s: 0.4 + Math.random() * 0.6, f: Math.random() * 6.3, w: 2 + Math.random() * 3 }); }
+      for (var i = Q.length - 1; i >= 0; i--) { var q = Q[i], u, al, vx; q.l += dt; u = q.l / q.m; if (u >= 1) { Q.splice(i, 1); continue; } vx = Math.sin(t * q.w + q.f) * 9; q.x += vx * dt / 1000; q.y += q.vy * dt / 1000; al = Math.min(1, u * 8) * Math.pow(1 - u, 1.3);
+        [[q.s * 5, 0.16], [q.s * 1.6, 0.9]].forEach(function (z) { x.strokeStyle = 'rgba(255,' + (205 - 130 * u | 0) + ',' + (110 - 90 * u | 0) + ',' + al * z[1] + ')'; x.lineWidth = z[0]; x.beginPath(); x.moveTo(q.x, q.y); x.lineTo(q.x - vx * 0.05, q.y - q.vy * 0.05); x.stroke(); }); }
+    }
+    function step(ts) {
+      if (dead) return; if (!cv.isConnected) return stop(); raf = requestAnimationFrame(step); if (last && ts - last < 38) return; var b = cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > window.innerHeight || !b.width) return;
+      var gap = last ? ts - last : 40, dt = Math.min(60, gap); slow = gap > 60 && gap < 400 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 12 && fine > 0.5) { fine *= 0.75; slow = 0; } last = ts; if (!t0) t0 = ts; size(cv); size(sp); if (!E.lost()) E.draw((ts - t0) / 1000 + 4, 1); sparks(dt, (ts - t0) / 1000);
+    }
+    function stop() { if (dead) return; dead = true; cancelAnimationFrame(raf); if (E) E.free(); }
+    if (!still) Promise.all([img('bed_coal'), img('bed_heat')]).then(function (m) { if (dead) return; try { E = engine(cv, false, BED); } catch (e) { E = null; } if (!E) return; E.tex(0, m[0]); E.tex(1, m[1]); raf = requestAnimationFrame(step); }).catch(function () {});
+    return stop;
+  }
+  window.RS_SAUNA = { gauge: gauge, bar: bar, bed: bed };
 })();

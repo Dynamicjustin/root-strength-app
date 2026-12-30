@@ -40,6 +40,32 @@ a{color:#FF8A5C}
 @keyframes rsLogoGlow{0%,100%{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 16px #ff2d1f44) drop-shadow(0 0 16px #1f8fff33)}50%{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 34px #ff2d1f77) drop-shadow(0 0 34px #1f8fff66)}}
 .rs-logo-glow{filter:drop-shadow(0 4px 18px #000a) drop-shadow(0 0 16px #ff2d1f44) drop-shadow(0 0 16px #1f8fff33);animation:rsLogoGlow 9s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.rs-logo-glow{animation:none}}
+.hb{position:relative;display:block;height:138px;border-radius:18px;overflow:hidden;isolation:isolate;text-decoration:none;color:#fff;background:#0B0C10;border:1px solid var(--b);box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 18px var(--g),inset 0 1px 0 rgba(255,255,255,.14);-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.hb:active{transform:scale(.975)}
+.hb-book{--b:#8A6420;--g:rgba(245,196,81,.12);background:radial-gradient(circle at 78% 32%,#3A2A0E,#120E08 58%,#080705)}
+.hb-in{--b:#235A8C;--g:rgba(46,155,255,.14)}
+.hb-lift{--b:#8C2A1C;--g:rgba(255,58,30,.14)}
+.hb-hot{--b:#A2461A;--g:rgba(255,110,30,.20);background:#120604 url(sauna/bed_lit.webp) 40% 30%/185% auto}
+.hb-fill{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.hb-fill video,.hb-fill img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:brightness(.78)}
+.hb-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,8,.18) 0%,rgba(4,5,8,.04) 34%,rgba(4,5,8,.62) 66%,rgba(4,5,8,.92) 100%)}
+.hb-live{position:absolute;right:10px;top:13px;padding:4px 8px 4px 7px;border-radius:12px;background:rgba(8,9,12,.70);color:#7EE2A8;font-size:11px;font-weight:700;line-height:14px;display:flex;align-items:center;gap:5px}
+.hb-live::before{content:"";width:7px;height:7px;border-radius:4px;background:#3DDC84}
+.hb-t{position:absolute;left:13px;right:10px;bottom:11px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.8)}
+.hb-h1{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:min(25px,6.3vw);line-height:1.02;white-space:nowrap}
+.hb-sub{font-size:12.500px;line-height:1.3;color:#E3E6EB}
+.hb-clock{position:absolute;right:-26px;top:-22px;width:150px;height:150px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}
+.hb-h,.hb-m,.hb-s{transform-origin:100px 100px;animation:hbTurn 43200s linear infinite}.hb-m{animation-duration:3600s}.hb-s{animation-duration:60s}
+@keyframes hbTurn{to{transform:rotate(360deg)}}
+.hb-scan{position:absolute;left:0;top:0;width:100%;height:100%}
+.hs-f{animation:hsFob 5.2s cubic-bezier(.45,.05,.25,1) infinite}
+.hs-b{animation:hsBlue 5.2s linear infinite}.hs-g{animation:hsGreen 5.2s linear infinite}
+.hs-w{transform-origin:98px 38px;animation:hsWave 5.2s ease-out infinite;opacity:0}.hs-w2{animation-delay:.28s}
+@keyframes hsFob{0%,8%{transform:translate(58px,34px) rotate(9deg)}34%,37%{transform:translate(-6px,-9px)}40%{transform:translate(-8px,-11px)}62%{transform:translate(-7px,-10px)}88%,100%{transform:translate(58px,34px) rotate(9deg)}}
+@keyframes hsBlue{0%,39%{opacity:1}42%,72%{opacity:0}80%,100%{opacity:1}}
+@keyframes hsGreen{0%,39%{opacity:0}42%,72%{opacity:1}80%,100%{opacity:0}}
+@keyframes hsWave{0%,22%{transform:scale(.8);opacity:0}26%{opacity:.8}42%,100%{transform:scale(2.3);opacity:0}}
+@media (prefers-reduced-motion: reduce){.hs-f,.hs-b,.hs-g,.hs-w,.hb-s{animation:none}.hs-g{opacity:0}}
 /* the music button: a turning red and blue ring, headphones, dancing sound bars and drifting notes */
 .mu{filter:drop-shadow(0 0 7px rgba(255,74,42,.5)) drop-shadow(0 0 9px rgba(46,155,255,.45));transition:transform .15s ease}
 .mu:active{transform:scale(.93)}
@@ -331,10 +357,10 @@ input::placeholder{color:#8B909A}
 <script src="realm-data.js?v=4b80318158"></script>
 <script src="realm.js?v=eeee04fc16"></script>
 <script src="victory.js?v=fe10c22f83"></script>
-<script src="sauna.js?v=a133049c1b"></script>
+<script src="sauna.js?v=ac04e7e0c2"></script>
 <script src="nutrition.js?v=5e8597fb01"></script>
 <script src="label.js?v=f0cf874912"></script>
-<script src="screens.js?v=3dbb606728"></script>
+<script src="screens.js?v=44a3da4e4e"></script>
 <script>window.RS_DEMO && RS_DEMO.seed();</script>
 <script src="engine.js?v=206341c09e"></script>
 <script src="seedling.js?v=21da23b093"></script>
