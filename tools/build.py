@@ -5,7 +5,7 @@ from html import escape
 
 SRC = os.path.join(os.path.dirname(__file__), 'src')
 OUT = os.path.join(os.path.dirname(__file__), '..')
-SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin', 'Market', 'Community', 'Nutrition', 'Foods', 'Food', 'FoodNew', 'FoodGoals', 'FoodLog', 'Videos', 'Progress', 'Book', 'Bookings', 'Account', 'Members', 'Service', 'Person', 'Doors', 'Money', 'Promos', 'Team']
+SCREENS = ['Main', 'Library', 'Exercise', 'Run', 'Music', 'Sauna', 'Access', 'Rewards', 'Stats', 'Avatar', 'Welcome', 'Path', 'Species', 'Guardian', 'Guardians', 'Form', 'Program', 'Builder', 'Workout', 'Victory', 'Admin', 'Market', 'Community', 'Nutrition', 'Foods', 'Food', 'FoodNew', 'FoodGoals', 'FoodLog', 'Videos', 'Progress', 'Book', 'Bookings', 'Account', 'Members', 'Service', 'Person', 'Doors', 'Money', 'Promos', 'Checkin', 'Team']
 COMPONENTS = ['TabBar', 'AvatarFigure', 'TreeCoin', 'GuardianBadge', 'ExPicker', 'RealmPaths']
 EXT = {f.split('.')[0]: f for f in os.listdir(os.path.join(OUT, 'assets'))}
 
@@ -118,6 +118,7 @@ html,body{{margin:0;height:100%;background:#08090B;-webkit-tap-highlight-color:t
 <script src="victory.js?v={digest('victory.js')}"></script>
 <script src="sauna.js?v={digest('sauna.js')}"></script>
 <script src="nutrition.js?v={digest('nutrition.js')}"></script>
+<script src="checkin.js?v={digest('checkin.js')}"></script>
 <script src="label.js?v={digest('label.js')}"></script>
 <script src="screens.js?v={digest('screens.js')}"></script>
 <script>window.RS_DEMO && RS_DEMO.seed();</script>
@@ -168,7 +169,7 @@ if ('serviceWorker' in navigator && !window.RS_DEMO) {{
 '''
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(index)
 
-files = ['./', 'index.html', 'demo.js', 'guardians.js', 'brand.js', 'packs/exercises.js', 'packs/avatar.js', 'exercises.js', 'store.js', 'account.js', 'booking.js', 'books.js', 'avatar.js', 'body.js', 'frost.js', 'guardians/tab_maple.webp', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+files = ['./', 'index.html', 'demo.js', 'guardians.js', 'brand.js', 'packs/exercises.js', 'packs/avatar.js', 'exercises.js', 'store.js', 'account.js', 'booking.js', 'books.js', 'avatar.js', 'body.js', 'frost.js', 'guardians/tab_maple.webp', 'realm-data.js', 'realm.js', 'victory.js', 'sauna.js', 'nutrition.js', 'checkin.js', 'label.js', 'foods/cnf.json', 'form3d.js', 'screens.js', 'engine.js', 'seedling.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
          'icons/apple-touch-icon.png'] + ['assets/' + f for f in sorted(EXT.values())] + ['sauna/' + f for f in sorted(os.listdir(os.path.join(OUT, 'sauna')))] + ['gauges/' + f for f in sorted(os.listdir(os.path.join(OUT, 'gauges')))] + ['realm/' + f for f in sorted(os.listdir(os.path.join(OUT, 'realm')))] + ['exercises/' + f for f in sorted(os.listdir(os.path.join(OUT, 'exercises'))) if f.endswith('_t.webp')]
 CLIPV = re.search(r"CV = '\?v=(\d+)'", open(os.path.join(OUT, 'exercises.js'), encoding='utf-8').read())[1]
 core = {f: digest('index.html' if f == './' else f) for f in files}

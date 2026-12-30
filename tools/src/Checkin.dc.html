@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check-in test</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tm-f:focus{border-color:#FF5A36;outline:none;box-shadow:0 0 0 3px rgba(255,90,54,0.3)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #08090B; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column; padding-bottom: 28px">
+<header style="padding: 48px 16px 14px; display: flex; align-items: center; gap: 12px"><a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #16171B; border: 1px solid #2A2C33; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"></path></svg></a><h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Check-in test</h1></header>
+<nav aria-label="Gym team" style="padding: 0 16px 14px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0"><sc-for list="{{ nav }}" as="v"><a href="{{ v.href }}" aria-current="{{ v.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{ v.bd }}; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; flex-shrink: 0">{{ v.n }}</a></sc-for></nav><div style="padding: 0 16px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ msg }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #16171B; border: 1px solid #3A3C44; font-size: 15px; line-height: 1.45">{{ msg }}</p></sc-if>
+<sc-if value="{{ pick }}"><section aria-label="Check in" style="padding: 18px 16px; border-radius: 18px; background: #121317; border: 1px solid #2A2C33; display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">What are you here for?</h2>
+<div role="group" aria-label="What are you here for" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ kinds }}" as="k"><button type="button" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="min-height: 52px; border-radius: 14px; border: 2px solid {{ k.bd }}; background: {{ k.bg }}; color: #F2F3F5; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 4px">{{ k.n }}</button></sc-for></div>
+<button type="button" onClick="{{ here }}" style="min-height: 52px; border-radius: 26px; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 16px; min-height: 60px; border-radius: 30px; border: 0; background: linear-gradient(180deg, #2E9BFF, #0B5FC4); color: #fff; font-size: 18px">{{ hereT }}</button>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #C4C8D0">Your phone looks at where you are once, when you tap this. It never follows you.</p></section></sc-if>
+<sc-if value="{{ ask }}"><section aria-label="Place not known" style="padding: 18px 16px; border-radius: 18px; background: #14110A; border: 1px solid #6B4E1C; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">{{ askH }}</h2><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #EBDDB8">{{ askT }}</p>
+<button type="button" onClick="{{ add }}" style="min-height: 52px; border-radius: 26px; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 16px; border: 0; background: #F5C451; color: #1A1204">{{ addT }}</button><button type="button" onClick="{{ noAdd }}" style="min-height: 52px; border-radius: 26px; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 16px; border: 1px solid #6B4E1C; background: transparent; color: #F2F3F5">Carry on without a check</button></section></sc-if>
+<sc-if value="{{ inn }}"><section aria-label="Checked in" style="padding: 22px 16px; border-radius: 18px; background: radial-gradient(ellipse 80% 90% at 50% 0%, {{ glow }}, rgba(0,0,0,0) 75%), #0F1114; border: 1px solid {{ bd }}; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center"><span style="font-size: 14px; font-weight: 700; color: {{ stC }}">{{ stT }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 60px; line-height: 0.95">{{ time }}</span><span style="font-size: 14px; color: #C4C8D0">{{ kindT }}</span>
+<button type="button" onClick="{{ done }}" style="min-height: 52px; border-radius: 26px; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 16px; width: 100%; min-height: 60px; border-radius: 30px; border: 0; background: linear-gradient(180deg, #2FB56C, #157A43); color: #fff; font-size: 18px">{{ doneT }}</button><button type="button" onClick="{{ cancel }}" style="min-height: 44px; border: 0; background: transparent; color: #C4C8D0; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">Cancel this check-in</button></section></sc-if>
+<sc-if value="{{ hasLog }}"><section aria-label="What is kept" style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 4px 0 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px">What the app keeps</h2><sc-for list="{{ log }}" as="l"><div style="padding: 12px 14px; border-radius: 14px; background: #121317; border: 1px solid #2A2C33; display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="font-size: 15px; font-weight: 600">{{ l.t }}<span style="display: block; font-size: 13px; font-weight: 400; color: #C4C8D0">{{ l.d }}</span></span><span style="font-size: 13px; font-weight: 700; color: {{ l.c }}">{{ l.s }}</span></div></sc-for></section></sc-if>
+<section aria-label="Test settings" style="padding: 16px; border-radius: 18px; border: 1px dashed #3A3C44; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C4C8D0">This is a test. Only Owners can see it, it gives no points, and everything stays on this phone.</p><button type="button" onClick="{{ quick }}" aria-pressed="{{ quickOn }}" style="min-height: 52px; border-radius: 26px; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 16px; font-size: 14px; min-height: 48px; border: 1px solid {{ quickBd }}; background: transparent; color: #F2F3F5">{{ quickT }}</button><button type="button" onClick="{{ wipe }}" style="min-height: 52px; border-radius: 26px; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 16px; font-size: 14px; min-height: 48px; border: 1px solid #3A3C44; background: transparent; color: #F2F3F5">Clear everything from this test</button></section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { msg: '', kind: 'treat', busy: '', ask: null, quick: false }; }
+  componentDidMount() { const A = window.RS_A; if (!A.on || !A.me() || !A.unlocked() || !A.owner()) return window.location.replace('#Main'); this.t = setInterval(() => { if (window.RS_IN.load().now) this.forceUpdate(); }, 1000); }
+  componentWillUnmount() { clearInterval(this.t); this.gone = true; }
+  set(o) { if (!this.gone) this.setState(o); }
+  renderVals() {
+    const A = window.RS_A, I = window.RS_IN, s = this.state, D = I.load(), n = D.now, K = I.KINDS, sec = n ? Math.max(0, Math.floor((Date.now() - n.t) / 1000)) : 0, two = v => String(v).padStart(2, '0'), min = s.quick ? 1 : I.MIN, acc = r => 'Your phone knows where you are to within ' + r.p.acc + ' m.';
+    return { nav: A.nav('Checkin'), msg: s.msg, pick: !n && !s.ask, ask: !!s.ask && !n, inn: !!n, hasLog: D.log.length > 0,
+      kinds: Object.keys(K).map(k => { const on = s.kind === k; return { n: K[k][0], on: String(on), bd: on ? '#4CB8FF' : '#3A3C44', bg: on ? '#0D2A45' : 'transparent', pick: () => this.set({ kind: k }) }; }),
+      hereT: s.busy === 'in' ? 'Checking…' : 'I\'m here', here: () => { if (s.busy) return; this.set({ busy: 'in', msg: '' }); I.start(s.kind).then(r => { if (this.gone) return; if (r.ok) { I.begin(r); this.set({ busy: '', msg: (r.how === 'map' ? 'Found on the map. ' : 'A place you added. ') + acc(r) }); } else this.set({ busy: '', ask: r, msg: acc(r) }); }, e => { if (this.gone) return; this.set({ busy: '', msg: e, ask: { p: null, kind: s.kind, how: 'err' } }); }); },
+      askH: s.ask && s.ask.how === 'err' ? 'No location' : 'We don\'t know this place yet', askT: !s.ask ? '' : s.ask.how === 'err' ? 'You can try again, or carry on and it will count as unconfirmed.' : (s.ask.how === 'off' ? 'The map couldn\'t be reached just now. ' : 'It isn\'t on the map, which is common in small towns. ') + 'Add it once and it works from then on. In the real version, an Owner approves it first and never sees who asked.',
+      addT: s.ask && s.ask.how === 'err' ? 'Try again' : 'Add this place', add: () => { const r = s.ask; if (!r || !r.p) { this.set({ ask: null, msg: '' }); return; } I.begin(r, true); this.set({ ask: null, msg: 'Place added on this phone.' }); }, noAdd: () => { I.blind(s.ask.kind); this.set({ ask: null, msg: 'Checked in without a location.' }); },
+      glow: n && n.ok ? 'rgba(61,220,132,0.24)' : 'rgba(245,196,81,0.18)', bd: n && n.ok ? '#1F6B42' : '#6B4E1C', stC: n && n.ok ? '#7EE2A8' : '#F5C451', stT: n ? (n.ok ? 'Place confirmed' : 'Not confirmed') : '', time: sec >= 3600 ? Math.floor(sec / 3600) + ':' + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60) : Math.floor(sec / 60) + ':' + two(sec % 60), kindT: n ? K[n.kind][0] + ' · stay at least ' + min + (min === 1 ? ' minute' : ' minutes') : '',
+      doneT: s.busy === 'out' ? 'Checking…' : 'Done', done: () => { if (s.busy) return; this.set({ busy: 'out', msg: '' }); I.finish(min).then(r => { if (this.gone) return; if (!r) return this.set({ busy: '' }); if (r.wait) return this.set({ busy: '', msg: 'A little longer: ' + r.wait + (r.wait === 1 ? ' more minute.' : ' more minutes.') }); const q = K[r.e.kind]; this.set({ busy: '', msg: (r.e.ok ? q[1] + ' confirmed, ' + r.e.mins + ' min. In the real version: +' + q[2] + ' ' + q[1] + '. ' : 'Logged as unconfirmed. ') + r.why }); }); },
+      cancel: () => { I.drop(); this.set({ msg: 'Check-in cancelled.' }); },
+      log: D.log.slice(0, 6).map(e => ({ t: K[e.kind][0] + ' · ' + e.mins + ' min', d: new Date(e.d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }), s: e.ok ? 'Confirmed' : 'Unconfirmed', c: e.ok ? '#7EE2A8' : '#F5C451' })),
+      quick: () => this.set({ quick: !s.quick }), quickOn: String(s.quick), quickBd: s.quick ? '#3DDC84' : '#3A3C44', quickT: s.quick ? 'Quick test is on: 1 minute is enough' : 'Quick test: 1 minute instead of 20', wipe: () => { I.wipe(); this.set({ msg: 'Cleared. The app has forgotten every place and check-in.', ask: null }); } };
+  }
+}
+</script>
+</body>
+</html>
