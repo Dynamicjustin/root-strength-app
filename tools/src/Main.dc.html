@@ -80,25 +80,6 @@ a{color:#FF8A5C}
 <h1 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: 0.01em">{{ greeting }}</h1>
 <p style="margin: 0; font-size: 14px; color: #C4C8D0">{{ sub }}</p>
 </div>
-<a href="Rewards.dc.html" aria-label="{{ tierLabel }}" style="position: relative; text-decoration: none; color: #F2F3F5; background: radial-gradient(circle at 76% 40%, {{ coinGlow }} 0%, rgba(0,0,0,0) 44%), linear-gradient(160deg, #12161F 0%, #0A0C12 58%, #091522 100%); border: 1px solid #24405C; border-radius: 22px; padding: 10px 6px 14px 16px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(160,215,255,0.14); overflow: hidden">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 4px">
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 5px">
-<span style="font-size: 13px; color: #C4C8D0">Your points</span>
-<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: clamp(38px, 13vw, 52px); line-height: 0.95">{{ pts }}</span>
-<span style="margin-top: 5px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.05; color: {{ coinCol }}">{{ coinName }}</span>
-<span style="font-size: 13px; line-height: 1.35; color: #C4C8D0">{{ coinWord }}</span>
-</div>
-<div style="position: relative; width: clamp(138px, 45vw, 176px); aspect-ratio: 1; flex-shrink: 0">
-<img src="{{ coinSrc }}" alt="" style="position: absolute; left: 13.5%; top: 13.5%; width: 73%; height: 73%; object-fit: contain">
-<canvas ref="{{ iceCv }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
-</div>
-</div>
-<div style="display: flex; align-items: center; gap: 10px; margin: 6px 10px 0 0; padding-top: 12px; border-top: 1px solid rgba(124,203,255,0.18)">
-<sc-if value="{{ hasNext }}"><img src="{{ nextSrc }}" alt="" style="width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; filter: grayscale(0.45) brightness(0.8)"></sc-if>
-<span style="flex: 1; min-width: 0; font-size: 15px; color: #DCEFFF"><b style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1; color: #7CCBFF; margin-right: 6px; text-shadow: 0 0 14px rgba(31,143,255,0.7)">{{ leftNum }}</b> {{ leftText }}</span>
-<span style="font-size: 13px; font-weight: 600; color: #9DB4C8; flex-shrink: 0">{{ ptsPct }}</span>
-</div>
-</a>
 </header>
 <sc-if value="{{ gift.on }}"><section aria-label="Gift" style="padding: 0 20px 12px"><button type="button" onClick="{{ gift.ok }}" style="width: 100%; text-align: left; border-radius: 18px; border: 1px solid #F5C451; background: linear-gradient(120deg, #3A2808, #14100A); color: #F2F3F5; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-family: Inter, system-ui, sans-serif"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 23px; line-height: 1.05; color: #F5C451">{{ gift.what }}</span><span style="font-size: 14px; line-height: 1.4; color: #EBDDB8">{{ gift.why }}</span></span><span style="font-weight: 700; font-size: 14px; color: #F5C451">Thanks</span></button></section></sc-if>
 <section aria-label="Quick actions" style="padding: 4px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
@@ -127,7 +108,28 @@ a{color:#FF8A5C}
 <span class="hb-t"><span class="hb-h1">82°C</span><span class="hb-sub">Sauna is ready</span></span>
 </a>
 </section>
-<section aria-label="Who levels up with me" style="padding: 18px 20px 0">
+<section aria-label="My points" style="padding: 16px 20px 0">
+<a href="Rewards.dc.html" aria-label="{{ tierLabel }}" style="position: relative; text-decoration: none; color: #F2F3F5; background: radial-gradient(circle at 76% 40%, {{ coinGlow }} 0%, rgba(0,0,0,0) 44%), linear-gradient(160deg, #12161F 0%, #0A0C12 58%, #091522 100%); border: 1px solid #24405C; border-radius: 22px; padding: 10px 6px 14px 16px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(160,215,255,0.14); overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 4px">
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; color: #C4C8D0">Your points</span>
+<span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: clamp(38px, 13vw, 52px); line-height: 0.95">{{ pts }}</span>
+<span style="margin-top: 5px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.05; color: {{ coinCol }}">{{ coinName }}</span>
+<span style="font-size: 13px; line-height: 1.35; color: #C4C8D0">{{ coinWord }}</span>
+</div>
+<div style="position: relative; width: clamp(138px, 45vw, 176px); aspect-ratio: 1; flex-shrink: 0">
+<img src="{{ coinSrc }}" alt="" style="position: absolute; left: 13.5%; top: 13.5%; width: 73%; height: 73%; object-fit: contain">
+<canvas ref="{{ iceCv }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; margin: 6px 10px 0 0; padding-top: 12px; border-top: 1px solid rgba(124,203,255,0.18)">
+<sc-if value="{{ hasNext }}"><img src="{{ nextSrc }}" alt="" style="width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; filter: grayscale(0.45) brightness(0.8)"></sc-if>
+<span style="flex: 1; min-width: 0; font-size: 15px; color: #DCEFFF"><b style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1; color: #7CCBFF; margin-right: 6px; text-shadow: 0 0 14px rgba(31,143,255,0.7)">{{ leftNum }}</b> {{ leftText }}</span>
+<span style="font-size: 13px; font-weight: 600; color: #9DB4C8; flex-shrink: 0">{{ ptsPct }}</span>
+</div>
+</a>
+</section>
+<section aria-label="Who levels up with me" style="padding: 12px 20px 0">
 <a href="{{ gHref }}" style="text-decoration: none; color: #F2F3F5; background: radial-gradient(ellipse 60% 120% at 0% 50%, {{ gGlow }}, rgba(0,0,0,0) 70%), #121317; border: 1px solid {{ gRing }}; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden">
 <sc-if value="{{ gPic }}"><span style="position: relative; width: 104px; height: 128px; margin: -12px 0 -12px -14px; flex-shrink: 0; overflow: hidden"><img src="{{ gPic }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%"><span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, #121317)"></span></span></sc-if><sc-if value="{{ gNoPic }}"><dc-import name="GuardianBadge" size="{{ 64 }}" hint-size="64px,64px"></dc-import></sc-if>
 <div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0"><span style="font-size: 11.500px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; color: {{ gCol }}">{{ gKick }}</span><span style="font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1">{{ gName }}</span>
