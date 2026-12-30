@@ -27,7 +27,8 @@ ix = one(ix, '</body>', ASK, 'index.html end'); wr('index.html', ix)
 sw = rd('sw.js').replace(old['nutrition.js'], md('nutrition.js'))
 if old['index.html'] not in sw: raise SystemExit('sw.js does not list index.html')
 wr('sw.js', sw.replace(old['index.html'], md('index.html')))
-wr('_headers', '/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n/sw.js\n  Cache-Control: no-cache\n/version.json\n  Cache-Control: no-store\n')
+wr('_headers', '/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n/sw.js\n  Cache-Control: no-cache\n/version.json\n  Cache-Control: no-store\n/brand.js\n  Access-Control-Allow-Origin: *\n/brand/*\n  Access-Control-Allow-Origin: *\n'  # the website borrows the holiday logos
+   )
 wr('robots.txt', 'User-agent: *\nDisallow: /\n')
 n = big = 0
 for d, _, fs in os.walk(OUT):
