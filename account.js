@@ -5,7 +5,7 @@
   'use strict';
   var API = window.RS_MEMBERS || 'https://root-strength-members.dynamicjustin.workers.dev', S = window.RS_S, q = /[?&]server=([01])/.exec(location.search);
   if (q) S.write('serverTest', q[1] === '1' ? 1 : null);
-  var on = !!S.read('serverTest', null), data = S.read('acctData', null), staff = null, skew = data ? data.skew || 0 : 0, busy = null, state = '';
+  var on = !!(window.RS_PAGE || S.read('serverTest', null) || window.RS_NEW && S.read('acct', null)), data = S.read('acctData', null), staff = null, skew = data ? data.skew || 0 : 0, busy = null, state = '';
   function token() { return S.read('acct', null); }
   function ping() { try { window.dispatchEvent(new Event('rs-account')); } catch (e) {} }
   function call(path, body) {
@@ -19,8 +19,8 @@
     if (!on || !token()) return Promise.resolve(null); if (busy) return busy;
     busy = call('/me').then(function (j) {
       state = j.offline ? 'offline' : ''; if (!j.me) return null; skew = j.now - Date.now(); j.skew = skew; data = j; S.write('acctData', j);
-      inbox(j); report(); var R = window.RS_R; if (R && JSON.stringify(S.read('realmCfg', null)) !== JSON.stringify(j.realm || null)) R.setCfg(j.realm || null); return can('bookings') ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
-    }).then(function () { busy = null; ping(); return data; }); return busy;
+      if (!window.RS_PAGE && linked()) { inbox(j); report(); } var R = window.RS_R; if (R && JSON.stringify(S.read('realmCfg', null)) !== JSON.stringify(j.realm || null)) R.setCfg(j.realm || null); return can('bookings') ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
+    }).then(function () { busy = null; ping(); cardSoon(); return data; }); return busy;
   }
   /* every change asks the server, then looks again, so the screen always shows what the server says */
   function post(path, body) { return call(path, body).then(function (j) { busy = null; return sync().then(function () { return j; }); }); }
@@ -29,7 +29,7 @@
     var e = new TextEncoder();
     return crypto.subtle.importKey('raw', e.encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']).then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('root-strength|' + email.trim().toLowerCase()), iterations: 600000 }, k, 256); }).then(hex);
   }
-  function enter(path, f) { return stretch(f.email, f.pass).then(function (k) { var b = { email: f.email, key: k }; ['first', 'last', 'plan', 'owner', 'code'].forEach(function (x) { if (f[x]) b[x] = f[x]; }); return call(path, b); }).then(function (j) { if (!j.token) return j; S.write('acct', j.token); return sync().then(function () { return j; }); }); }
+  function enter(path, f) { return stretch(f.email, f.pass).then(function (k) { var b = { email: f.email, key: k }; ['first', 'last', 'plan', 'owner', 'code'].forEach(function (x) { if (f[x]) b[x] = f[x]; }); return call(path, b); }).then(function (j) { if (!j.token) return j; if (window.RS_PAGE) { data = null; S.write('acctData', null); S.write('serverTest', 1); } S.write('acct', j.token); return sync().then(function () { return j; }); }); }
   /* the member in the shape the booking screens use */
   function me() { var m = data && data.me; return m ? { id: m.id, first: m.first, last: m.last, email: m.email, role: m.role, status: m.status, plan: m.plan, monthly: m.plan === 'month', passes: m.passes, tokens: m.tokens, hold: m.status === 'hold', since: m.since } : null; }
   /* the owner's phone sees everybody. Everyone else sees their own, plus which times are taken with no names. */
@@ -57,6 +57,29 @@
     });
     call('/did', { ids: j.todo.map(function (g) { return g.id; }) });
   }
+  /* Points and levels are kept on this phone, the account is online. The two are tied together once, so somebody else signing in on this phone never gets this member's things.
+     Same first name: tied by itself. A different name: the phone asks, once. */
+  var asking = false;
+  function linked() {
+    var m = S.me(); if (!m || !data || !data.me) return false; if (m.acct) return m.acct === data.me.id;
+    if (S.members().some(function (x) { return x.acct === data.me.id; })) return false;
+    var tie = function () { S.patch(m.id, function (x) { x.acct = data.me.id; }); }, low = function (t) { return String(t || '').trim().toLowerCase(); };
+    if (low(m.first) === low(data.me.first)) { tie(); return true; }
+    var no = 'notMe.' + m.id + '.' + data.me.id; if (!asking && !S.read(no, null) && S.ask) { asking = true; var id = data.me.id; S.ask('This phone has points saved for ' + m.first + '. You are signed in as ' + data.me.first + '. Are you the same person?', 'Yes, that\'s me', function () { if (data && data.me.id === id) { tie(); sync(); } asking = false; }, 'No', function () { S.write(no, 1); asking = false; }); }
+    return false;
+  }
+  /* what the member page on the website shows: level, coin, the eight attributes, and the Guardian or avatar. Only numbers and the look, never workouts, food or body */
+  var cardT = 0;
+  function card() {
+    if (!window.RS_NEW || window.RS_PAGE || window.RS_DEMO || !on || !token() || !linked()) return; var m = S.me(), R = window.RS_R, G = window.RS_G; if (!R || !G) return;
+    var L = R.level(m), g = S.read('guardian', null), c = { pts: m.points || 0, xp: R.total(R.of(m)), lvl: { lvl: L.lvl, into: L.into, need: L.need, pct: Math.round(L.pct * 1000) / 1000 }, st: R.attrs(m).map(function (a) { return { n: a.n, l: a.lvl, p: Math.round(a.pct * 1000) / 1000 }; }), embers: m.embers || 0, work: m.workouts || 0, path: m.path || '',
+      g: g ? { name: g.name, sp: g.sp, form: Math.min(g.form | 0, G.unlocked(L.lvl)), load: R.of(m).load || {} } : null, av: S.read('avatar', null) };
+    /* the new XP, for whoever sees it in the app */
+    var N = window.RS_XN; if (N && N.on()) { var r = N.now(), k2 = r.card.coins; c.nx = { lvl: r.card.level, tree: k2.crown ? 'Pine' : k2.tree, pre: k2.prestige, into: k2.crown ? 0 : k2.into, need: k2.crown ? 0 : k2.need, pct: k2.crown ? r.card.pine.pct : k2.pct, total: r.total, st: window.RS_XP.ATTR.map(function (a) { return { n: a[0].toUpperCase() + a.slice(1), l: Math.floor(r.card.stats[a]), p: r.card.stats[a] / 1000 }; }) }; }
+    var k = data.me.id + JSON.stringify(c); if (S.read('cardSent', '') === k) return; var dev = S.read('dev', null); if (!dev) { dev = hex(crypto.getRandomValues(new Uint8Array(8))); S.write('dev', dev); }
+    fetch('/_card', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() }, body: JSON.stringify({ do: 'put', as: data.me.id, dev: dev, card: c }), cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j.ok) S.write('cardSent', k); }).catch(function () {});
+  }
+  function cardSoon() { clearTimeout(cardT); cardT = setTimeout(card, 2500); }
   /* a short summary for the team's page: points, level and Guardian. Nothing about food, body or workouts beyond a count. */
   function report() {
     var m = S.me(); if (!m) return; var i = S.info(m.points), g = m.path === 'guardian' && m.guardian, G = window.RS_G, R = window.RS_R, dev = S.read('dev', null); if (!dev) { dev = hex(crypto.getRandomValues(new Uint8Array(8))); S.write('dev', dev); }
@@ -106,5 +129,7 @@
   window.RS_A = { can: can, staff: isStaff, unlocked: function () { return free; }, lock: lock, knock: knock, newPin: newPin, owner: function () { return !!(data && data.me && data.me.role === 'owner'); }, paid: function () { return data && data.paid; }, dues: function () { return data && data.dues || null; }, nav: nav, on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
     cfg: function () { return data && data.cfg; }, saveCfg: function (c) { if (data && c) data.cfg = c; return post('/a/cfg', { cfg: c }); },
     join: function (f) { return enter('/join', f); }, signIn: function (f) { return enter('/in', f); }, reset: function (f) { return enter('/reset', f); }, signOut: function () { return call('/exit', {}).then(forget); } };
+  ['rs-guardian', 'rs-body', 'hashchange'].forEach(function (n) { window.addEventListener(n, cardSoon); });
+  if (!window.RS_PAGE) setInterval(function () { if (document.visibilityState === 'visible') card(); }, 10000); // new gear or a new look shows on the member page within half a minute
   if (on) { sync(); document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') { away = Date.now(); return; } if (free && away && Date.now() - away > 3e5) { lock(); if (/^#(Members|Person|Doors|Bookings|Money|Team|Service)/.test(window.location.hash)) window.location.hash = 'Main'; } sync(); }); }
 })();
