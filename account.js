@@ -19,7 +19,7 @@
     if (!on || !token()) return Promise.resolve(null); if (busy) return busy;
     busy = call('/me').then(function (j) {
       state = j.offline ? 'offline' : ''; if (!j.me) return null; skew = j.now - Date.now(); j.skew = skew; data = j; S.write('acctData', j);
-      if (!window.RS_PAGE && linked()) { inbox(j); if (j.perks && j.perks.gear) peakGear(); report(); } var R = window.RS_R; if (R && JSON.stringify(S.read('realmCfg', null)) !== JSON.stringify(j.realm || null)) R.setCfg(j.realm || null); return can('bookings') ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
+      if (!window.RS_PAGE && linked()) { inbox(j); if (j.perks && j.perks.gear) peakGear(); paidGear(j.gear); report(); } var R = window.RS_R; if (R && JSON.stringify(S.read('realmCfg', null)) !== JSON.stringify(j.realm || null)) R.setCfg(j.realm || null); return can('bookings') ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
     }).then(function () { busy = null; ping(); cardSoon(); return data; }); return busy;
   }
   /* every change asks the server, then looks again, so the screen always shows what the server says */
@@ -62,6 +62,14 @@
     var m = S.me(), g = S.read('guardian', null), R = window.RS_R, G = window.RS_G; if (!m || !g || !R || !G || !G.SPECIES[g.sp] || R.of(m).peakSet) return; var k = G.SPECIES[g.sp].k;
     R.edit(function (r) { r.peakSet = k; R.GEAR.forEach(function (it) { if (it.id.indexOf(k + '_') || it.soon) return; if (r.owned.indexOf(it.id) < 0) r.owned.push(it.id); if (!r.load[it.slot]) r.load[it.slot] = it.id; }); });
     try { window.dispatchEvent(new Event('rs-guardian')); } catch (e) {} S.ask(g.name + ' just got a full set of ' + G.SPECIES[g.sp].n + ' gear. All ten pieces are yours to keep.', 'Nice!');
+  }
+  /* gear they paid for, unlocked by the gym team. Kept with the account: a new phone gets it back, and gear the team took back goes away again */
+  function paidGear(list) {
+    var m = S.me(), g = S.read('guardian', null), R = window.RS_R, G = window.RS_G; if (!m || !g || !R || !G || !Array.isArray(list)) return; var want = [], r = R.of(m), had = r.paid || [];
+    list.forEach(function (x) { R.SLOTS.forEach(function (q, i) { var sp = G.SPECIES[x.kind === 'set' ? x.n : Math.floor(x.n / 10)]; if (sp && (x.kind === 'set' || x.n % 10 === i) && want.indexOf(sp.k + '_' + q[0]) < 0) want.push(sp.k + '_' + q[0]); }); });
+    var add = want.filter(function (id) { return R.get(id) && had.indexOf(id) < 0; }), gone = had.filter(function (id) { return want.indexOf(id) < 0 && (!r.peakSet || id.indexOf(r.peakSet + '_')) && !(r.buys || []).some(function (b) { return b.id === id; }); }); if (!add.length && !gone.length) return;
+    R.edit(function (r) { r.paid = want; add.forEach(function (id) { var s = R.get(id).slot; if (r.owned.indexOf(id) < 0) r.owned.push(id); if (!r.load[s]) r.load[s] = id; }); r.owned = r.owned.filter(function (id) { return gone.indexOf(id) < 0; }); Object.keys(r.load).forEach(function (s) { if (gone.indexOf(r.load[s]) >= 0) delete r.load[s]; }); });
+    try { window.dispatchEvent(new Event('rs-guardian')); } catch (e) {} if (add.length) S.ask(add.length === 1 ? R.get(add[0]).name + ' is unlocked. Find it under My gear.' : add.length + ' new pieces of gear are unlocked. Find them under My gear.', 'Nice!');
   }
   /* Points and levels are kept on this phone, the account is online. The two are tied together once, so somebody else signing in on this phone never gets this member's things.
      Same first name: tied by itself. A different name: the phone asks, once. */

@@ -127,6 +127,9 @@
       GEAR.push(it); BY[id] = it;
     });
   });
+  /* what a piece costs in dollars, before tax, and a full set of ten */
+  var CASH = { Common: 2.99, Rare: 3.99, Epic: 5.99, Legendary: 9.99 }, SETCASH = 39.99;
+  function cash(it) { return CASH[it.rare]; }
   function price(it) { return cfg().prices[it.rare]; }
   function sets(r) { var n = {}; Object.keys(r.load).forEach(function (s) { var it = BY[r.load[s]]; if (it) n[it.sp] = (n[it.sp] || 0) + 1; }); return Object.keys(n).map(function (k) { var c = n[k]; return { sp: +k, n: c, b: c >= 10 ? 5 : c >= 6 ? 3 : c >= 3 ? 2 : 0 }; }).sort(function (a, b) { return b.n - a.n; }); }
   function bonus(r) { // percent added by gear, shown separately from what was earned
@@ -503,7 +506,7 @@
       x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; for (var k = P.length - 1; k >= 0; k--) { var q = P[k]; q.y -= q.v * dt; if (q.y < -8) { P.splice(k, 1); add(false); continue; } x.globalAlpha = Math.max(0, Math.min(1, q.y / H * 1.5)) * (0.55 + 0.45 * Math.sin(t * 0.005 + q.p)); x.drawImage(dot, q.x + Math.sin(t * q.w + q.p) * 14 - q.s, q.y - q.s, q.s * 2, q.s * 2); } raf = requestAnimationFrame(frame); }
     if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis && !raf) { last = 0; raf = requestAnimationFrame(frame); } }).observe(cv);
   }
-  window.RS_R = { treated: treated, untreat: untreat, sparks: sparks, PATHS: PATHS, PI: PI, ACTS: ACTS, DEF: DEF, cfg: cfg, setCfg: setCfg, SLOTS: SLOTS, GEAR: GEAR, get: function (id) { return BY[id]; }, RARE: RARE, price: price, of: of, mine: mine, edit: edit, total: total, level: level, levelOf: levelOf, cum: cum, award: award, rollup: rollup, workout: workout, selfLog: selfLog, sync: sync,
+  window.RS_R = { cash: cash, SETCASH: SETCASH, treated: treated, untreat: untreat, sparks: sparks, PATHS: PATHS, PI: PI, ACTS: ACTS, DEF: DEF, cfg: cfg, setCfg: setCfg, SLOTS: SLOTS, GEAR: GEAR, get: function (id) { return BY[id]; }, RARE: RARE, price: price, of: of, mine: mine, edit: edit, total: total, level: level, levelOf: levelOf, cum: cum, award: award, rollup: rollup, workout: workout, selfLog: selfLog, sync: sync,
     attrs: attrs, power: power, bonus: bonus, sets: sets, owns: owns, canBuy: canBuy, buy: buy, equip: equip, remove: remove, BADGES: BADGES, badges: badges, wk: wk, Figure: Figure, hall: hall, shot: shot, still: still, key: key, embers: function () { var m = S.me(); return m ? (of(m), S.me().embers || 0) : 0; } };
   if (S.me()) { of(S.me()); sync(); rollup(); badges(); S.keep(); }
 })();
