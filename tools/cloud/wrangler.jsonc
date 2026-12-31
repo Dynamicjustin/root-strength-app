@@ -8,5 +8,5 @@
   "preview_urls": false,
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/*.mp4"], "html_handling": "none", "not_found_handling": "none" },
   "services": [{ "binding": "MEMBERS", "service": "root-strength-members" }, { "binding": "DOOR", "service": "root-strength-door" }, { "binding": "FOODS", "service": "root-strength-foods" }],
-  "d1_databases": [{ "binding": "MOVE", "database_name": "root-strength-move", "database_id": "5cda2ddf-43e5-4e28-9445-75712d83a0c2" }]
+  "d1_databases": [{ "binding": "MOVE", "database_name": "root-strength-move", "database_id": "5cda2ddf-43e5-4e28-9445-75712d83a0c2" }, { "binding": "XP", "database_name": "root-strength-xp", "database_id": "faeae55e-b1b0-4f8f-a931-5c5934f11c5a" }]
 }

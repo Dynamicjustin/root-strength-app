@@ -2,7 +2,9 @@
    - Files come from dist/ (made by build.py). This code only runs for what is not a file.
    - /_srv/members, /_srv/door and /_srv/foods hand a request on to the same servers the app has always used. Those servers only listen to the app's first
      address, so it is passed along as that; they are not changed at all. The gym computer never comes through here, and its own channel (/g/) is refused.
-   - /_move carries what is saved on a phone from the old app to this one. The phone locks it first (AES-GCM), so what is kept here cannot be read, and it is gone within the hour. */
+   - /_move carries what is saved on a phone from the old app to this one. The phone locks it first (AES-GCM), so what is kept here cannot be read, and it is gone within the hour.
+   - /_xp saves what a member did, for their XP (xp.js). */
+import { xp } from './xp.js';
 const FIRST = 'https://dynamicjustin.github.io', HOUR = 36e5, MAX = 6e6, PART = 9e5;
 const say = (o, s, h) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, h) });
 async function pass(req, env, u) {
@@ -48,6 +50,7 @@ export default {
     try {
       if (u.pathname.startsWith('/_srv/')) return await pass(req, env, u);
       if (u.pathname === '/_move') return await move(req, env, u);
+      if (u.pathname === '/_xp') return await xp(req, env, u);
     } catch (e) { console.error(u.pathname, e && e.message); return say({ error: 'Something went wrong. Try again.' }, 500); }
     if (/\.mp4$/i.test(u.pathname)) return clip(req, env);
     if ((req.method === 'GET' || req.method === 'HEAD') && u.pathname.endsWith('/')) { u.pathname += 'index.html'; return env.ASSETS.fetch(new Request(u, req)); }
