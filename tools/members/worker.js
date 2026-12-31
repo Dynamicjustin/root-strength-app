@@ -24,6 +24,7 @@ const setup = (db) => ready || (ready = db.batch([
   'CREATE TABLE IF NOT EXISTS job (id TEXT PRIMARY KEY, kind TEXT, m TEXT, door TEXT, st TEXT, t INTEGER, msg TEXT)',
   'CREATE TABLE IF NOT EXISTS entry (t INTEGER, door TEXT, m TEXT, how TEXT, PRIMARY KEY (t, door, m))',
   'CREATE TABLE IF NOT EXISTS tier (m TEXT PRIMARY KEY, k TEXT, gear INTEGER DEFAULT 0)', // which monthly plan. member.plan stays 'month', which is all the doors ever look at
+  'CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, m TEXT, item TEXT, name TEXT, cat TEXT, sub INTEGER, gst INTEGER, pst INTEGER, st TEXT, test INTEGER, t INTEGER, paid INTEGER, undo TEXT, ref TEXT)', // what people buy online. st: open, paid, off or undone
   'CREATE TABLE IF NOT EXISTS leaving (b TEXT PRIMARY KEY, t INTEGER)', 'CREATE TABLE IF NOT EXISTS unsure (b TEXT PRIMARY KEY)'
 ].map((q) => db.prepare(q))).catch((e) => { ready = null; throw e; }));
 
@@ -86,6 +87,20 @@ const far = (a, b) => { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.co
 export const GRACE = 3;
 /* the monthly plans: what a month costs, the sauna visits that come with each payment, and what one more sauna visit costs (null: the member price in Hours and rules) */
 export const TIERS = { foundation: { n: 'Foundation', cents: 7000, saunas: 0, sauna: null }, growth: { n: 'Growth', cents: 10000, saunas: 2, sauna: null }, peak: { n: 'Peak', cents: 12000, saunas: 8, sauna: 20, gear: 1 } };
+/* ---- everything that can be bought online. The price is always worked out here, never taken from the phone ---- */
+export const PACKS = { payg: { 1: 3500, 5: 11000, 10: 20000, 20: 36000 }, member: { 1: 2500, 5: 9000, 10: 16000, 20: 30000 }, peak: { 1: 2000, 5: 7500, 10: 14000, 20: 26000 } }, VISITS = { 1: 2000, 5: 8000 }, SETCENTS = 3999;
+const TREES = ['Oak', 'Poplar', 'Cedar', 'Ash', 'Spruce', 'Birch', 'Willow', 'Maple'], PIECES = [['Crown', 999], ['Armour', 999], ['Gauntlets', 299], ['Greaves', 299], ['Shield', 599], ['Amulet', 399], ['Ring', 399], ['Cloak', 599], ['Blade', 599], ['Relic', 399]];
+/* tier: '' for pay as you go. what: what the books call it. Null when there is no such thing */
+export function shopItem(code, tier) {
+  const x = /^(plan|tokens|visits|gear|set)-([a-z]{1,12}|\d{1,2})$/.exec(String(code)), k = x && x[1], v = x && x[2], n = +v; if (!x) return null;
+  if (k === 'plan') return isTier(v) ? { what: 'month', cat: 'member', tier: v, cents: TIERS[v].cents, name: TIERS[v].n + ' membership, one month', more: 'Gym included' + (TIERS[v].saunas ? ', ' + TIERS[v].saunas + ' saunas' : '') + (TIERS[v].gear ? ', all 10 pieces of gear for your Guardian' : '') } : null;
+  if (k === 'tokens') { const p = PACKS[tier === 'peak' ? 'peak' : tier ? 'member' : 'payg'][v]; return p ? { what: 'tokens', cat: 'sauna', n, cents: p, name: n + (n > 1 ? ' sauna tokens' : ' sauna token'), more: (tier === 'peak' ? 'Peak price' : tier ? 'Member price' : 'One token is one sauna visit') } : null; }
+  if (k === 'visits') return Object.hasOwn(VISITS, v) ? { what: 'passes', cat: 'gym', n, cents: VISITS[v], name: n + (n > 1 ? ' gym visits' : ' gym visit'), more: 'Book each visit in the app' } : null;
+  if (k === 'set') return /^\d$/.test(v) && TREES[n] ? { what: 'set', cat: 'merch', n, cents: SETCENTS, name: 'Full ' + TREES[n] + ' set', more: 'All 10 pieces of gear, yours to keep' } : null;
+  const q = /^\d+$/.test(v) && TREES[Math.floor(n / 10)] && PIECES[n % 10]; return q ? { what: 'gear', cat: 'merch', n, cents: q[1], name: TREES[Math.floor(n / 10)] + ' ' + q[0], more: 'Guardian gear, yours to keep' } : null;
+}
+/* tax goes on top, and only once the gym is registered for it (Money, Tax and documents) */
+export function addTax(cents, cat, d, b) { return { gst: b.gst && d >= b.gst ? Math.round(cents * 0.05) : 0, pst: b.pst && d >= b.pst && b.pstcats.includes(cat) ? Math.round(cents * 0.07) : 0 }; }
 const isTier = (k) => typeof k === 'string' && Object.hasOwn(TIERS, k);
 export function dues(m, upto, today) { if (m.plan !== 'month' || m.role !== 'member' || m.status !== 'ok') return null; const due = upto || local(m.since || m.made).d, last = plus(due, GRACE); return today < due ? null : { due, last, stop: today > last }; }
 const LATEPAY = 'Your monthly payment is late, so booking and doors are off. They come back as soon as it is paid. Please talk to the Root Strength team.';
@@ -187,7 +202,36 @@ export default {
 
       const getConf = async (k) => { const r = await one('SELECT j FROM conf WHERE k = ?', k); return r ? JSON.parse(r.j) : null; }, setConf = (k, v) => run('INSERT INTO conf VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET j = excluded.j', k, JSON.stringify(v));
       const tierOf = async (m) => { if (m.plan !== 'month') return ''; const r = await one('SELECT k FROM tier WHERE m = ?', m.id); return r && isTier(r.k) ? r.k : 'foundation'; }, saunaPrice = (m, k, r) => m.plan !== 'month' ? r.price : k && TIERS[k].sauna != null ? Math.min(TIERS[k].sauna, r.member) : r.member;
+      /* one more month: moves the paid-until day on, adds the saunas that come with the plan, and the Peak gear. q: database steps to add to. undo: how to take it back */
+      const monthPaid = async (m, d, q, undo, tier) => {
+        const p = await one('SELECT * FROM paid WHERE m = ?', m.id), near = p && p.upto >= plus(today, -40), to = addMonth(near ? p.upto : d, near ? p.day : +d.slice(8)), k = tier || await tierOf(m), T = k && TIERS[k]; undo.upto = p ? p.upto : null;
+        q.push(db.prepare('INSERT INTO paid VALUES (?1, ?2, ?3) ON CONFLICT(m) DO UPDATE SET upto = excluded.upto, day = excluded.day').bind(m.id, to, near ? p.day : +d.slice(8)));
+        if (T && T.saunas) { undo.saunas = T.saunas; q.push(db.prepare('UPDATE member SET tokens = tokens + ? WHERE id = ?').bind(T.saunas, m.id)); } if (T && T.gear) q.push(db.prepare('UPDATE tier SET gear = 1 WHERE m = ?').bind(m.id));
+      };
       const setTier = (id, k) => run('INSERT INTO tier (m, k) VALUES (?1, ?2) ON CONFLICT(m) DO UPDATE SET k = excluded.k', id, k);
+      const taxes = async () => Object.assign({}, BOOKS, await getConf('books'));
+      /* why somebody can't buy this right now, or '' */
+      const cantBuy = async (m, x) => {
+        if (m.status === 'new') return 'Come and meet us first. Once you\'re approved, you can buy it here.'; if (m.status !== 'ok') return 'Your access is paused. Please talk to the Root Strength team.';
+        if (x.what === 'passes' && m.plan === 'month') return 'The gym is already included in your membership.';
+        if ((x.what === 'gear' || x.what === 'set') && await one('SELECT id FROM gift WHERE m = ? AND kind = ? AND n = ?', m.id, x.what, x.n)) return 'You already own that.'; return '';
+      };
+      /* THE PAYMENT COMPANY PLUGS IN HERE.
+         payAt: given an order, answers with the web page where the person pays. Today that is our own test page. With Stripe it asks Stripe for a checkout page for o.sub + o.gst + o.pst cents, with o.id as the reference.
+         paidFor: called once the payment company says the money arrived (never because a phone says so). It hands over what was bought, once. */
+      const payAt = async (o) => '/pay?order=' + o.id;
+      const paidFor = async (id, ref) => {
+        const o = await one("UPDATE orders SET st = 'paid', paid = ?, ref = ? WHERE id = ? AND st = 'open' RETURNING *", now, ref || '', id); if (!o) return false;
+        try {
+          const m = await one("SELECT * FROM member WHERE id = ? AND status != 'gone'", o.m), x = shopItem(o.item, m && await tierOf(m)), q = [], undo = {}; if (!m || !x) throw new Error('gone');
+          if (x.what === 'month' && m.role === 'member') { if (m.plan !== 'month') q.push(db.prepare("UPDATE member SET plan = 'month' WHERE id = ?").bind(m.id)); q.push(db.prepare('INSERT INTO tier (m, k) VALUES (?1, ?2) ON CONFLICT(m) DO UPDATE SET k = excluded.k').bind(m.id, x.tier)); await monthPaid(m, today, q, undo, x.tier); }
+          if (x.what === 'tokens' || x.what === 'passes') { undo[x.what] = x.n; q.push(db.prepare('UPDATE member SET ' + x.what + ' = ' + x.what + ' + ? WHERE id = ?').bind(x.n, m.id)); }
+          if (x.what === 'gear' || x.what === 'set') { undo.gift = 'g' + rnd(8); q.push(db.prepare('INSERT INTO gift (id, m, kind, n, why, t, done) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(undo.gift, m.id, x.what, x.n, o.name, now, now)); }
+          /* a test never touches the books */
+          if (!o.test) q.push(db.prepare('INSERT INTO money (id, d, kind, cat, m, cents, gst, pst, biz, how, note, who, t, undo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind('x' + o.id.slice(1), today, 'in', o.cat, m.id, o.sub + o.gst + o.pst, o.gst, o.pst, 100, 'card', 'Online: ' + o.name, m.id, now, JSON.stringify(undo)));
+          q.push(db.prepare('UPDATE orders SET undo = ? WHERE id = ?').bind(JSON.stringify(undo), o.id)); await db.batch(q); await log(m.id, m.id, (o.test ? 'Test purchase: ' : 'Bought online: ') + o.name); return true;
+        } catch (e) { await run("UPDATE orders SET st = 'open', paid = NULL WHERE id = ?", o.id); throw e; }
+      };
       const around = () => all('SELECT * FROM booking WHERE gone = 0 AND z > ? AND s < ?', now - DAY, now + DAY);
 
       /* ---- the gym program: the only thing that talks to the doors. It asks every 2 seconds and gets back what every fob may do ---- */
@@ -267,6 +311,24 @@ export default {
       /* what the member's phone keeps (points, level, Guardian). It is only shown to staff, never used to open doors or for money */
       if (POST('/snap')) { const v = (x, n) => Math.max(0, Math.min(n, Math.round(+x) || 0)), g = body.g && typeof body.g === 'object' ? { name: text(body.g.name, 30), sp: text(body.g.sp, 20), form: v(body.g.form, 3), lvl: v(body.g.lvl, 100), auto: body.g.auto === 0 ? 0 : 1 } : null, j = { pts: v(body.pts, 1e7), tier: text(body.tier, 20), lvl: v(body.lvl, 64), work: v(body.work, 1e5), days: v(body.days, 1e5), embers: v(body.embers, 1e8), g }, old = await one('SELECT * FROM snap WHERE m = ?', me.id), dev = text(body.dev, 40); if (!old || old.dev === dev || j.pts >= JSON.parse(old.j).pts) await run('INSERT INTO snap VALUES (?1, ?2, ?3, ?4) ON CONFLICT(m) DO UPDATE SET j = excluded.j, dev = excluded.dev, t = excluded.t', me.id, JSON.stringify(j), dev, now); return say({ ok: 1 }); }
       if (POST('/did')) { for (const id of (Array.isArray(body.ids) ? body.ids : []).slice(0, 50)) await run('UPDATE gift SET done = ? WHERE id = ? AND m = ?', now, String(id), me.id); return say({ ok: 1 }); }
+      /* ---- buying online: look at the price, start an order, look at an order ---- */
+      if (GET('/shop')) { const k = await tierOf(me); return say({ tier: k, role: me.role, plan: me.plan, plans: Object.keys(TIERS).map((q) => ({ item: 'plan-' + q, name: TIERS[q].n, cents: TIERS[q].cents, saunas: TIERS[q].saunas })), tokens: [1, 5, 10, 20].map((n) => ({ item: 'tokens-' + n, n, cents: shopItem('tokens-' + n, k).cents })), visits: me.plan === 'month' ? [] : [1, 5].map((n) => ({ item: 'visits-' + n, n, cents: VISITS[n] })) }); }
+      if (POST('/buy/look') || POST('/buy')) {
+        const x = shopItem(body.item, await tierOf(me)); if (!x) return no('That isn\'t for sale.', 404); const why = await cantBuy(me, x), t = addTax(x.cents, x.cat, today, await taxes());
+        const o = { item: String(body.item), name: x.name, more: x.more, sub: x.cents, gst: t.gst, pst: t.pst, total: x.cents + t.gst + t.pst, taxed: !!(await taxes()).gst }; if (path === '/buy/look') return say(Object.assign(o, { cant: why })); if (why) return no(why, 409); if (await limit('buy', 40, 60 * MIN)) return no('Too many tries. Wait a while and try again.', 429);
+        const id = 'o' + rnd(12); await db.batch([db.prepare("DELETE FROM orders WHERE st = 'open' AND t < ?").bind(now - 7 * DAY), db.prepare("INSERT INTO orders (id, m, item, name, cat, sub, gst, pst, st, test, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', 1, ?)").bind(id, me.id, o.item, o.name, x.cat, o.sub, o.gst, o.pst, now)]); return say({ id, url: await payAt(Object.assign({ id }, o)) });
+      }
+      if (POST('/buy/order') || POST('/buy/test')) {
+        const o = await one('SELECT * FROM orders WHERE id = ? AND m = ?', String(body.id), me.id); if (!o) return no('We can\'t find that order.', 404);
+        if (path === '/buy/test') { /* only an owner may pretend, only on a test order, and it never reaches the books */
+          if (!boss || !o.test) return no('Only an Owner can try a test payment.', 403);
+          if (body.do === 'paid') { if (!await paidFor(o.id, 'test')) return no('That order is already finished.', 409); }
+          else if (body.do === 'off') await run("UPDATE orders SET st = 'off' WHERE id = ? AND st = 'open'", o.id);
+          else if (body.do === 'undo') { const u = await one("UPDATE orders SET st = 'undone' WHERE id = ? AND st = 'paid' RETURNING undo", o.id); if (!u) return no('There is nothing to undo.', 409); const z = JSON.parse(u.undo || '{}'), q = []; if (z.gift) q.push(db.prepare('DELETE FROM gift WHERE id = ? AND m = ?').bind(z.gift, me.id)); for (const k of ['tokens', 'passes']) if (z[k]) q.push(db.prepare('UPDATE member SET ' + k + ' = MAX(0, ' + k + ' - ?) WHERE id = ?').bind(z[k], me.id)); if (q.length) await db.batch(q); }
+          else return no('Pick one.');
+        }
+        const n = await one('SELECT * FROM orders WHERE id = ?', o.id); return say({ id: n.id, item: n.item, name: n.name, sub: n.sub, gst: n.gst, pst: n.pst, total: n.sub + n.gst + n.pst, st: n.st, test: !!n.test, may: boss });
+      }
       const take = async (m, room, d, at) => {
         if (m.status === 'new') return 'Come and meet us first. Once you\'re approved, you can book.'; if (m.status !== 'ok') return 'Your access is paused. Please talk to the Root Strength team.'; const w = await mustPay(m); if (w && w.stop) return LATEPAY;
         if (!['gym', 'sauna'].includes(room) || !okDay(d) || !Number.isInteger(at)) return 'Pick a time.'; if (d < today || d >= plus(today, c.ahead)) return 'That day can\'t be booked yet.';
@@ -368,7 +430,7 @@ export default {
       if (POST('/a/void')) { // nothing is ever erased from the books: a mistake is crossed out and stays on the list
         if (await one("SELECT id FROM money WHERE void IS NULL AND cents < 0 AND json_extract(undo, '$.of') = ?", String(body.id))) return no('Some of that was refunded. Cross out the refund first.', 409);
         const e = await one('UPDATE money SET void = ? WHERE id = ? AND void IS NULL RETURNING *', now, String(body.id)); if (!e) return no('That one is already crossed out.', 409); const u = e.undo ? JSON.parse(e.undo) : {}, q = [db.prepare('DELETE FROM paidb WHERE x = ?').bind(e.id)];
-        if (u.upto !== undefined) q.push(u.upto ? db.prepare('UPDATE paid SET upto = ? WHERE m = ?').bind(u.upto, e.m) : db.prepare('DELETE FROM paid WHERE m = ?').bind(e.m)); if (u.tokens) q.push(db.prepare('UPDATE member SET tokens = MAX(0, tokens - ?) WHERE id = ?').bind(u.tokens, e.m)); if (u.saunas) q.push(db.prepare('UPDATE member SET tokens = MAX(0, tokens - ?) WHERE id = ?').bind(u.saunas, e.m)); if (u.passes) q.push(db.prepare('UPDATE member SET passes = MAX(0, passes - ?) WHERE id = ?').bind(u.passes, e.m));
+        if (u.upto !== undefined) q.push(u.upto ? db.prepare('UPDATE paid SET upto = ? WHERE m = ?').bind(u.upto, e.m) : db.prepare('DELETE FROM paid WHERE m = ?').bind(e.m)); if (u.tokens) q.push(db.prepare('UPDATE member SET tokens = MAX(0, tokens - ?) WHERE id = ?').bind(u.tokens, e.m)); if (u.saunas) q.push(db.prepare('UPDATE member SET tokens = MAX(0, tokens - ?) WHERE id = ?').bind(u.saunas, e.m)); if (u.passes) q.push(db.prepare('UPDATE member SET passes = MAX(0, passes - ?) WHERE id = ?').bind(u.passes, e.m)); if (u.gift) q.push(db.prepare('DELETE FROM gift WHERE id = ? AND m = ?').bind(u.gift, e.m));
         await db.batch(q); await log(me.id, e.m, 'Crossed out ' + (e.cents / 100).toFixed(2) + ' in the books'); return say({ ok: 1 });
       }
       if (POST('/a/receipt')) { if (typeof body.img !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(body.img)) return no('That picture didn\'t work.'); if (!await one('SELECT id FROM money WHERE id = ?', String(body.id))) return no('Save the cost first.', 404); await run('INSERT OR REPLACE INTO receipt VALUES (?, ?, ?)', String(body.id), body.img, now); return say({ ok: 1 }); }
@@ -404,8 +466,7 @@ export default {
       if (POST('/a/pay')) {
         const what = body.what, n = body.cents, d = String(body.d || today); if (!['month', 'visits', 'tokens', 'passes', 'merch', 'other', 'deposit', 'depositback'].includes(what) || !Number.isInteger(n) || n < 1 || n > 1e7) return no('Check the amount.'); if (!okDay(d) || d > plus(today, 1)) return no('Check the date.');
         const cat = { month: 'member', visits: 'sauna', tokens: 'sauna', passes: 'gym' }[what] || what, q = [], undo = {}, id = 'x' + rnd(8); let c2 = cat;
-        if (what === 'month') { const p = await one('SELECT * FROM paid WHERE m = ?', m.id), from = p && p.upto >= plus(today, -40) ? p.upto : d, day = p && p.upto >= plus(today, -40) ? p.day : +d.slice(8), to = addMonth(from, day); undo.upto = p ? p.upto : null; q.push(db.prepare('INSERT INTO paid VALUES (?1, ?2, ?3) ON CONFLICT(m) DO UPDATE SET upto = excluded.upto, day = excluded.day').bind(m.id, to, day));
-          const k = await tierOf(m), T = k && TIERS[k]; if (T && T.saunas) { undo.saunas = T.saunas; q.push(db.prepare('UPDATE member SET tokens = tokens + ? WHERE id = ?').bind(T.saunas, m.id)); } if (T && T.gear) q.push(db.prepare('UPDATE tier SET gear = 1 WHERE m = ?').bind(m.id)); }
+        if (what === 'month') await monthPaid(m, d, q, undo);
         if (what === 'visits') { const o = await owes(m.id), sum = o.reduce((a, b) => a + b.due * 100, 0); if (!o.length || sum !== n) return no('That doesn\'t match what they owe. Look again.', 409); if (o.every((b) => b.room === 'gym')) c2 = 'gym'; else if (o.some((b) => b.room === 'gym')) { /* a mix is written as two lines, so gym and sauna stay apart in the books */ const gy = o.filter((b) => b.room === 'gym'), gs = gy.reduce((a, b) => a + b.due * 100, 0), t = split(gs, 'gym', d, await books()), i2 = 'x' + rnd(8); q.push(db.prepare(MONEY).bind(i2, d, 'in', 'gym', m.id, gs, t.gst, t.pst, 100, HOW.includes(body.how) ? body.how : 'other', text(body.note, 160), me.id, now, null)); for (const b of gy) q.push(db.prepare('INSERT OR IGNORE INTO paidb VALUES (?, ?)').bind(b.id, i2)); body.cents = n - gs; } for (const b of o) q.push(db.prepare('INSERT OR IGNORE INTO paidb VALUES (?, ?)').bind(b.id, id)); }
         if (['tokens', 'passes'].includes(what)) { const k = body.n; if (!Number.isInteger(k) || k < 1 || k > 50) return no('How many visits?'); undo[what] = k; q.push(db.prepare('UPDATE member SET ' + what + ' = ' + what + ' + ? WHERE id = ?').bind(k, m.id)); }
         const t = split(body.cents, c2, d, await books()); q.push(db.prepare(MONEY).bind(id, d, 'in', c2, m.id, body.cents, t.gst, t.pst, 100, HOW.includes(body.how) ? body.how : 'other', text(body.note, 160), me.id, now, JSON.stringify(undo))); await db.batch(q); await log(me.id, m.id, 'Took a payment of $' + (n / 100).toFixed(2)); return say({ ok: 1 });

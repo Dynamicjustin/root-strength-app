@@ -32,6 +32,9 @@ shutil.copytree(os.path.join(HERE, 'memberpics'), os.path.join(OUT, 'memberpics'
 mp = open(os.path.join(HERE, 'member.html'), encoding='utf-8').read()
 for f in ('guardians.js', 'packs/avatar.js', 'store.js', 'account.js', 'booking.js', 'avatar.js'): mp = one(mp, f'src="{f}"', f'src="{f}?v={md(f)}"', 'member.html')
 wr('member.html', mp)
+pg = open(os.path.join(HERE, 'pay.html'), encoding='utf-8').read()  # buying online
+for f in ('store.js', 'account.js'): pg = one(pg, f'src="{f}"', f'src="{f}?v={md(f)}"', 'pay.html')
+wr('pay.html', pg)
 wr('_headers', '/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n/sw.js\n  Cache-Control: no-cache\n/version.json\n  Cache-Control: no-store\n/brand.js\n  Access-Control-Allow-Origin: *\n/brand/*\n  Access-Control-Allow-Origin: *\n'  # the website borrows the holiday logos
    )
 wr('robots.txt', 'User-agent: *\nDisallow: /\n')

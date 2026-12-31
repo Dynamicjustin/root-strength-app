@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div><h3>Sauna tokens</h3><strong id="tk"></strong><p id="tt"></p><button class="btn" type="button" data-go="book" data-room="sauna">Book the sauna</button></div>
 <div><h3>Gym visits</h3><strong id="gy"></strong><p id="gt"></p><button class="btn" type="button" data-go="book" data-room="gym">Book the gym</button></div></div>
 <h3 style="margin-top:34px">Tokens you've already used on bookings</h3><ul class="ls" id="tu"></ul>
-<p class="m" style="margin-top:20px">Need more? Ask the gym team and they'll add them. They show here right away.</p></section>
+<p style="margin-top:22px"><a class="btn" href="/pay">Buy tokens or pay my membership</a></p></section>
 
 <style>
 .rm{display:flex;gap:10px;margin:18px 0}.rm button{flex:1;max-width:260px;min-height:60px;border-radius:10px;border:2px solid #38404f;background:var(--panel);font:700 23px var(--disp)}.rm [data-r=sauna][aria-pressed=true]{border-color:#ff8a2a;background:#3a1606}.rm [data-r=gym][aria-pressed=true]{border-color:var(--blue);background:#0b2947}
@@ -175,9 +175,10 @@ function form(r){reset=r;$('sh').textContent=r?'New password':'Member sign in';$
 $('fg').onclick=()=>form(!reset);
 $('sf').onsubmit=async e=>{e.preventDefault();if(busy)return;const f={email:$('em').value.trim(),pass:$('pw').value};if(reset){f.code=$('cd').value.trim();if(f.pass.length<10){$('se').textContent='Your password needs at least 10 characters.';$('se').hidden=false;return}}
  busy=1;const t=$('go').textContent;$('go').disabled=true;$('go').textContent='One moment…';$('se').hidden=true;clear();let r;try{r=await(reset?A.reset(f):A.signIn(f))}catch(x){r={err:'That didn\'t work in this browser. Try again.'}}busy=0;$('go').disabled=false;$('go').textContent=t;
- if(r.err){$('se').textContent=r.err;$('se').hidden=false;return}$('sf').reset();form(0);draw();card();scrollTo(0,0)};
+ if(r.err){$('se').textContent=r.err;$('se').hidden=false;return}$('sf').reset();form(0);if(go())return;draw();card();scrollTo(0,0)};
 $('out').onclick=()=>S.ask('Sign out here? Your bookings stay.','Sign out',()=>A.signOut().then(()=>{clear();draw();scrollTo(0,0)}),'Stay');
 addEventListener('rs-account',()=>{if(!A.token())clear();draw()});document.addEventListener('visibilitychange',fresh);setInterval(fresh,20000);
-draw();card();tab(location.hash.slice(1));
+const to=new URLSearchParams(location.search).get('to'),go=()=>{if(to&&/^\/pay(\?(item|order)=[a-z0-9-]{1,40})?$/.test(to)&&A.token()){location.replace(to);return true}};
+if(!go()){draw();card();tab(location.hash.slice(1))}
 }
 </script></body></html>

@@ -55,6 +55,7 @@ export default {
       if (u.pathname === '/_card') return await card(req, env, u);
     } catch (e) { console.error(u.pathname, e && e.message); return say({ error: 'Something went wrong. Try again.' }, 500); }
     if (/\.mp4$/i.test(u.pathname)) return clip(req, env);
+    if (u.pathname === '/pay' && (req.method === 'GET' || req.method === 'HEAD')) { u.pathname = '/pay.html'; return env.ASSETS.fetch(new Request(u, req)); }
     if (/^\/member\/?$/.test(u.pathname) && (req.method === 'GET' || req.method === 'HEAD')) { u.pathname = '/member.html'; return env.ASSETS.fetch(new Request(u, req)); }
     if ((req.method === 'GET' || req.method === 'HEAD') && u.pathname.endsWith('/')) { u.pathname += 'index.html'; return env.ASSETS.fetch(new Request(u, req)); }
     return new Response('Not found', { status: 404 });
