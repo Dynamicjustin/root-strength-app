@@ -22,6 +22,9 @@
   }
   /* what this just added, by kind of training */
   function gained(was) { var now = P.now(); return X.ATTR.map(function (a) { return [a, now.xp[a] - was.xp[a]]; }).filter(function (v) { return v[1] > 0; }); }
+  /* the levels everybody has today get Nutrition too: two meals logged is a food day */
+  function fed() { var m = S.me(), F = window.RS_F, R = window.RS_R; if (!m || !F || !R) return; var y = F.day(S.day()); if (['b', 'l', 's', 'x'].filter(function (q) { return (y[q] || []).length; }).length >= 2) R.award(m.id, 'food', { ref: 'f' + S.day() }); }
+  window.addEventListener('hashchange', fed);
   /* food days with two meals, and bookings the gym saw them come to. Each is counted once */
   function scan() {
     if (!on()) return; var m = S.me(), k = 'xpSeen.' + m.id, seen = S.read(k, null), first = !seen, add = 0, F = window.RS_F; seen = seen || {};

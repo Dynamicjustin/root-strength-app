@@ -114,8 +114,8 @@
     var used = m.log.filter(function (l) { return l.why.indexOf('Personal best') === 0 && !l.undone && day(l.t).slice(0, 7) === mon; }).length;
     pbs.forEach(function (id) { if (used++ < 4) lines.push(['Personal best: ' + window.RS_X.get(id).name, 25]); });
     var base = lines.reduce(function (a, l) { return a + l[1]; }, 0);
-    // Oak earns extra on lifting and personal bests, Spruce on every logged workout. An avatar earns the same on the training focus the member picked
-    var bonus = tr === 'oak' ? Math.round(base * B) : tr === 'spruce' && !today ? Math.round(10 * B) : 0;
+    // Oak earns extra on lifting and personal bests, Cedar on every logged workout. An avatar earns the same on the training focus the member picked
+    var bonus = tr === 'oak' ? Math.round(base * B) : tr === 'cedar' && !today ? Math.round(10 * B) : 0;
     patch(m.id, function (x) { Object.keys(logs).forEach(function (k) { x.hist[k] = (x.hist[k] || []).concat([{ d: day(), sets: logs[k] }]).slice(-30); }); x.workouts++; if (x.days.indexOf(day()) < 0) x.days.push(day()); if (s.prog) { x.next = x.next || {}; x.next[s.prog.id] = s.prog.day + 1; } });
     lines.forEach(function (l) { if (l[1]) give(m.id, 'points', l[1], l[0], 'app'); });
     if (bonus) { var bn = window.RS_G.SPECIES.filter(function (q) { return q.k === tr; })[0].tr + (g ? ' Guardian bonus' : ' focus bonus'); lines.push([bn, bonus]); give(m.id, 'points', bonus, bn, 'app'); }

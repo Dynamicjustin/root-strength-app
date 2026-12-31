@@ -11,17 +11,17 @@
   /* ---------- settings (all can be changed on the Admin screen) ---------- */
   var PATHS = [
     { k: 'strength', n: 'Strength', sp: 0, share: 0.41 }, { k: 'endurance', n: 'Endurance', sp: 1, share: 0.10 },
-    { k: 'consistency', n: 'Consistency', sp: 2, share: 0.19 }, { k: 'recovery', n: 'Recovery', sp: 3, share: 0.075 },
-    { k: 'discipline', n: 'Discipline', sp: 4, share: 0.105 }, { k: 'balance', n: 'Balance', sp: 5, share: 0.05 },
-    { k: 'adaptability', n: 'Adaptability', sp: 6, share: 0.025 }, { k: 'growth', n: 'Growth', sp: 7, share: 0.045 }];
+    { k: 'consistency', n: 'Consistency', sp: 2, share: 0.235 }, { k: 'recovery', n: 'Recovery', sp: 3, share: 0.075 },
+    { k: 'discipline', n: 'Nutrition', sp: 4, share: 0.06 }, { k: 'balance', n: 'Balance', sp: 5, share: 0.03 },
+    { k: 'adaptability', n: 'Mobility', sp: 6, share: 0.03 }, { k: 'growth', n: 'Growth', sp: 7, share: 0.06 }]; // Nutrition and Mobility took the places of Discipline and Adaptability. The saved names stay the old ones so nobody loses gear or XP
   PATHS.forEach(function (p) { p.c = SP[p.sp].c; p.tree = SP[p.sp].n; });
   var PI = {}; PATHS.forEach(function (p, i) { PI[p.k] = i; });
   /* what each finished activity is worth: [label, path, XP, most per day, most per week, most per month] */
   var ACTS = {
     strength: ['Strength workout', 'strength', 240, 1, 5, 0], cardio: ['Cardio session', 'endurance', 160, 1, 4, 0], recovery: ['Sauna or recovery', 'recovery', 120, 1, 4, 0],
     attendance: ['Trained 3 days this week', 'consistency', 200, 1, 1, 0], month: ['12 training days this month', 'consistency', 500, 1, 1, 1],
-    plan: ['Workout logged and finished', 'discipline', 60, 1, 5, 0], mobility: ['Mobility session', 'balance', 80, 1, 3, 0], balanced: ['Balanced week', 'balance', 80, 1, 1, 0],
-    newex: ['Tried something new', 'adaptability', 40, 3, 3, 0], pb: ['Personal record', 'growth', 300, 1, 2, 4], anniversary: ['Membership anniversary', 'consistency', 1000, 1, 1, 1], challenge: ['Challenge completed', 'growth', 300, 2, 3, 0], community: ['Community spirit', null, 50, 2, 4, 0],
+    food: ['Food logged for the day', 'discipline', 40, 1, 4, 0], plan: ['Workout logged and finished', 'consistency', 60, 1, 5, 0], mobility: ['Mobility session', 'adaptability', 80, 1, 3, 0], balanced: ['Balanced week', 'balance', 80, 1, 1, 0],
+    newex: ['Tried something new', 'growth', 40, 3, 3, 0], pb: ['Personal record', 'growth', 300, 1, 2, 4], anniversary: ['Membership anniversary', 'consistency', 1000, 1, 1, 1], challenge: ['Challenge completed', 'growth', 300, 2, 3, 0], community: ['Community spirit', null, 50, 2, 4, 0],
     treat: ['Recovery treatment', 'recovery', 180, 1, 1, 0], treatc: ['Looked after yourself', 'consistency', 40, 1, 1, 0]
   };
   var DEF = { weekCap: 2800, selfPct: 100, emberPer: 4, starter: 600, prices: { Common: 300, Rare: 650, Epic: 1300, Legendary: 2600 }, week: 1610, gearCap: 5, acts: {} };

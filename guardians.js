@@ -3,14 +3,14 @@
 (function () {
   'use strict';
   var SPECIES = [
-    { k: 'oak', n: 'Oak', t: 'The Colossus', tr: 'Strength', c: '#F2C14E', nm: 'Oakley', on: 'strength work: logged lifting sessions and new personal bests', ex: ['New personal best', 25] },
-    { k: 'poplar', n: 'Poplar', t: 'The Skyreach', tr: 'Endurance', c: '#9BE04A', nm: 'Pip', on: 'endurance work: every run and cardio session you log', ex: ['5 km run logged', 15] },
-    { k: 'cedar', n: 'Cedar', t: 'The Everguard', tr: 'Consistency', c: '#3BE07F', nm: 'Cedric', on: 'showing up: weekly visit bonuses and training streaks', ex: ['4+ visits this week', 60] },
-    { k: 'ash', n: 'Ash', t: 'The Reborn', tr: 'Recovery', c: '#FF8A1F', nm: 'Ember', on: 'recovery: sauna sessions and train-plus-sauna days', ex: ['Train + sauna, same day', 15] },
-    { k: 'spruce', n: 'Spruce', t: 'The Frostborn', tr: 'Discipline', c: '#6FCBFF', nm: 'Frost', on: 'discipline: logging every workout and keeping every booking', ex: ['Log your workout', 10] },
-    { k: 'birch', n: 'Birch', t: 'The Harmonic', tr: 'Balance', c: '#E3EF6A', nm: 'Bramble', on: 'balance: weeks that mix the gym, cardio and the sauna', ex: ['Balanced week bonus', 40] },
-    { k: 'willow', n: 'Willow', t: 'The Flowing Mind', tr: 'Adaptability', c: '#43E0C4', nm: 'Willa', on: 'adapting: monthly challenges and comebacks after a missed week', ex: ['Monthly challenge', 150] },
-    { k: 'maple', n: 'Maple', t: 'The Ascendant', tr: 'Growth', c: '#FF4A2A', nm: 'Rowan', on: 'growth: monthly progress check-ins and bringing friends along', ex: ['Monthly check-in', 30] }
+    { k: 'oak', n: 'Oak', t: 'The Colossus', tr: 'Strength', c: '#F2C14E', nm: 'Oakley', on: 'strength work: every exercise you finish', ex: ['Exercise finished', 25] },
+    { k: 'poplar', n: 'Poplar', t: 'The Skyreach', tr: 'Endurance', c: '#9BE04A', nm: 'Pip', on: 'endurance work: running, biking, rowing and walking', ex: ['30 minutes of cardio', 100] },
+    { k: 'cedar', n: 'Cedar', t: 'The Everguard', tr: 'Consistency', c: '#3BE07F', nm: 'Cedric', on: 'showing up: training days, program days and bookings you keep', ex: ['Trained today', 50] },
+    { k: 'ash', n: 'Ash', t: 'The Reborn', tr: 'Recovery', c: '#FF8A1F', nm: 'Ember', on: 'recovery: sauna visits and treatment visits', ex: ['Sauna visit', 50] },
+    { k: 'spruce', n: 'Spruce', t: 'The Frostborn', tr: 'Nutrition', c: '#6FCBFF', nm: 'Frost', on: 'nutrition: logging your food for the day', ex: ['Food logged for the day', 25] },
+    { k: 'birch', n: 'Birch', t: 'The Harmonic', tr: 'Balance', c: '#E3EF6A', nm: 'Bramble', on: 'balance: doing different kinds of training in one week', ex: ['4 different kinds this week', 100] },
+    { k: 'willow', n: 'Willow', t: 'The Flowing Mind', tr: 'Mobility', c: '#43E0C4', nm: 'Willa', on: 'mobility: stretches and mobility moves', ex: ['Mobility move', 25] },
+    { k: 'maple', n: 'Maple', t: 'The Ascendant', tr: 'Growth', c: '#FF4A2A', nm: 'Rowan', on: 'growth: more weight, more reps, or going farther than last time', ex: ['Farther than last time', 100] }
   ];
   var STAGES = ['seedling', 'sapling', 'ancient', 'mystic'];
   var STAGE_NAMES = ['Seedling', 'Sapling', 'Ancient', 'Mystic'];
