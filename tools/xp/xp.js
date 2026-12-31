@@ -14,7 +14,7 @@
     train: 50, keep: 50, threeDays: 50, sauna: 50, treat: 50,
     foodDays: 4, foodAll: 25, mobAll: 25, balAll: 25, further: 100, look: 3, // look: beat the best of the last 3 times
     level100: 331000, statMax: 1000, statPow: 0.6, statYears: 10,
-    weekMost: { strength: 500, endurance: 400, consistency: 550, recovery: 400, nutrition: 125, mobility: 325, balance: 125, growth: 300 },
+    weekMost: { strength: 500, endurance: 400, consistency: 550, recovery: 250, nutrition: 125, mobility: 325, balance: 125, growth: 300 },
     coinWeeks: [2, 2.6, 3.2, 3.8, 4.4, 5, 5.6, 5.88], pine: 130000
   };
   var TREES = ['Birch', 'Poplar', 'Willow', 'Spruce', 'Ash', 'Maple', 'Oak', 'Cedar'];
@@ -59,7 +59,7 @@
       mobility: function (e) { var v = +e.v || 0, up = v > 0 && beat('m:' + e.id, { v: v }, function (a, b) { return a.v > b.v; }); moved(e.id, 'Mobility move'); W.kinds.mobility = 1; trained(); if (up && once('g:' + e.id, D.once)) give('growth', c.step, 'Moved better than last time'); },
       food: function () { if (!once(D.d, W.food)) return; var n = Object.keys(W.food).length; if (n <= c.foodDays) give('nutrition', c.step, 'Food logged'); if (n === 7) give('nutrition', c.foodAll, 'Food logged all 7 days'); W.kinds.nutrition = 1; },
       plan: function () { if (once('keep', D.once)) give('consistency', c.keep, 'Kept your plan'); }, booking: function () { if (once('keep', D.once)) give('consistency', c.keep, 'Kept your booking'); },
-      sauna: function () { if (once('sauna', D.once)) give('recovery', c.sauna, 'Sauna'); W.kinds.recovery = 1; }, treat: function () { if (once('treat', D.once)) give('recovery', c.treat, 'Treatment visit'); W.kinds.recovery = 1; },
+      sauna: function () { if (once('sauna', D.once)) give('recovery', c.sauna, 'Sauna'); W.kinds.recovery = 1; }, treat: function () { if (once('treat', W.once)) give('recovery', c.treat, 'Treatment visit bonus', true); W.kinds.recovery = 1; }, // a bonus once a week, on top of the day's 100
       habit: function (e) { if (W.habits < 4 && once('h:' + e.id, W.once)) { W.habits++; give('growth', c.step, 'Food habit beat last week'); } }
     };
     events.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return a[0].day < b[0].day ? -1 : a[0].day > b[0].day ? 1 : a[1] - b[1]; }).forEach(function (q) {
