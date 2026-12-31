@@ -4,6 +4,7 @@
    - Taking a spot is one single database step, so two phones can never get the last one.
    - Money is not handled here. "due" is only a note of what a visit costs until a payment company is connected. */
 import { BRIEF } from './brief.js';
+import * as pay from './stripe.js';
 const HOME = ['https://dynamicjustin.github.io'], MIN = 60000, DAY = 1440 * MIN, LATE = 15, OVER = 10, LIVE = 30000, FRESH = 15000, AHEAD = 60;
 const START = { v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120,
   gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 35, member: 25 }, pack: { n: 5, price: 80 } };
@@ -191,7 +192,8 @@ export default {
     const db = env.DB, one = (q, ...a) => db.prepare(q).bind(...a).first(), all = async (q, ...a) => (await db.prepare(q).bind(...a).all()).results, run = (q, ...a) => db.prepare(q).bind(...a).run();
     try {
       await setup(db); let body = {};
-      if (req.method === 'POST') { const t = await req.text(); if (t.length > (path === '/a/receipt' ? 900000 : path === '/a/service' ? 40000 : 8000)) return no('That is too long.', 413); try { body = JSON.parse(t || '{}') || {}; } catch (e) { return no('not understood'); } }
+      const stripeCall = req.method === 'POST' && path === '/stripe'; let stripeRaw = ''; if (stripeCall) { stripeRaw = await req.text(); if (stripeRaw.length > 300000) return no('too long', 413); }
+      if (req.method === 'POST' && !stripeCall) { const t = await req.text(); if (t.length > (path === '/a/receipt' ? 900000 : path === '/a/service' ? 40000 : 8000)) return no('That is too long.', 413); try { body = JSON.parse(t || '{}') || {}; } catch (e) { return no('not understood'); } }
       const POST = (p) => req.method === 'POST' && path === p, GET = (p) => req.method === 'GET' && path === p;
       const ip = req.headers.get('CF-Connecting-IP') || '', limit = async (k, max, ms) => { const h = await hash(k + '|' + ip); const r = await one('INSERT INTO lim VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN z < ?3 THEN 1 ELSE n + 1 END, z = CASE WHEN z < ?3 THEN ?2 ELSE z END RETURNING n', h, now + ms, now); return r.n > max; };
       const lock = async (email) => { const k = await hash('acct|' + email); const r = await one('INSERT INTO lim VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN z < ?3 THEN 1 ELSE n + 1 END, z = CASE WHEN z < ?3 THEN ?2 ELSE z END RETURNING n', k, now + 15 * MIN, now); return { k, bad: r.n > 10 }; };
@@ -216,12 +218,18 @@ export default {
         if (x.what === 'passes' && m.plan === 'month') return 'The gym is already included in your membership.';
         if ((x.what === 'gear' || x.what === 'set') && await one('SELECT id FROM gift WHERE m = ? AND kind = ? AND n = ?', m.id, x.what, x.n)) return 'You already own that.'; return '';
       };
-      /* THE PAYMENT COMPANY PLUGS IN HERE.
-         payAt: given an order, answers with the web page where the person pays. Today that is our own test page. With Stripe it asks Stripe for a checkout page for o.sub + o.gst + o.pst cents, with o.id as the reference.
-         paidFor: called once the payment company says the money arrived (never because a phone says so). It hands over what was bought, once. */
-      const payAt = async (o) => '/pay?order=' + o.id;
+      /* paying. Without Stripe's key the last step is our own test page, for owners. stripe.js does the talking to Stripe.
+         paidFor hands over what was bought, once, and only after Stripe itself said the money arrived (or an owner pretends, on a test order) */
+      const APPHOME = 'https://app.rootstrength.ca', hook = { get: () => getConf('stripehook'), set: (v) => setConf('stripehook', v) };
+      const payAt = async (o, m) => {
+        const k = pay.mode(env); if (k === 'none' || k === 'test' && m.role !== 'owner') return '/pay?order=' + o.id; if (k === 'bad') throw new Error('The Stripe key in Cloudflare isn\'t right. It should start with sk_test_ or sk_live_.');
+        await pay.listen(env, APPHOME, hook); const s = await pay.startPay(env, o, m.email, APPHOME); await run('UPDATE orders SET ref = ? WHERE id = ?', s.ref, o.id); return s.url;
+      };
+      /* asks Stripe how an order stands. Used when the person comes back, so it works even if Stripe's call is late */
+      const settle = async (o, s) => { const v = pay.verdict(s, o); if (v === 'paid') await paidFor(o.id, String(s.payment_intent || s.id)); else if (v === 'wait') await run("UPDATE orders SET st = 'wait' WHERE id = ? AND st = 'open'", o.id); else if (v === 'off') await run("UPDATE orders SET st = 'off' WHERE id = ? AND st = 'open'", o.id); else if (v === 'wrong') console.error('payment does not match order', o.id); return v; };
       const paidFor = async (id, ref) => {
-        const o = await one("UPDATE orders SET st = 'paid', paid = ?, ref = ? WHERE id = ? AND st = 'open' RETURNING *", now, ref || '', id); if (!o) return false;
+        const wasref = ((await one('SELECT ref FROM orders WHERE id = ?', id)) || {}).ref;
+        const o = await one("UPDATE orders SET st = 'paid', paid = ?, ref = ? WHERE id = ? AND st IN ('open', 'wait') RETURNING *", now, ref || '', id); if (!o) return false; o.wasref = wasref;
         try {
           const m = await one("SELECT * FROM member WHERE id = ? AND status != 'gone'", o.m), x = shopItem(o.item, m && await tierOf(m)), q = [], undo = {}; if (!m || !x) throw new Error('gone');
           if (x.what === 'month' && m.role === 'member') { if (m.plan !== 'month') q.push(db.prepare("UPDATE member SET plan = 'month' WHERE id = ?").bind(m.id)); q.push(db.prepare('INSERT INTO tier (m, k) VALUES (?1, ?2) ON CONFLICT(m) DO UPDATE SET k = excluded.k').bind(m.id, x.tier)); await monthPaid(m, today, q, undo, x.tier); }
@@ -230,7 +238,7 @@ export default {
           /* a test never touches the books */
           if (!o.test) q.push(db.prepare('INSERT INTO money (id, d, kind, cat, m, cents, gst, pst, biz, how, note, who, t, undo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind('x' + o.id.slice(1), today, 'in', o.cat, m.id, o.sub + o.gst + o.pst, o.gst, o.pst, 100, 'card', 'Online: ' + o.name, m.id, now, JSON.stringify(undo)));
           q.push(db.prepare('UPDATE orders SET undo = ? WHERE id = ?').bind(JSON.stringify(undo), o.id)); await db.batch(q); await log(m.id, m.id, (o.test ? 'Test purchase: ' : 'Bought online: ') + o.name); return true;
-        } catch (e) { await run("UPDATE orders SET st = 'open', paid = NULL WHERE id = ?", o.id); throw e; }
+        } catch (e) { await run("UPDATE orders SET st = 'open', paid = NULL, ref = ? WHERE id = ?", o.wasref || '', o.id); throw e; }
       };
       const around = () => all('SELECT * FROM booking WHERE gone = 0 AND z > ? AND s < ?', now - DAY, now + DAY);
 
@@ -291,6 +299,11 @@ export default {
         const p = await scramble(body.key), m = await one("UPDATE member SET salt = ?, pw = ?, code = NULL, codet = NULL WHERE email = ? AND code = ? AND codet > ? AND status != 'gone' RETURNING id", p.salt, p.pw, mail, await hash('r' + String(body.code || '').replace(/\D/g, '')), now - DAY);
         if (!m) return no('That code is wrong or too old. Ask for a new one.', 403); await run('DELETE FROM sess WHERE m = ?', m.id); return say({ token: await enter(m.id) });
       }
+      if (stripeCall) {
+        const w = await getConf('stripehook'), e = await pay.heard(stripeRaw, req.headers.get('Stripe-Signature'), w && w.secret, now); if (!e) return no('not understood', 400); if (e.type === 'other') return say({ ok: 1 });
+        const s = e.data && e.data.object, o = s && await one('SELECT * FROM orders WHERE id = ?', String(s.client_reference_id)); if (!o || !['open', 'wait'].includes(o.st)) return say({ ok: 1 });
+        if (e.type === 'checkout.session.async_payment_failed') { if (pay.verdict(s, o)) await run("UPDATE orders SET st = 'off' WHERE id = ? AND st IN ('open', 'wait')", o.id); return say({ ok: 1 }); } await settle(o, s); return say({ ok: 1 });
+      }
       const key = (/^Bearer ([0-9a-f]{64})$/.exec(req.headers.get('Authorization') || '') || [])[1]; if (!key) return no('Sign in first.', 401); const sh = await hash('s' + key);
       const me = await one("SELECT member.* FROM sess JOIN member ON member.id = sess.m WHERE sess.h = ? AND sess.t > ? AND member.status != 'gone'", sh, now - 180 * DAY); if (!me) return no('Sign in again.', 401);
       if (POST('/exit')) { await run('DELETE FROM sess WHERE h = ?', sh); return say({ ok: 1 }); }
@@ -312,22 +325,24 @@ export default {
       if (POST('/snap')) { const v = (x, n) => Math.max(0, Math.min(n, Math.round(+x) || 0)), g = body.g && typeof body.g === 'object' ? { name: text(body.g.name, 30), sp: text(body.g.sp, 20), form: v(body.g.form, 3), lvl: v(body.g.lvl, 100), auto: body.g.auto === 0 ? 0 : 1 } : null, j = { pts: v(body.pts, 1e7), tier: text(body.tier, 20), lvl: v(body.lvl, 64), work: v(body.work, 1e5), days: v(body.days, 1e5), embers: v(body.embers, 1e8), g }, old = await one('SELECT * FROM snap WHERE m = ?', me.id), dev = text(body.dev, 40); if (!old || old.dev === dev || j.pts >= JSON.parse(old.j).pts) await run('INSERT INTO snap VALUES (?1, ?2, ?3, ?4) ON CONFLICT(m) DO UPDATE SET j = excluded.j, dev = excluded.dev, t = excluded.t', me.id, JSON.stringify(j), dev, now); return say({ ok: 1 }); }
       if (POST('/did')) { for (const id of (Array.isArray(body.ids) ? body.ids : []).slice(0, 50)) await run('UPDATE gift SET done = ? WHERE id = ? AND m = ?', now, String(id), me.id); return say({ ok: 1 }); }
       /* ---- buying online: look at the price, start an order, look at an order ---- */
-      if (GET('/shop')) { const k = await tierOf(me); return say({ tier: k, role: me.role, plan: me.plan, plans: Object.keys(TIERS).map((q) => ({ item: 'plan-' + q, name: TIERS[q].n, cents: TIERS[q].cents, saunas: TIERS[q].saunas })), tokens: [1, 5, 10, 20].map((n) => ({ item: 'tokens-' + n, n, cents: shopItem('tokens-' + n, k).cents })), visits: me.plan === 'month' ? [] : [1, 5].map((n) => ({ item: 'visits-' + n, n, cents: VISITS[n] })) }); }
+      if (GET('/shop')) { const k = await tierOf(me); return say({ tier: k, role: me.role, plan: me.plan, pay: boss ? pay.mode(env) : undefined, plans: Object.keys(TIERS).map((q) => ({ item: 'plan-' + q, name: TIERS[q].n, cents: TIERS[q].cents, saunas: TIERS[q].saunas })), tokens: [1, 5, 10, 20].map((n) => ({ item: 'tokens-' + n, n, cents: shopItem('tokens-' + n, k).cents })), visits: me.plan === 'month' ? [] : [1, 5].map((n) => ({ item: 'visits-' + n, n, cents: VISITS[n] })) }); }
       if (POST('/buy/look') || POST('/buy')) {
         const x = shopItem(body.item, await tierOf(me)); if (!x) return no('That isn\'t for sale.', 404); const why = await cantBuy(me, x), t = addTax(x.cents, x.cat, today, await taxes());
         const o = { item: String(body.item), name: x.name, more: x.more, sub: x.cents, gst: t.gst, pst: t.pst, total: x.cents + t.gst + t.pst, taxed: !!(await taxes()).gst }; if (path === '/buy/look') return say(Object.assign(o, { cant: why })); if (why) return no(why, 409); if (await limit('buy', 40, 60 * MIN)) return no('Too many tries. Wait a while and try again.', 429);
-        const id = 'o' + rnd(12); await db.batch([db.prepare("DELETE FROM orders WHERE st = 'open' AND t < ?").bind(now - 7 * DAY), db.prepare("INSERT INTO orders (id, m, item, name, cat, sub, gst, pst, st, test, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', 1, ?)").bind(id, me.id, o.item, o.name, x.cat, o.sub, o.gst, o.pst, now)]); return say({ id, url: await payAt(Object.assign({ id }, o)) });
+        const id = 'o' + rnd(12); await db.batch([db.prepare("DELETE FROM orders WHERE st = 'open' AND t < ?").bind(now - 7 * DAY), db.prepare("INSERT INTO orders (id, m, item, name, cat, sub, gst, pst, st, test, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)").bind(id, me.id, o.item, o.name, x.cat, o.sub, o.gst, o.pst, pay.mode(env) === 'live' ? 0 : 1, now)]);
+        try { return say({ id, url: await payAt(Object.assign({ id }, o), me) }); } catch (e) { console.error('pay', e && e.message); await run("UPDATE orders SET st = 'off' WHERE id = ?", id); return no(boss ? 'Stripe said: ' + text(e && e.message, 200) : 'The payment page didn\'t open. Nothing was charged. Try again in a minute.', 502); }
       }
       if (POST('/buy/order') || POST('/buy/test')) {
         const o = await one('SELECT * FROM orders WHERE id = ? AND m = ?', String(body.id), me.id); if (!o) return no('We can\'t find that order.', 404);
+        if (path === '/buy/order' && ['open', 'wait'].includes(o.st) && /^cs_/.test(o.ref || '') && ['test', 'live'].includes(pay.mode(env))) { let s = null; try { s = await pay.lookPay(env, o.ref); } catch (e) { console.error('pay look', e && e.message); } if (s) await settle(o, s); }
         if (path === '/buy/test') { /* only an owner may pretend, only on a test order, and it never reaches the books */
-          if (!boss || !o.test) return no('Only an Owner can try a test payment.', 403);
+          if (!boss || !o.test) return no('Only an Owner can try a test payment.', 403); if (/^cs_/.test(o.ref || '') && body.do === 'paid') return no('This one is waiting for Stripe.', 409);
           if (body.do === 'paid') { if (!await paidFor(o.id, 'test')) return no('That order is already finished.', 409); }
           else if (body.do === 'off') await run("UPDATE orders SET st = 'off' WHERE id = ? AND st = 'open'", o.id);
           else if (body.do === 'undo') { const u = await one("UPDATE orders SET st = 'undone' WHERE id = ? AND st = 'paid' RETURNING undo", o.id); if (!u) return no('There is nothing to undo.', 409); const z = JSON.parse(u.undo || '{}'), q = []; if (z.gift) q.push(db.prepare('DELETE FROM gift WHERE id = ? AND m = ?').bind(z.gift, me.id)); for (const k of ['tokens', 'passes']) if (z[k]) q.push(db.prepare('UPDATE member SET ' + k + ' = MAX(0, ' + k + ' - ?) WHERE id = ?').bind(z[k], me.id)); if (q.length) await db.batch(q); }
           else return no('Pick one.');
         }
-        const n = await one('SELECT * FROM orders WHERE id = ?', o.id); return say({ id: n.id, item: n.item, name: n.name, sub: n.sub, gst: n.gst, pst: n.pst, total: n.sub + n.gst + n.pst, st: n.st, test: !!n.test, may: boss });
+        const n = await one('SELECT * FROM orders WHERE id = ?', o.id); return say({ id: n.id, item: n.item, name: n.name, sub: n.sub, gst: n.gst, pst: n.pst, total: n.sub + n.gst + n.pst, st: n.st, test: !!n.test, may: boss, stripe: /^(cs|pi)_/.test(n.ref || '') });
       }
       const take = async (m, room, d, at) => {
         if (m.status === 'new') return 'Come and meet us first. Once you\'re approved, you can book.'; if (m.status !== 'ok') return 'Your access is paused. Please talk to the Root Strength team.'; const w = await mustPay(m); if (w && w.stop) return LATEPAY;

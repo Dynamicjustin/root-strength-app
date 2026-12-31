@@ -52,6 +52,7 @@ export default {
       if (u.pathname.startsWith('/_srv/')) return await pass(req, env, u);
       if (u.pathname === '/_move') return await move(req, env, u);
       if (u.pathname === '/_xp') return await xp(req, env, u);
+      if (u.pathname === '/_stripe' && req.method === 'POST' && !req.headers.get('Origin')) { const b = await req.arrayBuffer(); if (b.byteLength > 300000) return say({ error: 'Too big.' }, 413); return await env.MEMBERS.fetch(new Request('https://members.internal/stripe', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Stripe-Signature': req.headers.get('Stripe-Signature') || '', 'CF-Connecting-IP': req.headers.get('CF-Connecting-IP') || '' }, body: b })); }
       if (u.pathname === '/_card') return await card(req, env, u);
     } catch (e) { console.error(u.pathname, e && e.message); return say({ error: 'Something went wrong. Try again.' }, 500); }
     if (/\.mp4$/i.test(u.pathname)) return clip(req, env);

@@ -1,0 +1,34 @@
+/* Stripe. The only file that knows which payment company is used. worker.js decides the price, and hands over what was bought.
+   One secret in Cloudflare turns it on: STRIPE_KEY. A key that starts with sk_test_ (Stripe's sandbox) is for owners to practise with: pretend cards, nothing in the books.
+   A key that starts with sk_live_ takes real money from everybody. Card numbers are typed on Stripe's own page and never come here. */
+const API = 'https://api.stripe.com/v1/', EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed'];
+export const mode = (env) => { const k = String(env.STRIPE_KEY || '').trim(); return /^(sk|rk)_test_\w{8,}$/.test(k) ? 'test' : /^(sk|rk)_live_\w{8,}$/.test(k) ? 'live' : k ? 'bad' : 'none'; };
+async function ask(env, path, body, once) {
+  const h = { Authorization: 'Bearer ' + String(env.STRIPE_KEY).trim() }; if (body) h['Content-Type'] = 'application/x-www-form-urlencoded'; if (once) h['Idempotency-Key'] = once;
+  const r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? new URLSearchParams(body).toString() : undefined, signal: AbortSignal.timeout(15000) }), j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((j.error && j.error.message) || 'Stripe ' + r.status); e.status = r.status; throw e; } return j;
+}
+/* a page on Stripe where the person pays exactly this order. home: the app's address */
+export async function startPay(env, o, email, home) {
+  const b = { mode: 'payment', client_reference_id: o.id, 'metadata[order]': o.id, 'payment_intent_data[metadata][order]': o.id, 'payment_intent_data[description]': o.name, success_url: home + '/pay?order=' + o.id, cancel_url: home + '/pay?order=' + o.id + '&back=1', 'adaptive_pricing[enabled]': 'false' }; if (email) b.customer_email = email;
+  [[o.name, o.sub], ['GST (5%)', o.gst], ['PST (7%)', o.pst]].filter((l) => l[1] > 0).forEach(([n, c], i) => { b['line_items[' + i + '][quantity]'] = '1'; b['line_items[' + i + '][price_data][currency]'] = 'cad'; b['line_items[' + i + '][price_data][unit_amount]'] = String(c); b['line_items[' + i + '][price_data][product_data][name]'] = n; });
+  const s = await ask(env, 'checkout/sessions', b, 'order-' + o.id); return { ref: s.id, url: s.url };
+}
+export const lookPay = (env, ref) => ask(env, 'checkout/sessions/' + encodeURIComponent(ref));
+/* is this checkout really this order, for this much, all paid? '' when it is not ours at all */
+export function verdict(s, o) {
+  if (!s || s.object !== 'checkout.session' || s.client_reference_id !== o.id || s.id !== o.ref || !!s.livemode === !!o.test) return ''; if (s.currency !== 'cad' || s.amount_total !== o.sub + o.gst + o.pst) return 'wrong';
+  return s.payment_status === 'paid' ? 'paid' : s.status === 'complete' ? 'wait' : s.status === 'expired' ? 'off' : 'open';
+}
+/* Stripe calls us when money arrives, even if the person closed the page. Set up by itself the first time, and again when the key changes. kept: { get, set } */
+export async function listen(env, home, kept) {
+  const m = mode(env), tag = String(env.STRIPE_KEY).trim().slice(-6), had = await kept.get(); if (had && had.m === m && had.tag === tag && had.url === home) return;
+  const b = { url: home + '/_stripe', description: 'Root Strength app' }; EVENTS.forEach((e, i) => { b['enabled_events[' + i + ']'] = e; }); const w = await ask(env, 'webhook_endpoints', b); await kept.set({ m, tag, url: home, id: w.id, secret: w.secret });
+}
+/* only Stripe knows the secret, so a made-up call is turned away. Old calls too */
+export async function heard(raw, header, secret, now) {
+  const p = String(header || '').split(',').map((x) => x.split('=')), t = (p.find((x) => x[0] === 't') || [])[1], sigs = p.filter((x) => x[0] === 'v1').map((x) => x[1]); if (!secret || !/^\d{9,12}$/.test(t) || Math.abs(now / 1000 - t) > 300) return null;
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']), body = new TextEncoder().encode(t + '.' + raw); let good = false;
+  for (const s of sigs) if (/^[0-9a-f]{64}$/.test(s) && await crypto.subtle.verify('HMAC', k, new Uint8Array(s.match(/../g).map((x) => parseInt(x, 16))), body)) good = true;
+  if (!good) return null; try { const e = JSON.parse(raw); return EVENTS.includes(e.type) ? e : { type: 'other' }; } catch (e) { return null; }
+}
