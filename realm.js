@@ -135,7 +135,7 @@
     sets({ load: r.load || {} }).forEach(function (q) { o[PATHS[q.sp].k] += q.b; }); return o;
   }
   function owns(id, r) { return (r || mine() || { owned: [] }).owned.indexOf(id) >= 0; }
-  function canBuy(id) { var m = S.me(), it = BY[id]; if (!m || !it || it.soon) return { ok: false, why: 'Coming soon' }; if (owns(id)) return { ok: false, why: 'Owned' }; var L = level(m).lvl; if (L < it.need) return { ok: false, why: 'Unlocks at level ' + it.need, lock: true }; if ((m.embers || 0) < price(it)) return { ok: false, why: (price(it) - (m.embers || 0)).toLocaleString('en-US') + ' more embers needed' }; return { ok: true }; }
+  function canBuy(id) { var m = S.me(), it = BY[id]; if (!m || !it || it.soon) return { ok: false, why: 'Coming soon' }; if (owns(id)) return { ok: false, why: 'Owned' }; var L = level(m).lvl; if (L < it.need) return { ok: false, why: 'Unlocks at level ' + it.need, lock: true }; if ((m.embers || 0) < price(it)) return { ok: false, why: (price(it) - (m.embers || 0)).toLocaleString('en-US') + ' more acorns needed' }; return { ok: true }; }
   function buy(id) { var q = canBuy(id); if (!q.ok) return q; edit(function (r, m) { m.embers -= price(BY[id]); r.owned.push(id); r.buys = (r.buys || []).concat([{ t: Date.now(), id: id, p: price(BY[id]) }]).slice(-200); }); badges(); ping(); return { ok: true }; }
   function equip(id) { var it = BY[id]; if (!it || !owns(id)) return false; edit(function (r) { r.load[it.slot] = id; }); badges(); ping(); return true; }
   function remove(slot) { edit(function (r) { delete r.load[slot]; }); ping(); }

@@ -66,7 +66,7 @@
   function path() { var m = me(); return m && m.path; }
 
   /* ---- points, tokens and passes ---- */
-  var KINDS = { points: ['Points', 'point', 'points'], tokens: ['Sauna tokens', 'sauna token', 'sauna tokens'], passes: ['Free drop-ins', 'free drop-in', 'free drop-ins'], embers: ['Embers', 'ember', 'embers'] };
+  var KINDS = { points: ['Points', 'point', 'points'], tokens: ['Sauna tokens', 'sauna token', 'sauna tokens'], passes: ['Free drop-ins', 'free drop-in', 'free drop-ins'], embers: ['Acorns', 'acorn', 'acorns'] };
   function say(kind, n) { return n.toLocaleString('en-US') + ' ' + KINDS[kind][Math.abs(n) === 1 ? 1 : 2]; }
   function syncGuardian() {} // Guardian levels come from the Eight Paths now (realm.js); points only move the coins
   function give(id, kind, n, why, by) {

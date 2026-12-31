@@ -51,13 +51,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pic figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid #ffffff30;background:#10141d;display:flex;justify-content:center;position:relative;aspect-ratio:948/1000}.pic iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0}.pic figure img{width:100%;height:100%;object-fit:contain}.pic figure.av{background:radial-gradient(circle at 50% 40%,#28405e,#0c1018 75%)}
 .pic p{text-align:center;margin-top:10px;line-height:1.35}.pic p b{display:block;font:700 24px var(--disp)}
 .sw{display:flex;margin-top:10px;border:1px solid #465062;border-radius:8px;overflow:hidden}.sw button{flex:1;min-height:44px;border:0;background:#0e1016}.sw [aria-pressed=true]{background:#1b4f86;font-weight:600}
+.ac{display:flex;align-items:center;gap:10px;margin-top:18px}.ac img{width:38px}.ac b{font:800 30px/1 var(--disp)}
 .nx{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding:14px 18px;border-radius:10px;background:#0b0d12e6;border:1px solid #3b9dff77}.nx b{font:700 24px var(--disp);display:block}
 @media(max-width:760px){.hg{grid-template-columns:1fr;padding-block:22px}.pic{width:240px;order:2;margin-bottom:6px}}
 </style>
 <section class="hero"><div class="w hg">
 <div><h1 id="hi"></h1><p id="st" class="stn" hidden></p>
 <div class="lv" id="lv"><img id="coin" alt=""><div><strong id="lvl"></strong><span id="cn"></span></div></div>
-<div id="bx"><div class="bar"><i id="cb"></i></div><p class="m" id="ct" style="margin-top:6px"></p></div>
+<div id="bx"><div class="bar"><i id="cb"></i></div><p class="m" id="ct" style="margin-top:6px"></p></div><p class="ac" id="acn" hidden><img src="memberpics/acorn.webp" alt=""><b></b> acorns to spend in the Store</p>
 <div class="nx"><div id="nx"></div><button class="btn" type="button" data-go="book">Book a time</button></div></div>
 <div class="pic" id="pic"><figure id="fig"></figure><p><b id="gn"></b><span class="m" id="gs"></span></p>
 <div class="sw" id="sw" role="group" aria-label="Choose what to show"><button type="button" id="sg" aria-pressed="true">Guardian</button><button type="button" id="sa" aria-pressed="false">Avatar</button></div></div>
@@ -123,11 +124,11 @@ function level(){if(!C)return null;if(C.nx){const x=C.nx,k=T.indexOf(x.tree);ret
  const I=S.info(C.pts);return{lvl:I.lvl,name:I.t.name,sub:I.t.name+' coin, prestige '+I.cycle,pct:I.pct,txt:I.crown?'Every coin earned':n0(I.left)+' points to '+I.next,at:I.crown?8:I.ti,cyc:I.cycle,st:C.st,div:100}}
 function head(m){const L=level();$('hi').textContent='Welcome back, '+m.first;
  const w=A.dues(),bad=m.status==='new'?'Come and meet us first. Once you\'re approved, you can book.':m.status==='hold'?'Your access is paused. Please talk to the Root Strength team.':w&&w.stop?'Your monthly payment is late, so booking and doors are off for now. Please talk to the Root Strength team.':'';$('st').hidden=!bad;$('st').textContent=bad;
- for(const i of['lv','bx','prof','up'])$(i).hidden=!L;$('none').hidden=!!L||!loaded;$('pic').hidden=!(C&&(C.g||C.av));
- if(L){$('coin').src=pic(L.name);$('coin').alt=L.name+' coin';$('lvl').textContent='Level '+L.lvl;$('cn').textContent=L.sub;$('cb').style.width=Math.max(1,L.pct*100)+'%';$('ct').textContent=L.txt;
+ for(const i of['lv','bx','prof','up','acn'])$(i).hidden=!L;$('none').hidden=!!L||!loaded;$('pic').hidden=!(C&&(C.g||C.av));
+ if(L){$('acn').querySelector('b').textContent=n0(C.embers);$('coin').src=pic(L.name);$('coin').alt=L.name+' coin';$('lvl').textContent='Level '+L.lvl;$('cn').textContent=L.sub;$('cb').style.width=Math.max(1,L.pct*100)+'%';$('ct').textContent=L.txt;
   $('at').innerHTML=L.st.map(a=>`<div><span>${E(a.n)}</span><span class="bar"><i style="width:${Math.min(100,a.l/L.div*100)}%"></i></span><b>${a.l}</b></div>`).join('');
   $('cp').textContent=L.at>7?'All 8 coins earned.':'Prestige '+L.cyc+'. Working on the '+L.name+' coin.';$('cs').innerHTML=T.map((t,i)=>`<div class="${i<L.at?'':i===L.at?'now':'no'}"><img src="${pic(t)}" alt="">${t}${i===L.at?', now':''}</div>`).join('');
-  $('up').textContent='From your app, '+new Date(ct).toLocaleString('en-CA',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(/\.$/,'')+'. '+n0(C.embers)+' Embers, '+n0(C.work)+(C.work===1?' workout':' workouts')+'.'}
+  $('up').textContent='From your app, '+new Date(ct).toLocaleString('en-CA',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(/\.$/,'')+'. '+n0(C.work)+(C.work===1?' workout':' workouts')+'.'}
  const b=B.mine()[0];$('nx').innerHTML=b?`<span class="m">Your next booking</span><b>${N[b.room]}, ${low(nameDay(b.d))}</b>${B.span(b)}`:'<b>Nothing booked yet</b><span class="m">Pick a time that works for you.</span>'}
 let shown='';
 function look(){if(!C||!C.g&&!C.av)return;if(!side||side==='g'&&!C.g||side==='a'&&!C.av)side=C.path==='avatar'&&C.av||!C.g?'a':'g';const g=side==='g',m=A.me();$('sw').hidden=!(C.g&&C.av);$('sg').setAttribute('aria-pressed',g);$('sa').setAttribute('aria-pressed',!g);
