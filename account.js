@@ -19,7 +19,7 @@
     if (!on || !token()) return Promise.resolve(null); if (busy) return busy;
     busy = call('/me').then(function (j) {
       state = j.offline ? 'offline' : ''; if (!j.me) return null; skew = j.now - Date.now(); j.skew = skew; data = j; S.write('acctData', j);
-      if (!window.RS_PAGE && linked()) { inbox(j); report(); } var R = window.RS_R; if (R && JSON.stringify(S.read('realmCfg', null)) !== JSON.stringify(j.realm || null)) R.setCfg(j.realm || null); return can('bookings') ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
+      if (!window.RS_PAGE && linked()) { inbox(j); if (j.perks && j.perks.gear) peakGear(); report(); } var R = window.RS_R; if (R && JSON.stringify(S.read('realmCfg', null)) !== JSON.stringify(j.realm || null)) R.setCfg(j.realm || null); return can('bookings') ? call('/a/book').then(function (b) { if (b.bookings) staff = b.bookings; }) : null;
     }).then(function () { busy = null; ping(); cardSoon(); return data; }); return busy;
   }
   /* every change asks the server, then looks again, so the screen always shows what the server says */
@@ -29,9 +29,9 @@
     var e = new TextEncoder();
     return crypto.subtle.importKey('raw', e.encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']).then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('root-strength|' + email.trim().toLowerCase()), iterations: 600000 }, k, 256); }).then(hex);
   }
-  function enter(path, f) { return stretch(f.email, f.pass).then(function (k) { var b = { email: f.email, key: k }; ['first', 'last', 'plan', 'owner', 'code'].forEach(function (x) { if (f[x]) b[x] = f[x]; }); return call(path, b); }).then(function (j) { if (!j.token) return j; if (window.RS_PAGE) { data = null; S.write('acctData', null); S.write('serverTest', 1); } S.write('acct', j.token); return sync().then(function () { return j; }); }); }
+  function enter(path, f) { return stretch(f.email, f.pass).then(function (k) { var b = { email: f.email, key: k }; ['first', 'last', 'plan', 'tier', 'owner', 'code'].forEach(function (x) { if (f[x]) b[x] = f[x]; }); return call(path, b); }).then(function (j) { if (!j.token) return j; if (window.RS_PAGE) { data = null; S.write('acctData', null); S.write('serverTest', 1); } S.write('acct', j.token); return sync().then(function () { return j; }); }); }
   /* the member in the shape the booking screens use */
-  function me() { var m = data && data.me; return m ? { id: m.id, first: m.first, last: m.last, email: m.email, role: m.role, status: m.status, plan: m.plan, monthly: m.plan === 'month', passes: m.passes, tokens: m.tokens, hold: m.status === 'hold', since: m.since } : null; }
+  function me() { var m = data && data.me; return m ? { id: m.id, first: m.first, last: m.last, email: m.email, role: m.role, status: m.status, plan: m.plan, monthly: m.plan === 'month', tier: m.tier || '', sauna: m.sauna, passes: m.passes, tokens: m.tokens, hold: m.status === 'hold', since: m.since } : null; }
   /* the owner's phone sees everybody. Everyone else sees their own, plus which times are taken with no names. */
   function bookings() {
     if (!data) return []; if (staff && can('bookings')) return staff.map(function (b) { var x = data.mine.filter(function (y) { return y.id === b.id; })[0]; return x ? Object.assign({}, b, x) : b; });
@@ -56,6 +56,12 @@
       else if (m.guardian) S.guardian(m.id, g.why, function (x) { if (g.kind === 'auto') x.auto = g.n; else { if (g.n < (x.form | 0)) x.auto = 0; x.form = g.n; delete x.pose; } });
     });
     call('/did', { ids: j.todo.map(function (g) { return g.id; }) });
+  }
+  /* Peak members get all ten pieces of gear for the Guardian they have, once. It goes straight on wherever the slot is empty. A new phone gets it again by itself */
+  function peakGear() {
+    var m = S.me(), g = S.read('guardian', null), R = window.RS_R, G = window.RS_G; if (!m || !g || !R || !G || !G.SPECIES[g.sp] || R.of(m).peakSet) return; var k = G.SPECIES[g.sp].k;
+    R.edit(function (r) { r.peakSet = k; R.GEAR.forEach(function (it) { if (it.id.indexOf(k + '_') || it.soon) return; if (r.owned.indexOf(it.id) < 0) r.owned.push(it.id); if (!r.load[it.slot]) r.load[it.slot] = it.id; }); });
+    try { window.dispatchEvent(new Event('rs-guardian')); } catch (e) {} S.ask(g.name + ' just got a full set of ' + G.SPECIES[g.sp].n + ' gear. All ten pieces are yours to keep.', 'Nice!');
   }
   /* Points and levels are kept on this phone, the account is online. The two are tied together once, so somebody else signing in on this phone never gets this member's things.
      Same first name: tied by itself. A different name: the phone asks, once. */

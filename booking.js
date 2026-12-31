@@ -56,11 +56,11 @@
   function monthly(m) { return !!m && (m.monthly != null ? m.monthly : !!m.plan); }
   /* how this visit would be covered: the monthly plan, something they already have, or money */
   function cost(m, room) {
-    var r = cfg()[room], mo = monthly(m), money = mo ? r.member : r.price;
+    var r = cfg()[room], mo = monthly(m), money = room === 'sauna' && A.on && m && m.sauna != null ? m.sauna : mo ? r.member : r.price;
     if (room === 'gym' && mo) return { how: 'plan', due: 0, say: 'Included in your monthly membership' };
     if (room === 'gym' && m && m.passes > 0) return { how: 'pass', due: 0, say: 'Uses 1 of your ' + S.say('passes', m.passes) };
     if (room === 'sauna' && m && m.tokens > 0) return { how: 'token', due: 0, say: 'Uses 1 of your ' + S.say('tokens', m.tokens) };
-    return money ? { how: 'pay', due: money, say: '$' + money + (room === 'sauna' && mo ? ' member price' : room === 'gym' ? ' drop-in' : ' for one visit') } : { how: 'plan', due: 0, say: 'Free' };
+    return money ? { how: 'pay', due: money, say: '$' + money + (room === 'sauna' && mo ? (m.tier === 'peak' ? ' Peak price' : ' member price') : room === 'gym' ? ' drop-in' : ' for one visit') } : { how: 'plan', due: 0, say: 'Free' };
   }
   var KIND = { pass: 'passes', token: 'tokens' };
 
