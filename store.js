@@ -62,6 +62,7 @@
   function keep() { var p = read('profile', null); if (!p || !p.id) return; patch(p.id, function (m) { m.guardian = read('guardian', null); m.avatar = read('avatar', null); }); }
   function signOut() { keep(); ['profile', 'guardian', 'avatar', 'session'].forEach(function (k) { write(k, null); }); }
   function setPath(p) { var m = me(); if (m) patch(m.id, function (x) { x.path = p; }); ping(); }
+  function setFocus(k) { var m = me(); if (m) patch(m.id, function (x) { x.focus = k; }); ping(); } // the training an avatar earns its extra 25% on, named by the matching tree
   function path() { var m = me(); return m && m.path; }
 
   /* ---- points, tokens and passes ---- */
@@ -107,17 +108,17 @@
     });
     var isNew = Object.keys(logs).filter(function (k) { return !(m.hist[k] && m.hist[k].length); });
     if (!done) return null;
-    var g = m.path === 'guardian' && read('guardian', null), tr = g && window.RS_G ? window.RS_G.SPECIES[g.sp].k : '', B = window.RS_G ? window.RS_G.BONUS : 0.25, lines = [], mon = day().slice(0, 7);
+    var g = m.path === 'guardian' && read('guardian', null), tr = g && window.RS_G ? window.RS_G.SPECIES[g.sp].k : m.path === 'avatar' ? m.focus || '' : '', B = window.RS_G ? window.RS_G.BONUS : 0.25, lines = [], mon = day().slice(0, 7);
     var today = m.log.some(function (l) { return l.why === 'Workout logged' && !l.undone && day(l.t) === day(); });
     if (!today) lines.push(['Workout logged', 10]); else lines.push(['Workout logged (counts once a day)', 0]);
     var used = m.log.filter(function (l) { return l.why.indexOf('Personal best') === 0 && !l.undone && day(l.t).slice(0, 7) === mon; }).length;
     pbs.forEach(function (id) { if (used++ < 4) lines.push(['Personal best: ' + window.RS_X.get(id).name, 25]); });
     var base = lines.reduce(function (a, l) { return a + l[1]; }, 0);
-    // Oak earns extra on lifting and personal bests, Spruce on every logged workout
+    // Oak earns extra on lifting and personal bests, Spruce on every logged workout. An avatar earns the same on the training focus the member picked
     var bonus = tr === 'oak' ? Math.round(base * B) : tr === 'spruce' && !today ? Math.round(10 * B) : 0;
     patch(m.id, function (x) { Object.keys(logs).forEach(function (k) { x.hist[k] = (x.hist[k] || []).concat([{ d: day(), sets: logs[k] }]).slice(-30); }); x.workouts++; if (x.days.indexOf(day()) < 0) x.days.push(day()); if (s.prog) { x.next = x.next || {}; x.next[s.prog.id] = s.prog.day + 1; } });
     lines.forEach(function (l) { if (l[1]) give(m.id, 'points', l[1], l[0], 'app'); });
-    if (bonus) { var bn = window.RS_G.SPECIES[g.sp].tr + ' Guardian bonus'; lines.push([bn, bonus]); give(m.id, 'points', bonus, bn, 'app'); }
+    if (bonus) { var bn = window.RS_G.SPECIES.filter(function (q) { return q.k === tr; })[0].tr + (g ? ' Guardian bonus' : ' focus bonus'); lines.push([bn, bonus]); give(m.id, 'points', bonus, bn, 'app'); }
     var win = { name: s.name, mins: Math.max(1, Math.round((Date.now() - s.start) / 60000)), sets: done, vol: Math.round(show(vol, u)), unit: u, pbs: pbs, lines: lines, total: base + bonus, before: before.pts, after: before.pts + base + bonus };
     win.xp = window.RS_R ? window.RS_R.workout(s, logs, pbs, isNew) : [];
     write('win', win); write('session', null); return win;
@@ -173,7 +174,7 @@
     function btn(t, css, fn) { var q = document.createElement('button'); q.type = 'button'; q.textContent = t; q.style.cssText = 'flex:1;min-height:48px;border-radius:24px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;' + css; q.onclick = function () { o.remove(); prev && prev.focus && prev.focus(); fn && fn(); }; r.appendChild(q); return q; }
     if (cb) btn(no || 'Cancel', 'border:1px solid #3A3C44;background:transparent;color:#F2F3F5', noCb); var y = btn(yes || 'OK', 'border:0;background:#E0361C;color:#fff', cb); o.appendChild(b); o.onkeydown = function (e) { if (e.key === 'Escape') { o.remove(); } }; document.body.appendChild(o); y.focus(); return o;
   }
-  window.RS_S = { ask: ask, read: read, write: write, day: day, CYCLE: CYCLE, TIERS: TIERS, info: info, members: members, get: get, patch: patch, me: me, seen: seen, join: join, byUser: byUser, suggestUser: suggestUser, signIn: signIn, signOut: signOut, keep: keep, setPath: setPath, path: path,
+  window.RS_S = { ask: ask, read: read, write: write, day: day, CYCLE: CYCLE, TIERS: TIERS, info: info, members: members, get: get, patch: patch, me: me, seen: seen, join: join, byUser: byUser, suggestUser: suggestUser, signIn: signIn, signOut: signOut, keep: keep, setPath: setPath, setFocus: setFocus, path: path,
     KINDS: KINDS, say: say, give: give, undo: undo, gifts: gifts, giftsSeen: giftsSeen, unit: unit, setUnit: setUnit, dist: dist, setDist: setDist, show: show, toLb: toLb, last: last, best: best, prev: prev, start: start, finish: finish,
     customs: customs, saveCustom: saveCustom, dropCustom: dropCustom, program: program, setProgram: setProgram, current: current, admin: admin, staff: staff, guardian: guardian, restrict: restrict, unlockDoor: unlockDoor, addSamples: addSamples, remove: remove, sound: sound,
     nav: function (k, v) { try { if (v === undefined) return sessionStorage.getItem('rs.' + k); sessionStorage.setItem('rs.' + k, v); } catch (e) { return null; } } };
