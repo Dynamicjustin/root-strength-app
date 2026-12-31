@@ -269,7 +269,7 @@
       how: ['Push with your legs first.', 'Lean back, then pull the handle to your ribs.', 'Reverse it on the way in: arms, body, legs.'],
       f: G('cbar', 'over', 'hang', 0.17, 'SHOULDER WIDTH', { plain: 1 }), w: 'Hands shoulder width on the handle, palms down.', a: 'Hook the handle in your fingers. A loose grip saves your forearms.', st: 'Wrists flat and straight, both when you reach and when you pull.',
       body: 'Sit tall, long back, shoulders relaxed.', bad: ['Pulling with your arms before your legs push.', 'Rounding your back at the front.', 'Yanking the handle up to your chin.'], aT: 'Take the handle', lastD: 'Without your thumb around it, the handle can slip out of your hand.' },
-    { id: 'treadmill', name: 'Treadmill Run', alt: 'running jog', g: 'Cardio', c: C, t: 'min', m: 'Legs, heart and lungs', clip: 'treadmill_run', lvl: 'All levels',
+    { id: 'treadmill', name: 'Treadmill Run', alt: 'running jogging', g: 'Cardio', c: C, t: 'min', m: 'Legs, heart and lungs', clip: 'treadmill_run', lvl: 'All levels',
       how: ['Warm up with an easy walk for 5 minutes.', 'Run tall and land under your hips.', 'Hold a pace you can keep.'],
       f: { bar: 'none', noHands: true }, bad: ['Bending forward at your waist.', 'Landing far out in front of you.', 'Holding the rails.'] },
     { id: 'hip-flow', name: 'Hip Mobility Flow', g: 'Recovery', c: R, t: 'min', m: 'Hips, lower back', clip: 'hip_mobility_flow', lvl: 'All levels', how: ['Move slowly and breathe.', 'Never push into sharp pain.'], ic: [20, 10, 'M20 13v11M20 17l-6 5M20 17l6 5M20 24l-5 10M20 24l5 10', '#7EE2A8'] },
@@ -551,11 +551,11 @@
       how: ['Balls of your feet on the step, pad on your thighs.', 'Lift your heels high.', 'Lower to a full stretch.'],
       f: G('cbar', 'over', 'hang', 0.13, 'JUST OUTSIDE YOUR KNEES', { plain: 1 }), w: 'Hands on the bar above the pad.', a: T.pull, st: T.wPull,
       body: 'Sit tall, knees bent at 90 degrees.', bad: ['Bouncing.', 'Tiny reps.', 'Pad on your knees instead of your thighs.'] },
-    { id: 'bike', name: 'Stationary Bike', alt: 'spin cycling', g: 'Cardio', c: C, t: 'min', m: 'Legs, heart and lungs', clip: 'bike', lvl: 'Beginner friendly',
+    { id: 'bike', name: 'Stationary Bike', alt: 'spin cycling biking bicycle', g: 'Cardio', c: C, t: 'min', m: 'Legs, heart and lungs', clip: 'bike', lvl: 'Beginner friendly',
       how: ['Set the seat to hip height.', 'Pedal smoothly at an easy pace.', 'Add resistance to work harder.'],
       f: G('cbar', 'over', 'hang', 0.15, 'SHOULDER WIDTH', { plain: 1 }), w: 'Hands shoulder width on the bar.', a: T.pull, st: 'Light hands, wrists straight. Don\'t lean your weight on the bar.',
       body: 'Shoulders relaxed, back long.', bad: ['Seat too low.', 'Bouncing in the seat.', 'Death grip on the bar.'] },
-    { id: 'air-bike', name: 'Air Bike', alt: 'assault fan bike', g: 'Cardio', c: C, t: 'min', m: 'Full body, heart and lungs', clip: 'air_bike', lvl: 'All levels',
+    { id: 'air-bike', name: 'Air Bike', alt: 'assault fan bike biking cycling', g: 'Cardio', c: C, t: 'min', m: 'Full body, heart and lungs', clip: 'air_bike', lvl: 'All levels',
       how: ['Sit tall and hold the handles.', 'Push and pull as you pedal.', 'Go harder and the fan pushes back.'],
       f: G('pole', 'neutral', 'hang', 0.215, 'PALMS FACE IN', { noun: 'handle' }), w: 'One hand on each handle, palms facing in.', a: 'Hold the handles at about chest height.', st: 'Wrists straight as you push and pull.',
       body: 'Chest tall, core tight.', bad: ['Slumping over.', 'Only using your legs.', 'Starting too fast.'], aT: 'Take the handle', lastD: 'Without your thumb around it, the handle can slip out of your hand.' },
@@ -575,7 +575,7 @@
       how: ['Hold the handles by your hips.', 'Turn the rope with your wrists.', 'Take small hops.'],
       f: G('grip', 'neutral', 'hang', 0.3, 'BY YOUR HIPS', { noun: 'handle' }), w: 'Hands a little in front of your hips.', a: 'Hold the handles in your fingers, not deep in your palm.', st: 'Wrists stay loose. They turn the rope.',
       body: 'Stand tall, elbows by your sides, eyes forward.', bad: ['Jumping too high.', 'Turning with your whole arm.', 'Landing on your heels.'], aT: 'Take the handle', wT: 'Loose wrists', lastD: 'Without your thumb around it, the handle can fly out of your hand.' },
-    { id: 'incline-walk', name: 'Incline Walk', alt: 'treadmill hill', g: 'Cardio', c: C, t: 'min', m: 'Glutes, calves, heart and lungs', clip: 'incline_walk', lvl: 'Beginner friendly',
+    { id: 'incline-walk', name: 'Incline Walk', alt: 'treadmill hill walking', g: 'Cardio', c: C, t: 'min', m: 'Glutes, calves, heart and lungs', clip: 'incline_walk', lvl: 'Beginner friendly',
       how: ['Set the treadmill to a slope.', 'Walk tall with your arms swinging.', 'Keep a pace you can hold.'],
       f: { bar: 'none', noHands: true }, bad: ['Holding the rails.', 'Leaning back.', 'Setting it too steep.'] },
     { id: 'foam-roll', name: 'Upper Back Foam Rolling', alt: 'foam roller mobility', g: 'Recovery', c: R, t: 'sec', m: 'Upper back', clip: 'foam_roll', lvl: 'Beginner friendly',
@@ -624,6 +624,11 @@
   function type(x) { return x.g === 'Recovery' ? 'Mobility' : x.g === 'Cardio' ? 'Cardio' : x.g === 'Power' ? 'Power' : x.g === 'Core' ? 'Core' : /curl|fly|raise|extension|crusher|kickback|shrug|pushdown|pulldown|crossover|pullover|adduction|abduction|flexion|pec deck|face pull|skull/i.test(x.name) && !/lat pulldown|back extension/i.test(x.name) ? 'Isolation' : 'Compound'; }
   X.forEach(function (x) { x.eq = x.eq || kit(x); x.ty = x.ty || type(x); });
   X.forEach(function (x) { x.c = x.c || S; if (x.f) x.wrap = x.wrapD || T.wrap; });
+  /* The kind of training each exercise is, which is also the kind of XP it pays. Every exercise gets exactly one.
+     Cardio is Endurance, everything named here is Mobility, and the rest is Strength. A new stretch has to be added to this list, or say a: 'mobility' on its own line. */
+  var MOVES = ['hip-flow', 'foam-roll', 'cat-cow', 'childs-pose', 'worlds-greatest', 'couch-stretch', 'hamstring-stretch', 'doorway-stretch', 'thoracic-rotation', 'ankle-mobility'];
+  var KINDS = [['strength', 'Strength', '#F2C14E'], ['endurance', 'Endurance', '#9BE04A'], ['mobility', 'Mobility', '#43E0C4']], KIND = {}; KINDS.forEach(function (k) { KIND[k[0]] = k; });
+  X.forEach(function (x) { if (!KIND[x.a]) x.a = x.g === 'Cardio' ? 'endurance' : MOVES.indexOf(x.id) >= 0 ? 'mobility' : 'strength'; x.kind = KIND[x.a][1]; x.kc = KIND[x.a][2]; if (x.a === 'mobility') x.alt = (x.alt || '') + ' stretching stretches stretch'; });
   var by = {}; X.forEach(function (x) { by[x.id] = x; });
   function d(id, sets, reps, rest) { return { id: id, sets: sets, reps: reps, rest: rest }; }
   var PROGRAMS = [
@@ -636,12 +641,13 @@
       { name: 'Day B', sub: 'Pull focus', ex: [d('hex-deadlift', 3, 6, 150), d('push-press', 3, 6, 120), d('bent-row', 3, 8, 120), d('close-curl', 2, 12, 60)] },
       { name: 'Day C', sub: 'Balance', ex: [d('lunge', 3, 10, 90), d('pin-press', 3, 6, 120), d('rack-pull', 3, 6, 150), d('skull-crusher', 2, 12, 60)] } ] }
   ];
-  function search(q, cat, eq) {
+  function search(q, cat, eq, kind) {
     var ws = (q || '').toLowerCase().split(/[\s-]+/).filter(Boolean);
     return X.filter(function (x) {
+      if (kind && x.a !== kind) return false;
       if (cat && cat !== 'All' && x.g !== cat && x.c !== cat || eq && eq !== 'All' && x.eq !== eq) return false;
       var t = (x.name + ' ' + x.m + ' ' + x.g + ' ' + (x.alt || '') + ' ' + x.lvl + ' ' + x.eq + ' ' + x.ty).toLowerCase().replace(/-/g, ' ');
-      return ws.every(function (w) { return t.indexOf(w) >= 0; });
+      return ws.every(function (w) { return KIND[w] ? x.a === w : t.indexOf(w) >= 0; }); // typing strength, endurance or mobility brings up exactly those
     });
   }
   /* What you write down. Lifts: weight and reps. Holds and stretches (t: 'sec'): seconds, with a weight if you use one.
@@ -707,7 +713,7 @@
     if (!window.IntersectionObserver) return setTimeout(function () { el.click(); }, 0);
     el.__io = o = new IntersectionObserver(function (es) { if (el.isConnected && es[es.length - 1].isIntersecting) el.click(); }, { root: el.parentNode.closest('[style*="overflow-y: auto"]'), rootMargin: '1400px 0px' }); o.observe(el);
   }
-  window.RS_X = { list: X, FN: FN, said: said, pace: pace, mins: mins, mmss: mmss, begin: begin, get: function (id) { return by[id]; }, PROGRAMS: PROGRAMS, search: search, cats: ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Power', 'Cardio', 'Recovery'], kits: ['All'].concat(['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Kettlebell', 'Band', 'Bench', 'Bodyweight', 'Other'].filter(function (k) { return X.some(function (x) { return x.eq === k; }); })),
+  window.RS_X = { KINDS: KINDS, list: X, FN: FN, said: said, pace: pace, mins: mins, mmss: mmss, begin: begin, get: function (id) { return by[id]; }, PROGRAMS: PROGRAMS, search: search, cats: ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Power', 'Cardio', 'Recovery'], kits: ['All'].concat(['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Kettlebell', 'Band', 'Bench', 'Bodyweight', 'Other'].filter(function (k) { return X.some(function (x) { return x.eq === k; }); })),
     clip: function (n) { return BASE + n + (Math.min(screen.width, screen.height) > 600 ? '' : '_m') + '.mp4' + CV; }, small: function (n) { return BASE + n + '_s.mp4' + CV; }, poster: function (n) { return BASE + n + '.webp'; }, tiny: function (n) { return BASE + n + '_t.webp'; }, thumb: thumb, more: more,
     /* keeps a muted looping video playing only while it is on screen */
     play: function (el) {
