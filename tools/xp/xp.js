@@ -3,7 +3,7 @@
    No screens, no storage and no clock in here, so the phone and the server can both run it and get the same answer.
    What happened, in any order:  { day: 'YYYY-MM-DD', k: kind, ... }
      strength { id, sets, w, r }   mobility { id, v }   cardio { id, min, dist, walk }
-     food {}   plan {}   booking {}   sauna {}   treat {}   plunge {}   habit { id } (a food habit that beat last week) */
+     food {}   plan {}   booking {}   sauna {}   treat {}   habit { id } (a food habit that beat last week) */
 (function (root) {
   'use strict';
   var ATTR = ['strength', 'endurance', 'consistency', 'recovery', 'nutrition', 'mobility', 'balance', 'growth'];
@@ -11,7 +11,7 @@
     step: 25, day: 100, weekCap: 2200,
     days: { strength: 5, endurance: 4, consistency: 5, recovery: 4, mobility: 3, growth: 3 }, // days a week that count
     minSets: 2, cardio: [[10, 25], [20, 50], [30, 100]],
-    train: 50, keep: 50, threeDays: 50, sauna: 50, treat: 50, plunge: 25,
+    train: 50, keep: 50, threeDays: 50, sauna: 50, treat: 50,
     foodDays: 4, foodAll: 25, mobAll: 25, balAll: 25, further: 100, look: 3, // look: beat the best of the last 3 times
     level100: 331000, statMax: 1000, statPow: 0.6, statYears: 10,
     weekMost: { strength: 500, endurance: 400, consistency: 550, recovery: 400, nutrition: 125, mobility: 325, balance: 125, growth: 300 },
@@ -60,7 +60,6 @@
       food: function () { if (!once(D.d, W.food)) return; var n = Object.keys(W.food).length; if (n <= c.foodDays) give('nutrition', c.step, 'Food logged'); if (n === 7) give('nutrition', c.foodAll, 'Food logged all 7 days'); W.kinds.nutrition = 1; },
       plan: function () { if (once('keep', D.once)) give('consistency', c.keep, 'Kept your plan'); }, booking: function () { if (once('keep', D.once)) give('consistency', c.keep, 'Kept your booking'); },
       sauna: function () { if (once('sauna', D.once)) give('recovery', c.sauna, 'Sauna'); W.kinds.recovery = 1; }, treat: function () { if (once('treat', D.once)) give('recovery', c.treat, 'Treatment visit'); W.kinds.recovery = 1; },
-      plunge: function () { if (once('plunge', D.once)) give('recovery', c.plunge, 'Cold plunge'); W.kinds.recovery = 1; },
       habit: function (e) { if (W.habits < 4 && once('h:' + e.id, W.once)) { W.habits++; give('growth', c.step, 'Food habit beat last week'); } }
     };
     events.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return a[0].day < b[0].day ? -1 : a[0].day > b[0].day ? 1 : a[1] - b[1]; }).forEach(function (q) {
