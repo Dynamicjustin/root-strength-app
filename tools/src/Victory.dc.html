@@ -58,7 +58,7 @@ class Component extends DCLogic {
         return { shake: st.show ? '' : 'vcShake', build: !st.show, buildTxt: 'Growing stronger', show: st.show, cv: this.cv, aura: this.auraCv, ring: this.ringCv, gCv: this.gCv, wash: isG ? 'rgba(79,180,255,0.32)' : b.t.c + '3D', isG, isA: !isG,
       line: w.name + '. ' + w.sets + (w.sets === 1 ? ' set in ' : ' sets in ') + w.mins + ' min' + (w.vol ? ', ' + w.vol.toLocaleString('en-US') + ' ' + w.unit + ' lifted' : ''), gAlt: isG ? g.name + ' celebrating' : '', coin: b.t.src, coinAlt: b.t.name + ' coin',
       who: isG ? g.name + ', your ' + G.SPECIES[g.sp].n + ' Guardian' : 'Tier ' + b.t.r + ', cycle ' + b.cycle, lvl: isG ? (this.gUp && st.grown ? 'Level up! ' : '') + 'Level ' + g.lvl : (this.up && st.grown ? 'Level up! ' : '') + b.t.name + ' coin', gained: st.n, pct: Math.max(2, pct) + '%', pctN: Math.round(b.pct * 100),
-      next: b.crown ? 'You\'ve earned the Boreal Crown.' : b.left.toLocaleString('en-US') + ' points to ' + (isG ? 'your next coin' : b.next), lines: w.lines.map(l => ({ t: l[0], p: l[1] + ' pts' })).concat((w.xp || []).slice(0, 5).map(x => ({ t: x.label, p: x.n + ' ' + (x.path ? window.RS_R.PATHS[window.RS_R.PI[x.path]].n : '') + ' XP' }))), href: isG ? 'Guardian.dc.html' : 'Stats.dc.html' };
+      next: b.crown ? 'You\'ve earned the Boreal Crown.' : b.left.toLocaleString('en-US') + ' points to ' + (isG ? 'your next coin' : b.next), lines: w.lines.map(l => ({ t: l[0], p: l[1] + ' pts' })).concat((w.xp || []).slice(0, 8).map(x => ({ t: x.label, p: x.n + ' ' + (x.path ? window.RS_R.PATHS[window.RS_R.PI[x.path]].n : '') + ' XP' }))), href: isG ? 'Guardian.dc.html' : 'Stats.dc.html' };
   }
 }
 </script>
