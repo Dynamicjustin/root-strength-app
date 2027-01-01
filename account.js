@@ -74,9 +74,15 @@
   /* Points and levels are kept on this phone, the account is online. The two are tied together once, so somebody else signing in on this phone never gets this member's things.
      Same first name: tied by itself. A different name: the phone asks, once. */
   var asking = false;
+  /* playing as one person while signed in online as another: say so, and sort it out */
+  function mixed(m, theirs) {
+    if (asking || window.RS_PAGE || !S.ask || !data || !document.body) return; asking = true; var n = data.me.first;
+    S.ask('You\'re playing as ' + m.first + ', but this phone is still signed in online as ' + n + '.', 'Sign ' + n + ' out', function () { window.RS_A.signOut().then(function () { asking = false; window.location.hash = 'Account'; }); },
+      theirs ? 'Go back to ' + theirs.first : 'Not now', function () { if (!theirs) return; asking = false; S.signIn(theirs.id); window.location.hash = 'Main'; window.location.reload(); });
+  }
   function linked() {
-    var m = S.me(); if (!m || !data || !data.me) return false; if (m.acct) return m.acct === data.me.id;
-    if (S.members().some(function (x) { return x.acct === data.me.id; })) return false;
+    var m = S.me(); if (!m || !data || !data.me) return false; if (m.acct === data.me.id) return true;
+    var theirs = S.members().filter(function (x) { return x.acct === data.me.id; })[0]; if (m.acct || theirs) { mixed(m, theirs); return false; }
     var tie = function () { S.patch(m.id, function (x) { x.acct = data.me.id; }); }, low = function (t) { return String(t || '').trim().toLowerCase(); };
     if (low(m.first) === low(data.me.first)) { tie(); return true; }
     var no = 'notMe.' + m.id + '.' + data.me.id; if (!asking && !S.read(no, null) && S.ask) { asking = true; var id = data.me.id; S.ask('This phone has points saved for ' + m.first + '. You are signed in as ' + data.me.first + '. Are you the same person?', 'Yes, that\'s me', function () { if (data && data.me.id === id) { tie(); sync(); } asking = false; }, 'No, sign ' + data.me.first + ' out', function () { S.write(no, 1); asking = false; if (data && data.me.id === id) window.RS_A.signOut(); }); }
