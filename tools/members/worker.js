@@ -227,7 +227,7 @@ export default {
     const url = new URL(req.url), path = url.pathname, now = Date.now(); if (path === '/') return say({ hello: 'Root Strength members', database: !!env.DB, ownerCode: String(env.OWNER_CODE || '').length >= 10 });
     /* which logo is on, for the app and for the website. Anyone may read it: it holds nothing else */
     if (path === '/brand' && req.method === 'GET') { let b = null; try { const r = await env.DB.prepare("SELECT j FROM conf WHERE k = 'brand'").first(); b = r && JSON.parse(r.j); } catch (e) { /* no table yet: the normal logo */ } H['Access-Control-Allow-Origin'] = '*'; return say(Object.assign({ app: 'normal', site: 'normal' }, b)); }
-    if (!env.DB) return no('no database', 500); if (from && !HOME.includes(from)) return no('not allowed', 403);
+    if (!env.DB) return no('no database', 500); const PLACES = path === '/places' && req.method === 'GET'; if (from && !HOME.includes(from) && !PLACES) return no('not allowed', 403);
     const db = env.DB, one = (q, ...a) => db.prepare(q).bind(...a).first(), all = async (q, ...a) => (await db.prepare(q).bind(...a).all()).results, run = (q, ...a) => db.prepare(q).bind(...a).run();
     try {
       await setup(db); let body = {};
@@ -255,6 +255,8 @@ export default {
         const T = TIERS[k] || {}, lim = [ownOnly ? null : T.cap, T.own].filter((g) => g && c.rule[g]); if (!lim.length) return null; const t = await testers(), l = (await all("SELECT member.id, tier.k FROM member JOIN tier ON tier.m = member.id WHERE plan = 'month' AND role = 'member' AND status != 'gone'")).filter((x) => TIERS[x.k] && !t.includes(x.id));
         return Math.max(0, Math.min(...lim.map((g) => c.rule[g] - l.filter((x) => TIERS[x.k].cap === g || TIERS[x.k].own === g).length)));
       };
+      /* the counter at the top of the website. Anyone may read it: two numbers for each plan and nothing about who */
+      if (PLACES) { H['Access-Control-Allow-Origin'] = '*'; return say({ eve: { cap: c.rule.capEve, left: await placesLeft('evef') }, sauna: { cap: c.rule.capSauna, left: await placesLeft('sauna') } }); }
       const setTier = (id, k) => run('INSERT INTO tier (m, k) VALUES (?1, ?2) ON CONFLICT(m) DO UPDATE SET k = excluded.k', id, k);
       const taxes = async () => Object.assign({}, BOOKS, await getConf('books'));
       /* why somebody can't buy this right now, or '' */
