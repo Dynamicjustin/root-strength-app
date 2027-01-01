@@ -66,21 +66,21 @@ Lost fob: turn it off on the person's page or with your button, then link anothe
 Power cut: the front door stays locked from outside and people can always walk out. The treatment room door unlocks. If a door won't open at all, use the real key.
 
 # Refunds and making it right
-On the person's page, tap Refunds. Owners always have it. The Admin only has it if an Owner ticked "Give refunds and free visits" on Team.
-- Give money back: pick the payment, then a full refund or any smaller amount. It can never be more than what is left of that payment. It is written in the books as a refund. The app does not move money: they send it themselves, by cash, e-transfer or on their card machine.
+Tap Refunds in the menu and pick the customer, or open the person's page and tap Refunds. Owners always have it. The Admin only has it if an Owner ticked "Give refunds and free visits" on Team.
+- Give money back: pick the payment, then a full refund or any smaller amount. It can never be more than what is left of that payment. It is written in the books as a refund. If it was paid by card online, "Back to their card" sends the money back through Stripe for them (5 to 10 business days). For anything else they send it themselves, by cash or e-transfer.
 - Give free visits: sauna tokens or gym visits, added right away. Good for a glitch or a door that didn't open. Monthly members already have gym visits included, so give those a sauna token.
 - Visits not paid yet: the Let it go button means they don't have to pay for that visit.
-A refund given by mistake can be crossed out under Money, All entries. The fob deposit is given back under Payments, not here.
+A refund given by mistake can be crossed out under Money, All entries. Crossing out a refund that went back to a card does not bring the money back. The fob deposit is given back under Payments, not here.
 
 # Money
-Recording a payment on a person's page only writes it down. The app does not take cards yet. The fob deposit is held for the member and is not income. Nothing in the books is erased: a mistake is crossed out and stays listed. Money and tax pages help with records. For tax questions, they should ask their accountant.
+Recording a payment on a person's page only writes it down. Card payments online go through Stripe. Until an Owner puts in the live Stripe key they are practice only. A member can have their month renew by itself: the card is charged the morning it is due, then tried once a day for 3 more days if it is declined. They change the card or cancel at app.rootstrength.ca/member, under Account. If the team changes someone's plan, the renewal turns off and the member has to switch it on again. The fob deposit is held for the member and is not income. Nothing in the books is erased: a mistake is crossed out and stays listed. Money and tax pages help with records. For tax questions, they should ask their accountant.
 
 # The member app
 Members have workouts, food tracking, sauna, rewards, points and coins, and either an Avatar or a Guardian that grows with them. Workouts, food and points are kept on the member's own phone, not on the server yet, so a new phone or a deleted app loses them. Points and Guardian changes given by the team arrive the next time that member opens the app.
 If a page looks old or something doesn't show up: close the app fully and open it again, twice. The Home Screen app and Safari keep separate sign-ins.
 
 # Not finished yet, as of ${WHEN}
-- Taking card payments in the app.
+- Real card payments. They are in practice mode until the live Stripe key is in.
 - The electric locks are not installed, and the treatment room door has not been tested on real hardware. The door gear was tested on a bench and then put away, so doors showing offline is expected until it is set up again.
 - The accounts and booking part is not turned on for the public yet. Only phones that were set up have it.
 

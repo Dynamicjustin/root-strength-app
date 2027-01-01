@@ -105,7 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <h2 style="margin-top:44px">Your bookings</h2><ul class="ls" id="mb"></ul></section>
 
 <style>.dl{display:grid;gap:0;margin:16px 0 0}.dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:13px 0;border-top:1px solid var(--line)}.dl dt{color:var(--mute)}.dl dd{margin:0;font-weight:600}</style>
-<section class="pane" id="p-account" role="tabpanel" hidden><div class="two"><div><h2>Your account</h2><dl class="dl" id="ac"></dl></div>
+<section class="pane" id="p-account" role="tabpanel" hidden><div class="two"><div><h2>Your account</h2><dl class="dl" id="ac"></dl><div id="au" aria-live="polite"></div></div>
 <div><h2>Getting in the door</h2><p style="margin-top:16px" id="dr"></p><h3 style="margin-top:28px">Change your password</h3><p style="margin-top:8px">Ask the gym team for a one-time code, sign out here, then tap "I forgot my password".</p></div></div></section>
 </main></div>
 
@@ -123,7 +123,7 @@ let C=null,ct=0,loaded=0,room='gym',on=null,pick=null,side=null,busy=0,reset=0,m
 function level(){if(!C)return null;if(C.nx){const x=C.nx,k=T.indexOf(x.tree);return{lvl:x.lvl,name:x.tree,sub:x.tree==='Pine'?'Pine coin':x.tree+' coin, prestige '+x.pre,pct:x.pct,txt:x.need?n0(x.into)+' of '+n0(x.need)+' XP':'',at:k<0?8:k,cyc:x.pre,st:x.st,div:1000}}
  const I=S.info(C.pts);return{lvl:I.lvl,name:I.t.name,sub:I.t.name+' coin, prestige '+I.cycle,pct:I.pct,txt:I.crown?'Every coin earned':n0(I.left)+' points to '+I.next,at:I.crown?8:I.ti,cyc:I.cycle,st:C.st,div:100}}
 function head(m){const L=level();$('hi').textContent='Welcome back, '+m.first;
- const w=A.dues(),bad=m.status==='new'?'Come and meet us first. Once you\'re approved, you can book.':m.status==='hold'?'Your access is paused. Please talk to the Root Strength team.':w&&w.stop?'Your monthly payment is late, so booking and doors are off for now. Please talk to the Root Strength team.':'';$('st').hidden=!bad;$('st').textContent=bad;
+ const w=A.dues(),bad=m.status==='new'?'Come and meet us first. Once you\'re approved, you can book.':m.status==='hold'?'Your access is paused. Please talk to the Root Strength team.':w&&w.stop?''+(A.auto()&&A.auto().why?'Your card didn\'t go through, so booking and doors are off for now. Change your card under Account and they come right back.':'Your monthly payment is late, so booking and doors are off for now. Please talk to the Root Strength team.'):'';$('st').hidden=!bad;$('st').textContent=bad;
  for(const i of['lv','bx','prof','up','acn'])$(i).hidden=!L;$('none').hidden=!!L||!loaded;$('pic').hidden=!(C&&(C.g||C.av));
  if(L){$('acn').querySelector('b').textContent=n0(C.embers);$('coin').src=pic(L.name);$('coin').alt=L.name+' coin';$('lvl').textContent='Level '+L.lvl;$('cn').textContent=L.sub;$('cb').style.width=Math.max(1,L.pct*100)+'%';$('ct').textContent=L.txt;
   $('at').innerHTML=L.st.map(a=>`<div><span>${E(a.n)}</span><span class="bar"><i style="width:${Math.min(100,a.l/L.div*100)}%"></i></span><b>${a.l}</b></div>`).join('');
@@ -150,7 +150,11 @@ function book(m){const c=B.cfg(),t=B.today();if(!on||on<t)on=t;document.querySel
  $('msg').hidden=!msg;$('msg').textContent=msg;
  const y=B.mine();$('mb').innerHTML=y.length?y.map(b=>`<li><div><b>${N[b.room]}, ${low(nameDay(b.d))}</b>${B.span(b)}</div>${B.starts(b)>B.now()?`<button class="btn g" type="button" data-x="${E(b.id)}" aria-label="Cancel ${N[b.room]} ${nameDay(b.d)}">Cancel</button>`:'<span class="m">On now</span>'}</li>`).join(''):'<li class="m">Nothing booked yet.</li>'}
 function account(m){const r=[['Name',m.first+' '+m.last],['Email',m.email]];if(m.role==='owner')r.push(['Role','Owner']);else{r.push(['Plan',m.monthly?({peak:'Peak',growth:'Growth'}[m.tier]||'Foundation')+' membership':'Pay as you go']);if(m.monthly&&A.paid())r.push(['Paid until',B.date(A.paid()).toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'})])}
- if(m.since)r.push(['Member since',new Date(m.since).toLocaleDateString('en-CA',{month:'long',year:'numeric'})]);$('ac').innerHTML=r.map(v=>`<div><dt>${v[0]}</dt><dd>${E(v[1])}</dd></div>`).join('');const e=B.cfg().gym.early;$('dr').textContent='Your fob turns on '+(e?e+' minutes before a gym booking':'when your gym booking starts')+' and turns off when your time ends. The sauna door opens at your start time.'}
+ if(m.since)r.push(['Member since',new Date(m.since).toLocaleDateString('en-CA',{month:'long',year:'numeric'})]);$('ac').innerHTML=r.map(v=>`<div><dt>${v[0]}</dt><dd>${E(v[1])}</dd></div>`).join('');const e=B.cfg().gym.early;$('dr').textContent='Your fob turns on '+(e?e+' minutes before a gym booking':'when your gym booking starts')+' and turns off when your time ends. The sauna door opens at your start time.';renewal(m)}
+/* the monthly renewal: when, which card, cancel or change it */
+let aMsg='',aShown='';
+function renewal(m){const a=m.role==='owner'?null:A.auto(),day=d=>d?B.date(d).toLocaleDateString('en-CA',{month:'long',day:'numeric'}):'your next due day',late=a&&a.why&&!a.ends,h=!a?(m.monthly&&m.status==='ok'?`<p style="margin-top:18px"><a class="btn" href="/pay?item=plan-${E(m.tier||'foundation')}">Pay my membership</a></p>`:''):`<h3 style="margin-top:28px">${a.ends?'Your membership ends '+day(a.next):late?'Your card didn\'t go through':'Renews '+day(a.next)}</h3><p style="margin-top:8px">${a.ends?'You can use everything until then. Nothing more will be charged.':late?E(a.why)+' We try once a day for 3 days after it\'s due, then booking and doors turn off until it\'s paid.':'$'+(a.cents/100).toFixed(2)+' plus any tax, charged to your '+E(a.card)+'.'}</p><p style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">${a.ends?'<button class="btn" type="button" data-au="keep">Keep my membership</button>':`<button class="btn${late?'':' g'}" type="button" data-au="card">Change card</button><button class="btn g" type="button" data-au="stop">Cancel membership</button>`}</p>`,x=h+(aMsg?`<p class="msg" role="status">${E(aMsg)}</p>`:'');if(x!==aShown){aShown=x;$('au').innerHTML=x}}
+async function autoDo(k){const r=await A.call('/auto',{do:k});if(r.url){location.href=r.url;return}aMsg=r.err||(k==='stop'?'Cancelled. You keep everything until the month you paid for ends.':k==='keep'?'Good to have you. It renews like before.':r.err2?'Your new card is saved, but the payment still didn\'t go through: '+r.err2:r.tried?'Your new card is saved and your month is paid.':'Your new card is saved.');await A.sync();draw()}
 function draw(){const m=A.token()?A.me():null,off=A.offline();$('note').hidden=!off;$('nt').textContent=off?'No answer from the gym right now. What you see may be a little old.':'';
  $('wait').hidden=!!m||!A.token();$('signin').hidden=!!A.token();$('app').hidden=!m;$('out').hidden=!A.token();if(!m)return;head(m);look();credits(m);book(m);account(m)}
 let asking=0;
@@ -166,6 +170,7 @@ addEventListener('hashchange',()=>tab(location.hash.slice(1),true));
 const tell=t=>{msg=t;draw();$('msg').scrollIntoView({block:'center'})};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const s=b.dataset;
  if(s.go){if(s.room){room=s.room;pick=null;msg='';draw()}if(location.hash==='#'+s.go)tab(s.go,true);else location.hash=s.go}
+ if(s.au){aMsg='';if(s.au==='stop'){const a=A.auto();S.ask('Cancel your membership? You keep everything until '+(a&&a.next?B.date(a.next).toLocaleDateString('en-CA',{month:'long',day:'numeric'}):'the month ends')+', and nothing more is charged.','Cancel it',()=>autoDo('stop'),'Keep it')}else autoDo(s.au)}
  if(s.r){room=s.r;pick=null;msg='';draw()}if(s.d){on=s.d;pick=null;msg='';draw()}
  if(s.at){pick=B.slots(room,on).find(q=>q.at===+s.at);msg='';draw()}
  if(s.x){const q=B.mine().find(v=>v.id===s.x);if(!q)return;const p=q.how==='token'?'token':q.how==='pass'?'pass':'',late=p&&!B.inTime(q);S.ask('Cancel '+N[q.room]+', '+low(nameDay(q.d))+', '+B.span(q)+'?'+(late?' It\'s too close to your time, so your '+p+' won\'t come back.':''),'Cancel it',async()=>{busy=1;draw();const r=await B.release(q.id);busy=0;tell(r.err||'Cancelled.'+(r.back?' Your '+p+' is back.':''))},'Keep it')}});
@@ -179,6 +184,6 @@ $('sf').onsubmit=async e=>{e.preventDefault();if(busy)return;const f={email:$('e
 $('out').onclick=()=>S.ask('Sign out here? Your bookings stay.','Sign out',()=>A.signOut().then(()=>{clear();draw();scrollTo(0,0)}),'Stay');
 addEventListener('rs-account',()=>{if(!A.token())clear();draw()});document.addEventListener('visibilitychange',fresh);setInterval(fresh,20000);
 const to=new URLSearchParams(location.search).get('to'),go=()=>{if(to&&/^\/pay(\?(item|order)=[a-z0-9-]{1,40})?$/.test(to)&&A.token()){location.replace(to);return true}};
-if(!go()){draw();card();tab(location.hash.slice(1))}
+if(!go()){draw();card();tab(location.hash.slice(1));if(new URLSearchParams(location.search).get('card')&&A.token()){history.replaceState(null,'','/member#account');autoDo('saved')}}
 }
 </script></body></html>

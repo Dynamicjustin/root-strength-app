@@ -6,5 +6,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "keep_vars": true,
+  // once an hour: charges the members whose month is up (renewals)
+  "triggers": { "crons": ["7 * * * *"] },
   "d1_databases": [{ "binding": "DB", "database_name": "rootstrengthmembers", "database_id": "7144611c-6683-4149-b7f5-e126e1c829a1" }]
 }
