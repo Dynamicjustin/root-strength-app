@@ -255,8 +255,6 @@ export default {
         const T = TIERS[k] || {}, lim = [ownOnly ? null : T.cap, T.own].filter((g) => g && c.rule[g]); if (!lim.length) return null; const t = await testers(), l = (await all("SELECT member.id, tier.k FROM member JOIN tier ON tier.m = member.id WHERE plan = 'month' AND role = 'member' AND status != 'gone'")).filter((x) => TIERS[x.k] && !t.includes(x.id));
         return Math.max(0, Math.min(...lim.map((g) => c.rule[g] - l.filter((x) => TIERS[x.k].cap === g || TIERS[x.k].own === g).length)));
       };
-      /* the counter at the top of the website. Anyone may read it: two numbers for each plan and nothing about who */
-      if (PLACES) { H['Access-Control-Allow-Origin'] = '*'; return say({ eve: { cap: c.rule.capEve, left: await placesLeft('evef') }, sauna: { cap: c.rule.capSauna, left: await placesLeft('sauna') } }); }
       const setTier = (id, k) => run('INSERT INTO tier (m, k) VALUES (?1, ?2) ON CONFLICT(m) DO UPDATE SET k = excluded.k', id, k);
       const taxes = async () => Object.assign({}, BOOKS, await getConf('books'));
       /* why somebody can't buy this right now, or '' */
@@ -270,6 +268,8 @@ export default {
          paidFor hands over what was bought, once, and only after Stripe itself said the money arrived (or an owner pretends, on a test order) */
       const APPHOME = 'https://app.rootstrength.ca', hook = { get: () => getConf('stripehook'), set: (v) => setConf('stripehook', v) };
       const testers = async () => (await getConf('testers')) || [], isTester = async (id) => (await testers()).includes(id); // practice customers an Owner picked: they may use Stripe's pretend cards
+      /* the counter at the top of the website. Anyone may read it: two numbers for each plan and nothing about who */
+      if (PLACES) { H['Access-Control-Allow-Origin'] = '*'; return say({ eve: { cap: c.rule.capEve, left: await placesLeft('evef') }, sauna: { cap: c.rule.capSauna, left: await placesLeft('sauna') } }); }
       const payAt = async (o, m, auto) => {
         const k = pay.mode(env); if (k === 'none' || k === 'test' && m.role !== 'owner' && !await isTester(m.id)) return '/pay?order=' + o.id; if (k === 'bad') throw new Error('The Stripe key in Cloudflare isn\'t right. It should start with sk_test_ or sk_live_.');
         await pay.listen(env, APPHOME, hook); const a = auto && await one('SELECT * FROM auto WHERE m = ?', m.id), s = await pay.startPay(env, o, m.email, APPHOME, auto ? { cus: a && a.cus && a.test === (k === 'test' ? 1 : 0) ? a.cus : '' } : null); await run('UPDATE orders SET ref = ? WHERE id = ?', s.ref, o.id); return s.url;
