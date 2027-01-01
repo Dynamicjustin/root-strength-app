@@ -11,7 +11,7 @@
   /* The gym's own hours (Dec 2026): 7 AM to 10 PM daily. The day is in two parts, split at 3:30 PM: len is the booking length before it, len2 after.
      Prices are still samples. The owner can change everything in Admin. Raise v when these change, so older saved settings don't hide them. */
   var START = {
-    v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3, guest: 0 },
+    v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3, guest: 0, add: 0, long: 0, longPrice: 0 },
     gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 35, member: 25 }, pack: { n: 5, price: 80 }
   };
   var ROOMS = { gym: { n: 'Gym', c: '#4CB8FF' }, sauna: { n: 'Sauna', c: '#FF8A2A' } };
@@ -38,11 +38,16 @@
   function days() { var c = cfg(), out = [], t = today(); for (var i = 0; i < c.ahead; i++) { var d = add(t, i), x = date(d); out.push({ d: d, open: isOpen(d), wd: i ? x.toLocaleDateString('en-US', { weekday: 'short' }) : 'Today', n: x.getDate(), mon: x.toLocaleDateString('en-US', { month: 'short' }) }); } return out; }
   function at(room, d) { return all().filter(function (b) { return b.room === room && b.d === d; }); }
   function hits(b, s, len) { return b.at < s + len && s < b.at + b.len; }
+  /* their own gym booking that a sauna at this time could be added to: during it, or right after. One sauna for each gym visit */
+  function gymWith(d, s) { var r = A.on && A.rules(), l = r && r.add ? mine() : []; return l.filter(function (b) { return b.room === 'gym' && b.d === d && !b.out && s >= b.at && s - b.at - b.len <= 15 && !l.some(function (x) { return x.add === b.id; }); })[0] || null; }
   function slots(room, d) {
     var c = cfg(), r = c[room], out = [], bs = at(room, d), me = person();
     if (!r || !isOpen(d) || r.len < 5 || r.len2 < 5) return out;
     var cut = Math.max(c.open, Math.min(c.split, c.close));
-    [[c.open, cut, r.len], [cut, c.close, r.len2]].forEach(function (part) { for (var s = part[0]; s + part[2] <= part[1]; s += part[2] + r.gap) one(s, part[2]); });
+    var x = A.on && A.rules(), long = room === 'sauna' && x && x.long;
+    [[c.open, cut, r.len, r.gap], [cut, c.close, r.len2, r.gap2 != null ? r.gap2 : r.gap]].forEach(function (part, i) { for (var s = part[0]; s + part[2] <= part[1]; s += part[2] + part[3]) {
+      if (long && i && !gymWith(d, s)) { if ((s - cut) % 60 === 0) one(s, long); } else one(s, part[2]); // in the evening, a sauna on its own is longer and starts on the hour
+    } });
     return out;
     function one(s, len) {
       // the busiest moment inside the slot counts, so changing the slot length later can't overfill a room
@@ -69,12 +74,13 @@
   /* ---- paying ---- */
   function monthly(m) { return !!m && (m.monthly != null ? m.monthly : !!m.plan); }
   /* how this visit would be covered: the monthly plan, something they already have, or money */
-  function cost(m, room) {
-    var r = cfg()[room], mo = monthly(m), money = room === 'sauna' && A.on && m && m.sauna != null ? m.sauna : mo ? r.member : r.price;
+  function cost(m, room, d, s) {
+    var r = cfg()[room], mo = monthly(m), money = room === 'sauna' && A.on && m && m.sauna != null ? m.sauna : mo ? r.member : r.price, x = A.on && A.rules(), add = room === 'sauna' && d && s != null && gymWith(d, s);
+    if (add) money = Math.min(money, x.add); else if (room === 'sauna' && x && x.long && x.longPrice && !mo && s >= x.split) money = x.longPrice;
     if (room === 'gym' && mo) return { how: 'plan', due: 0, say: 'Included in your monthly membership' };
     if (room === 'gym' && m && m.passes > 0) return { how: 'pass', due: 0, say: 'Uses 1 of your ' + S.say('passes', m.passes) };
     if (room === 'sauna' && m && m.tokens > 0) return { how: 'token', due: 0, say: 'Uses 1 of your ' + S.say('tokens', m.tokens) };
-    return money ? { how: 'pay', due: money, say: '$' + money + (room === 'sauna' && mo ? (m.tier === 'peak' ? ' Peak price' : ' member price') : room === 'gym' ? ' drop-in' : ' for one visit') } : { how: 'plan', due: 0, say: 'Free' };
+    return money ? { how: 'pay', due: money, say: '$' + money + (add ? ' to add it to your gym visit' : room === 'sauna' && mo ? (m.tier === 'peak' ? ' Peak price' : ' member price') : room === 'gym' ? ' drop-in' : ' for one visit') } : { how: 'plan', due: 0, say: 'Free' };
   }
   var KIND = { pass: 'passes', token: 'tokens' };
 
@@ -111,5 +117,5 @@
   function guestPrice(room) { var r = A.on && A.rules(); return room === 'sauna' && r && r.guest || 0; } // dollars for a second person, 0 = not offered
   function reserve(room, d, s, two) { return A.on ? A.post('/book', { room: room, d: d, at: s, guest: !!two }) : Promise.resolve(book(room, d, s)); }
   function release(id, staff) { return A.on ? A.post(staff ? '/a/cancel' : '/cancel', { id: id }) : Promise.resolve(cancel(id, staff)); }
-  window.RS_B = { guestPrice: guestPrice, why: why, eves: eves, person: person, today: today, now: clockNow, reserve: reserve, release: release, START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
+  window.RS_B = { gymWith: gymWith, guestPrice: guestPrice, why: why, eves: eves, person: person, today: today, now: clockNow, reserve: reserve, release: release, START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
 })();
