@@ -79,7 +79,7 @@
     if (S.members().some(function (x) { return x.acct === data.me.id; })) return false;
     var tie = function () { S.patch(m.id, function (x) { x.acct = data.me.id; }); }, low = function (t) { return String(t || '').trim().toLowerCase(); };
     if (low(m.first) === low(data.me.first)) { tie(); return true; }
-    var no = 'notMe.' + m.id + '.' + data.me.id; if (!asking && !S.read(no, null) && S.ask) { asking = true; var id = data.me.id; S.ask('This phone has points saved for ' + m.first + '. You are signed in as ' + data.me.first + '. Are you the same person?', 'Yes, that\'s me', function () { if (data && data.me.id === id) { tie(); sync(); } asking = false; }, 'No', function () { S.write(no, 1); asking = false; }); }
+    var no = 'notMe.' + m.id + '.' + data.me.id; if (!asking && !S.read(no, null) && S.ask) { asking = true; var id = data.me.id; S.ask('This phone has points saved for ' + m.first + '. You are signed in as ' + data.me.first + '. Are you the same person?', 'Yes, that\'s me', function () { if (data && data.me.id === id) { tie(); sync(); } asking = false; }, 'No, sign ' + data.me.first + ' out', function () { S.write(no, 1); asking = false; if (data && data.me.id === id) window.RS_A.signOut(); }); }
     return false;
   }
   /* what the member page on the website shows: level, coin, the eight attributes, and the Guardian or avatar. Only numbers and the look, never workouts, food or body */

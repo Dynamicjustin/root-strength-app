@@ -50,18 +50,24 @@ class Component extends DCLogic {
     this.state = { first: saved && saved.first ? saved.first : '', last: saved && saved.last ? saved.last : '', tried: false, user: null };
   }
   componentDidMount() { this.up = () => this.forceUpdate(); window.addEventListener('rs-brand', this.up); }
-  componentWillUnmount() { window.removeEventListener('rs-brand', this.up); }
+  componentWillUnmount() { window.removeEventListener('rs-brand', this.up); this.box && this.box.remove(); }
   renderVals() {
     const s = this.state, S = window.RS_S, ok = s.first.trim().length > 0, user = s.user != null ? s.user : (S ? S.suggestUser(s.first.trim(), s.last.trim()) : ''), old = S && s.tried && user ? S.byUser(user) : null, err = s.tried && (!ok || !user || !!old);
     const hol = !!(window.RS_BRAND && window.RS_BRAND.on());
     return {
       holiday: hol, logoOp: hol ? 0 : 1, logoGap: hol ? '22px' : '0px', brandBox: this.brandBox = this.brandBox || ((el) => { if (el) window.RS_BRAND.fill(el); }),
-      first: s.first, last: s.last, user, setUser: (e) => this.setState({ user: e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''), tried: false }), error: !ok ? 'Enter your first name to continue.' : !user ? 'Pick a sign-in name.' : 'That sign-in name is already on this phone. Pick another, or carry on as them.', taken: !!old, resumeLabel: old ? 'Continue as ' + old.first : '', resume: () => { S.signIn(old.id); window.location.hash = old.path ? 'Main' : 'Path'; }, showError: err, firstBorder: s.tried && !ok ? '#FF5A36' : '#2A2C33',
+      first: s.first, last: s.last, user, setUser: (e) => this.setState({ user: e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''), tried: false }), error: !ok ? 'Enter your first name to continue.' : !user ? 'Pick a sign-in name.' : 'That sign-in name is already on this phone. Pick another, or carry on as them.', taken: !!old, resumeLabel: old ? 'Continue as ' + old.first : '', resume: () => { const A = window.RS_A, on = A && A.token() && A.me(); if (on && old.acct !== on.id && (old.acct || old.first.toLowerCase() !== on.first.toLowerCase())) A.signOut(); S.signIn(old.id); window.location.hash = old.path ? 'Main' : 'Path'; }, showError: err, firstBorder: s.tried && !ok ? '#FF5A36' : '#2A2C33',
       setFirst: (e) => this.setState({ first: e.target.value }),
       setLast: (e) => this.setState({ last: e.target.value }),
       go: (e) => {
         const f = s.first.trim();
         if (!f || !user || (S && S.byUser(user))) { e.preventDefault(); this.setState({ tried: true }); return; }
+        /* somebody else is still signed in online on this phone: a new person must not end up inside that account */
+        const A = window.RS_A, on = A && A.token() && A.me(), low = t => String(t || '').trim().toLowerCase();
+        if (S && on && (low(on.first) !== low(f) || low(s.last) && low(on.last) !== low(s.last))) {
+          e.preventDefault(); const next = mine => { const m = S.join(f, s.last.trim(), user); if (mine) S.patch(m.id, x => { x.acct = on.id; }); window.location.hash = 'Path'; };
+          this.box = S.ask('This phone is signed in as ' + on.first + '. Is ' + f + ' a different person?', 'Yes, sign ' + on.first + ' out', () => A.signOut().then(() => next(false)), 'No, that\'s me', () => next(true)); return;
+        }
         if (S) S.join(f, s.last.trim(), user);
       }
     };
