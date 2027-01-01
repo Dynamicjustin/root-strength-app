@@ -124,7 +124,8 @@ export const TIERS = {
   sauna: { n: 'Sauna', cents: 9900, saunas: 4, sauna: null, gym: 'none', cap: 'capSauna' },
   foundation: { n: 'Foundation', cents: 7000, saunas: 0, sauna: null, gym: 'all', old: 1 }, growth: { n: 'Growth', cents: 10000, saunas: 2, sauna: null, gym: 'all', old: 1 }, peak: { n: 'Peak', cents: 12000, saunas: 8, sauna: 20, gear: 1, gym: 'all', old: 1 } };
 /* ---- everything that can be bought online. The price is always worked out here, never taken from the phone ---- */
-export const PACKS = { payg: { 1: 3500, 5: 11000, 10: 20000, 20: 36000 }, member: { 1: 2500, 5: 9000, 10: 16000, 20: 30000 }, peak: { 1: 2000, 5: 7500, 10: 14000, 20: 26000 } }, VISITS = { 1: 2000, 5: 8000 }, SETCENTS = 3999;
+/* a public pack always costs more a visit than the Sauna plan ($24.75), so joining is the better deal */
+export const PACKS = { payg: { 1: 3500, 5: 15000, 10: 28000, 20: 52000 }, member: { 1: 2500, 5: 11500, 10: 22000, 20: 42000 }, peak: { 1: 2000, 5: 9500, 10: 18000, 20: 34000 } }, VISITS = { 1: 2000, 5: 8000 }, SETCENTS = 3999;
 const TREES = ['Oak', 'Poplar', 'Cedar', 'Ash', 'Spruce', 'Birch', 'Willow', 'Maple'], PIECES = [['Crown', 999], ['Armour', 999], ['Gauntlets', 299], ['Greaves', 299], ['Shield', 599], ['Amulet', 399], ['Ring', 399], ['Cloak', 599], ['Blade', 599], ['Relic', 399]];
 /* tier: '' for pay as you go. what: what the books call it. Null when there is no such thing */
 export function shopItem(code, tier) {
