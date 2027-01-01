@@ -11,7 +11,7 @@
   /* The gym's own hours (Dec 2026): 7 AM to 10 PM daily. The day is in two parts, split at 3:30 PM: len is the booking length before it, len2 after.
      Prices are still samples. The owner can change everything in Admin. Raise v when these change, so older saved settings don't hide them. */
   var START = {
-    v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120,
+    v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3 },
     gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 35, member: 25 }, pack: { n: 5, price: 80 }
   };
   var ROOMS = { gym: { n: 'Gym', c: '#4CB8FF' }, sauna: { n: 'Sauna', c: '#FF8A2A' } };
@@ -51,6 +51,20 @@
       out.push({ at: s, len: len, t: clock(s), left: Math.max(0, r.spots - most), spots: r.spots, past: starts({ d: d, at: s + Math.min(LATE, len) }) <= clockNow(), mine: !!me && inside.some(function (b) { return b.m === me.id; }) });
     }
   }
+
+  /* ---- who books first ---- the server decides. This only explains it before they tap. '' = they may book it */
+  function monday(d) { return add(d, -((date(d).getDay() + 6) % 7)); }
+  function why(room, d, s) {
+    var r = A.on && A.rules(), t = today(), m = person(); if (!r || !m || d === t && d < add(t, r.ahead)) return ''; var eve = room === 'gym' && s >= r.split, mo = monthly(m);
+    function opens(n) { return dayName(add(d, 1 - n)); }
+    if (d >= add(t, r.ahead)) return { s: mo ? 'Peak first' : 'Members first', t: (mo ? 'Peak members can book this day now. It opens for you ' : 'Monthly members can book this day now. It opens for you ') + opens(r.ahead) + '.', up: 1 };
+    if (eve && d >= add(t, r.eveAhead)) return { s: 'Members first', t: 'Evening gym times go to monthly members first. What\'s left on this day opens for you ' + opens(r.eveAhead) + '.', up: 1 };
+    if (eve && r.eveMax && (r.eves[monday(d)] || 0) >= r.eveMax) return { s: 'Your limit', t: 'You have all ' + r.eveMax + ' of your evening gym visits booked for that week. Daytime is open, and so is anything still free on the day.', up: m.tier !== 'peak' ? 1 : 0 };
+    if (room === 'sauna' && r.saunas && mine().filter(function (b) { return b.room === 'sauna' && !b.out && ends(b) > clockNow(); }).length >= r.saunas) return { s: 'Your limit', t: 'You can have ' + r.saunas + ' saunas booked at a time. Once you\'ve used one, you can book the next.', up: 0 };
+    return '';
+  }
+  /* "Evening gym visits that week: 2 of 4" */
+  function eves(d) { var r = A.on && A.rules(); return r && r.eveMax ? 'Evening gym visits booked that week: ' + Math.min(r.eveMax, r.eves[monday(d)] || 0) + ' of ' + r.eveMax + '. Evening starts at ' + clock(r.split) + '.' : ''; }
 
   /* ---- paying ---- */
   function monthly(m) { return !!m && (m.monthly != null ? m.monthly : !!m.plan); }
@@ -96,5 +110,5 @@
   /* what the screens call: the answer comes back the same way with or without the server */
   function reserve(room, d, s) { return A.on ? A.post('/book', { room: room, d: d, at: s }) : Promise.resolve(book(room, d, s)); }
   function release(id, staff) { return A.on ? A.post(staff ? '/a/cancel' : '/cancel', { id: id }) : Promise.resolve(cancel(id, staff)); }
-  window.RS_B = { person: person, today: today, now: clockNow, reserve: reserve, release: release, START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
+  window.RS_B = { why: why, eves: eves, person: person, today: today, now: clockNow, reserve: reserve, release: release, START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
 })();

@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <section class="pane" id="p-book" role="tabpanel" hidden><h2>Book a time</h2>
 <div class="rm" role="group" aria-label="Gym or sauna"><button type="button" data-r="gym">Gym</button><button type="button" data-r="sauna">Sauna</button></div>
-<div class="dy" id="dy" role="group" aria-label="Day"></div><p class="m" id="dl"></p><div class="sl" id="sl"></div>
+<div class="dy" id="dy" role="group" aria-label="Day"></div><p class="m" id="dl"></p><p class="msg" id="first" role="status" style="background:#2a2008" hidden></p><div class="sl" id="sl"></div>
 <div class="msg" id="msg" role="status" hidden></div>
 <div class="cf" id="cf" hidden><div id="ci"></div><button class="btn" type="button" id="ok">Book it</button></div>
 <h2 style="margin-top:44px">Your bookings</h2><ul class="ls" id="mb"></ul></section>
@@ -143,9 +143,9 @@ function credits(m){const mo=m.monthly,c=B.cfg();$('tk').textContent=m.tokens;$(
  const u=B.mine().filter(b=>b.how==='token'||b.how==='pass');$('tu').innerHTML=u.length?u.map(b=>`<li><div><b>${N[b.room]}, ${low(nameDay(b.d))}</b>${B.span(b)}</div><span class="m">1 ${b.how==='token'?'token':'pass'}</span></li>`).join(''):'<li class="m">None right now.</li>'}
 function book(m){const c=B.cfg(),t=B.today();if(!on||on<t)on=t;document.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===room));const x=$('dy').scrollLeft;
  $('dy').innerHTML=B.days().map(d=>`<button type="button" data-d="${d.d}" aria-pressed="${d.d===on}">${d.wd}<b>${d.n}</b>${d.mon}</button>`).join('');$('dy').scrollLeft=x;
- const can=m.status==='ok'&&!(A.dues()&&A.dues().stop),l=B.slots(room,on).filter(s=>!s.past);if(pick&&!l.some(s=>s.at===pick.at&&s.left&&!s.mine))pick=null;
- $('dl').textContent=nameDay(on)+'. '+(!B.isOpen(on)?'We\'re closed this day.':room==='gym'?'Up to '+c.gym.spots+' people at a time.':'Private, one booking at a time.');
- $('sl').innerHTML=l.length?l.map(s=>`<button type="button" data-at="${s.at}" ${s.mine||!s.left||!can?'disabled':''} aria-pressed="${!!pick&&pick.at===s.at}"><b>${s.t}</b><small>${s.mine?'You\'re booked':!s.left?'Taken':s.len+' min'+(room==='gym'?', '+s.left+(s.left>1?' spots':' spot'):'')}</small></button>`).join(''):'<p class="m">No times left this day. Pick another day.</p>';
+ const can=m.status==='ok'&&!(A.dues()&&A.dues().stop),l=B.slots(room,on).filter(s=>!s.past);l.forEach(s=>{s.no=s.left&&!s.mine?B.why(room,on,s.at):''});const no=l.map(s=>s.no).find(Boolean);if(pick&&!l.some(s=>s.at===pick.at&&s.left&&!s.mine&&!s.no))pick=null;
+ $('dl').textContent=nameDay(on)+'. '+(!B.isOpen(on)?'We\'re closed this day.':room==='gym'?'Up to '+c.gym.spots+' people at a time.':'Private, one booking at a time.')+(room==='gym'&&B.eves(on)?' '+B.eves(on):'');$('first').hidden=!no||!can;if(no)$('first').innerHTML=E(no.t)+(no.up?` <a href="/pay">${m.monthly?'Move up to Peak':'Go monthly'}</a>`:'');
+ $('sl').innerHTML=l.length?l.map(s=>`<button type="button" data-at="${s.at}" ${s.mine||!s.left||!can||s.no?'disabled':''} aria-pressed="${!!pick&&pick.at===s.at}"><b>${s.t}</b><small>${s.mine?'You\'re booked':!s.left?'Taken':s.no?s.no.s:s.len+' min'+(room==='gym'?', '+s.left+(s.left>1?' spots':' spot'):'')}</small></button>`).join(''):'<p class="m">No times left this day. Pick another day.</p>';
  $('cf').hidden=!pick;if(pick){const p=B.cost(m,room);$('ci').innerHTML=`<b>${N[room]}, ${low(nameDay(on))}, ${B.span(pick)}</b>${E(p.say)}${p.due?', paid at the gym':''}`}$('ok').disabled=!!busy;$('ok').textContent=busy?'One moment…':'Book it';
  $('msg').hidden=!msg;$('msg').textContent=msg;
  const y=B.mine();$('mb').innerHTML=y.length?y.map(b=>`<li><div><b>${N[b.room]}, ${low(nameDay(b.d))}</b>${B.span(b)}</div>${B.starts(b)>B.now()?`<button class="btn g" type="button" data-x="${E(b.id)}" aria-label="Cancel ${N[b.room]} ${nameDay(b.d)}">Cancel</button>`:'<span class="m">On now</span>'}</li>`).join(''):'<li class="m">Nothing booked yet.</li>'}
