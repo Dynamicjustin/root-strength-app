@@ -155,7 +155,14 @@
   function now() { return Date.now() + skew; }
   function real(d, at) { return Date.parse(d + 'T00:00:00Z') + at * 6e4 + ((data && data.behind) || 18e6); }
   function today() { return new Date(now() - ((data && data.behind) || 18e6)).toISOString().slice(0, 10); }
-  window.RS_A = { can: can, staff: isStaff, unlocked: function () { return free; }, lock: lock, knock: knock, newPin: newPin, owner: function () { return !!(data && data.me && data.me.role === 'owner'); }, paid: function () { return data && data.paid; }, dues: function () { return data && data.dues || null; }, auto: function () { return data && data.auto || null; }, nav: nav, on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
+  /* the "My plan" box: what they have, and one button to change it */
+  function plan() {
+    var m = token() && me(), a = data && data.auto, day = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }; if (!m || m.role === 'owner' || m.status !== 'ok') return { planOn: false };
+    return { planOn: true, planName: m.monthly ? { peak: 'Peak', growth: 'Growth' }[m.tier] || 'Foundation' : 'Pay as you go', planHref: a && !(a.ends) ? '/member#account' : '/pay',
+      planBtn: a && a.why ? 'Change my card' : a && !a.ends ? 'Manage my membership' : m.monthly ? 'Pay or change my plan' : 'Go monthly',
+      planText: !m.monthly ? 'You pay each time you book. Monthly starts at $70 and covers every gym visit.' : a && a.why ? 'Your card was declined.' : a && a.ends ? 'Ends ' + (a.next ? day(a.next) : 'when the month is up') + '.' : a ? 'Renews ' + (a.next ? day(a.next) : 'every month') + ' with your ' + a.card + '.' : data.paid ? 'Paid until ' + day(data.paid) + '.' : 'Not paid yet.' };
+  }
+  window.RS_A = { plan: plan, can: can, staff: isStaff, unlocked: function () { return free; }, lock: lock, knock: knock, newPin: newPin, owner: function () { return !!(data && data.me && data.me.role === 'owner'); }, paid: function () { return data && data.paid; }, dues: function () { return data && data.dues || null; }, auto: function () { return data && data.auto || null; }, nav: nav, on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
     cfg: function () { return data && data.cfg; }, saveCfg: function (c) { if (data && c) data.cfg = c; return post('/a/cfg', { cfg: c }); },
     join: function (f) { return enter('/join', f); }, signIn: function (f) { return enter('/in', f); }, reset: function (f) { return enter('/reset', f); }, signOut: function () { return call('/exit', {}).then(forget); } };
   ['rs-guardian', 'rs-body', 'hashchange'].forEach(function (n) { window.addEventListener(n, cardSoon); });
