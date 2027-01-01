@@ -121,10 +121,10 @@ export const GRACE = 3;
 export const TIERS = {
   dayf: { n: 'Day Foundation', cents: 6000, saunas: 0, sauna: null, gym: 'day', eve: 35 }, dayg: { n: 'Day Growth', cents: 8000, saunas: 2, sauna: null, gym: 'day', dayTok: 1, eve: 35 }, dayp: { n: 'Day Peak', cents: 10000, saunas: 8, sauna: null, gym: 'day', dayTok: 1, eve: 35 },
   evef: { n: 'Evening Foundation', cents: 7000, saunas: 0, sauna: null, gym: 'all', cap: 'capEve' }, eveg: { n: 'Evening Growth', cents: 9000, saunas: 2, sauna: null, gym: 'all', cap: 'capEve' }, evep: { n: 'Evening Peak', cents: 11000, saunas: 8, sauna: 20, gym: 'all', gear: 1, cap: 'capEve' },
-  sauna: { n: 'Sauna Foundation', cents: 9900, saunas: 4, sauna: null, gym: 'none', cap: 'capSauna' }, saunag: { n: 'Sauna Growth', cents: 13500, saunas: 8, sauna: null, gym: 'none', cap: 'capSauna' }, saunap: { n: 'Sauna Peak', cents: 17500, saunas: 12, sauna: null, gym: 'none', cap: 'capSauna', own: 'capSaunaPeak' },
+  sauna: { n: 'Sauna Foundation', cents: 8500, saunas: 4, sauna: null, gym: 'none', cap: 'capSauna' }, saunag: { n: 'Sauna Growth', cents: 9900, saunas: 8, sauna: null, gym: 'none', cap: 'capSauna' }, saunap: { n: 'Sauna Peak', cents: 13900, saunas: 12, sauna: null, gym: 'none', cap: 'capSauna', own: 'capSaunaPeak' },
   foundation: { n: 'Foundation', cents: 7000, saunas: 0, sauna: null, gym: 'all', old: 1 }, growth: { n: 'Growth', cents: 10000, saunas: 2, sauna: null, gym: 'all', old: 1 }, peak: { n: 'Peak', cents: 12000, saunas: 8, sauna: 20, gear: 1, gym: 'all', old: 1 } };
 /* ---- everything that can be bought online. The price is always worked out here, never taken from the phone ---- */
-/* a public pack always costs more a visit than the Sauna plan ($24.75), so joining is the better deal */
+/* a public pack always costs more a visit than the Sauna plans (at most $21.25), so joining is the better deal. And a Sauna plan always costs less than the same saunas with the gym */
 export const PACKS = { payg: { 1: 3500, 5: 15000, 10: 28000, 20: 52000 }, member: { 1: 2500, 5: 11500, 10: 22000, 20: 42000 }, peak: { 1: 2000, 5: 9500, 10: 18000, 20: 34000 } }, VISITS = { 1: 2000, 5: 8000 }, SETCENTS = 3999;
 const TREES = ['Oak', 'Poplar', 'Cedar', 'Ash', 'Spruce', 'Birch', 'Willow', 'Maple'], PIECES = [['Crown', 999], ['Armour', 999], ['Gauntlets', 299], ['Greaves', 299], ['Shield', 599], ['Amulet', 399], ['Ring', 399], ['Cloak', 599], ['Blade', 599], ['Relic', 399]];
 /* tier: '' for pay as you go. what: what the books call it. Null when there is no such thing */
