@@ -47,7 +47,8 @@ class Component extends DCLogic {
     super(p);
     let saved = null;
     try { saved = JSON.parse(window.localStorage.getItem('rootStrength.profile') || 'null'); } catch (e) { saved = null; }
-    this.state = { first: saved && saved.first ? saved.first : '', last: saved && saved.last ? saved.last : '', tried: false, user: null };
+    const on = window.RS_A && window.RS_A.token() ? window.RS_A.me() : null;
+    this.state = { first: saved && saved.first ? saved.first : on ? on.first : '', last: saved && saved.last ? saved.last : on ? on.last : '', tried: false, user: null };
   }
   componentDidMount() { this.up = () => this.forceUpdate(); window.addEventListener('rs-brand', this.up); }
   componentWillUnmount() { window.removeEventListener('rs-brand', this.up); this.box && this.box.remove(); }

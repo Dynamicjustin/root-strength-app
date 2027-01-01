@@ -29,7 +29,16 @@
     var e = new TextEncoder();
     return crypto.subtle.importKey('raw', e.encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']).then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('root-strength|' + email.trim().toLowerCase()), iterations: 600000 }, k, 256); }).then(hex);
   }
-  function enter(path, f) { return stretch(f.email, f.pass).then(function (k) { var b = { email: f.email, key: k }; ['first', 'last', 'plan', 'tier', 'owner', 'code'].forEach(function (x) { if (f[x]) b[x] = f[x]; }); return call(path, b); }).then(function (j) { if (!j.token) return j; if (window.RS_PAGE) { data = null; S.write('acctData', null); S.write('serverTest', 1); } S.write('acct', j.token); return sync().then(function () { return j; }); }); }
+  /* after signing in, open that person's own player on this phone if they have one here */
+  function mine(fresh) {
+    if (window.RS_PAGE || !data || !data.me) return; var low = function (t) { return String(t || '').trim().toLowerCase(); }, d = data.me, c = S.me(), first = function (x) { return low(x.first) === low(d.first); }, all = S.members().filter(function (x) { return !x.sample; });
+    var pick = function (f) { return all.filter(f)[0]; }, t = pick(function (x) { return x.acct === d.id && first(x); });
+    /* a brand new account: a player here with that same name is them, even if it was tied to someone else's account by mistake */
+    if (!t) t = c && first(c) && (!c.acct || fresh) ? c : pick(function (x) { return first(x) && low(x.last) === low(d.last) && (!x.acct || fresh); }) || pick(function (x) { return x.acct === d.id; });
+    if (!t) { if (c && fresh) S.signOut(); return; }
+    if (t.acct !== d.id) S.patch(t.id, function (x) { x.acct = d.id; }); if (!c || c.id !== t.id) S.signIn(t.id);
+  }
+  function enter(path, f) { return stretch(f.email, f.pass).then(function (k) { var b = { email: f.email, key: k }; ['first', 'last', 'plan', 'tier', 'owner', 'code'].forEach(function (x) { if (f[x]) b[x] = f[x]; }); return call(path, b); }).then(function (j) { if (!j.token) return j; if (window.RS_PAGE) { data = null; S.write('acctData', null); S.write('serverTest', 1); } S.write('acct', j.token); return sync().then(function () { mine(path === '/join' && !f.owner); }).then(function () { return j; }); }); }
   /* the member in the shape the booking screens use */
   function me() { var m = data && data.me; return m ? { id: m.id, first: m.first, last: m.last, email: m.email, role: m.role, status: m.status, plan: m.plan, monthly: m.plan === 'month', tier: m.tier || '', sauna: m.sauna, passes: m.passes, tokens: m.tokens, hold: m.status === 'hold', since: m.since } : null; }
   /* the owner's phone sees everybody. Everyone else sees their own, plus which times are taken with no names. */
