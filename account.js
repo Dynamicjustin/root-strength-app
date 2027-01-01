@@ -156,7 +156,7 @@
   function real(d, at) { return Date.parse(d + 'T00:00:00Z') + at * 6e4 + ((data && data.behind) || 18e6); }
   function today() { return new Date(now() - ((data && data.behind) || 18e6)).toISOString().slice(0, 10); }
   /* the plans, for showing. What they really cost and allow is decided on the server (TIERS in tools/members/worker.js) */
-  var PLANS = { dayf: { n: 'Day Foundation', p: 60, s: 0 }, dayg: { n: 'Day Growth', p: 80, s: 2 }, dayp: { n: 'Day Peak', p: 100, s: 8 }, evef: { n: 'Evening Foundation', p: 80, s: 0 }, eveg: { n: 'Evening Growth', p: 100, s: 2 }, evep: { n: 'Evening Peak', p: 120, s: 8 }, sauna: { n: 'Sauna', p: 99, s: 4 }, foundation: { n: 'Foundation', p: 70, s: 0, old: 1 }, growth: { n: 'Growth', p: 100, s: 2, old: 1 }, peak: { n: 'Peak', p: 120, s: 8, old: 1 } };
+  var PLANS = { dayf: { n: 'Day Foundation', p: 60, s: 0 }, dayg: { n: 'Day Growth', p: 80, s: 2 }, dayp: { n: 'Day Peak', p: 100, s: 8 }, evef: { n: 'Evening Foundation', p: 80, s: 0 }, eveg: { n: 'Evening Growth', p: 100, s: 2 }, evep: { n: 'Evening Peak', p: 149, s: 8 }, sauna: { n: 'Sauna Foundation', p: 99, s: 4 }, saunag: { n: 'Sauna Growth', p: 135, s: 8 }, saunap: { n: 'Sauna Peak', p: 175, s: 12 }, foundation: { n: 'Foundation', p: 70, s: 0, old: 1 }, growth: { n: 'Growth', p: 100, s: 2, old: 1 }, peak: { n: 'Peak', p: 120, s: 8, old: 1 } };
   function planName(k) { return (PLANS[k] || PLANS.dayf).n; }
   /* the "My plan" box: what they have, and one button to change it */
   function plan() {

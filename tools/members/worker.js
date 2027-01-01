@@ -6,7 +6,7 @@
 import { BRIEF } from './brief.js';
 import * as pay from './stripe.js';
 const HOME = ['https://dynamicjustin.github.io'], MIN = 60000, DAY = 1440 * MIN, LATE = 15, OVER = 10, LIVE = 30000, FRESH = 15000, AHEAD = 60;
-const START = { v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3, guest: 0, add: 0, long: 0, longPrice: 0, popPeak: 3, popOther: 2, capEve: 10, capSauna: 15 },
+const START = { v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3, guest: 0, add: 0, long: 0, longPrice: 0, popPeak: 3, popOther: 2, capEve: 10, capSauna: 15, capSaunaPeak: 5 },
   gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 35, member: 25 }, pack: { n: 5, price: 80 } };
 const LIMITS = { len: [10, 240], len2: [10, 240], gap: [0, 120], spots: [1, 100], early: [0, 60], price: [0, 500], member: [0, 500] };
 let ready;
@@ -79,7 +79,7 @@ export function tidyCfg(o) {
   for (const k of ['gym', 'sauna']) for (const f of Object.keys(LIMITS)) { const v = o[k] && o[k][f]; if (!whole(v, ...LIMITS[f])) return null; c[k][f] = v; }
   for (const k of ['gym', 'sauna']) if (o[k].gap2 != null) { if (!whole(o[k].gap2, 0, 120)) return null; c[k].gap2 = o[k].gap2; }
   if (!o.pack || !whole(o.pack.n, 1, 50) || !whole(o.pack.price, 0, 2000)) return null; c.pack = { n: o.pack.n, price: o.pack.price };
-  if (o.rule && typeof o.rule === 'object') for (const k of Object.keys(c.rule)) { if (o.rule[k] === undefined) continue; if (!whole(o.rule[k], k.startsWith('eve') || ['saunas', 'guest', 'add', 'long', 'longPrice', 'popPeak', 'popOther', 'capEve', 'capSauna'].includes(k) ? 0 : 1, 60)) return null; c.rule[k] = o.rule[k]; }
+  if (o.rule && typeof o.rule === 'object') for (const k of Object.keys(c.rule)) { if (o.rule[k] === undefined) continue; if (!whole(o.rule[k], k.startsWith('eve') || ['saunas', 'guest', 'add', 'long', 'longPrice', 'popPeak', 'popOther', 'capEve', 'capSauna', 'capSaunaPeak'].includes(k) ? 0 : 1, 60)) return null; c.rule[k] = o.rule[k]; }
   c.sauna.spots = 1; return c; // the sauna is private: always one booking at a time, whatever is typed
 }
 
@@ -116,12 +116,12 @@ const far = (a, b) => { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.co
 export const GRACE = 3;
 /* the monthly plans: what a month costs, the sauna visits that come with each payment, and what one more sauna visit costs (null: the member price in Hours and rules) */
 /* gym: day = weekdays before c.split and all weekend (an evening only when it's still open that same day), all = any time, none = drop-in price.
-   dayTok: the saunas that come with it are for weekdays before c.split and weekends. eve: dollars for a weekday evening sauna beyond that. cap: which limit in Booking rules counts it.
+   dayTok: the saunas that come with it are for weekdays before c.split and weekends. eve: dollars for a weekday evening sauna beyond that. cap: which limit in Booking rules counts it, own: a smaller limit for that plan alone.
    old: not sold any more, kept for whoever is still on it */
 export const TIERS = {
   dayf: { n: 'Day Foundation', cents: 6000, saunas: 0, sauna: null, gym: 'day', eve: 35 }, dayg: { n: 'Day Growth', cents: 8000, saunas: 2, sauna: null, gym: 'day', dayTok: 1, eve: 35 }, dayp: { n: 'Day Peak', cents: 10000, saunas: 8, sauna: null, gym: 'day', dayTok: 1, eve: 35 },
-  evef: { n: 'Evening Foundation', cents: 8000, saunas: 0, sauna: null, gym: 'all', cap: 'capEve' }, eveg: { n: 'Evening Growth', cents: 10000, saunas: 2, sauna: null, gym: 'all', cap: 'capEve' }, evep: { n: 'Evening Peak', cents: 12000, saunas: 8, sauna: 20, gym: 'all', gear: 1, cap: 'capEve' },
-  sauna: { n: 'Sauna', cents: 9900, saunas: 4, sauna: null, gym: 'none', cap: 'capSauna' },
+  evef: { n: 'Evening Foundation', cents: 8000, saunas: 0, sauna: null, gym: 'all', cap: 'capEve' }, eveg: { n: 'Evening Growth', cents: 10000, saunas: 2, sauna: null, gym: 'all', cap: 'capEve' }, evep: { n: 'Evening Peak', cents: 14900, saunas: 8, sauna: 20, gym: 'all', gear: 1, cap: 'capEve' },
+  sauna: { n: 'Sauna Foundation', cents: 9900, saunas: 4, sauna: null, gym: 'none', cap: 'capSauna' }, saunag: { n: 'Sauna Growth', cents: 13500, saunas: 8, sauna: null, gym: 'none', cap: 'capSauna' }, saunap: { n: 'Sauna Peak', cents: 17500, saunas: 12, sauna: null, gym: 'none', cap: 'capSauna', own: 'capSaunaPeak' },
   foundation: { n: 'Foundation', cents: 7000, saunas: 0, sauna: null, gym: 'all', old: 1 }, growth: { n: 'Growth', cents: 10000, saunas: 2, sauna: null, gym: 'all', old: 1 }, peak: { n: 'Peak', cents: 12000, saunas: 8, sauna: 20, gear: 1, gym: 'all', old: 1 } };
 /* ---- everything that can be bought online. The price is always worked out here, never taken from the phone ---- */
 /* a public pack always costs more a visit than the Sauna plan ($24.75), so joining is the better deal */
@@ -251,13 +251,16 @@ export default {
       };
       const gymIn = (m, k) => m.plan === 'month' && TIERS[k] && TIERS[k].gym !== 'none', freeOf = async (m) => Math.min(m.tokens, ((await one('SELECT n FROM free WHERE m = ?', m.id)) || { n: 0 }).n);
       /* places left in a plan with a limit, or null when it has none. Waiting for approval holds a place too. Practice customers don't count */
-      const placesLeft = async (k) => { const g = TIERS[k] && TIERS[k].cap, cap = g ? c.rule[g] : 0; if (!cap) return null; const t = await testers(), l = await all("SELECT member.id, tier.k FROM member JOIN tier ON tier.m = member.id WHERE plan = 'month' AND role = 'member' AND status != 'gone'"); return Math.max(0, cap - l.filter((x) => TIERS[x.k] && TIERS[x.k].cap === g && !t.includes(x.id)).length); };
+      const placesLeft = async (k, ownOnly) => {
+        const T = TIERS[k] || {}, lim = [ownOnly ? null : T.cap, T.own].filter((g) => g && c.rule[g]); if (!lim.length) return null; const t = await testers(), l = (await all("SELECT member.id, tier.k FROM member JOIN tier ON tier.m = member.id WHERE plan = 'month' AND role = 'member' AND status != 'gone'")).filter((x) => TIERS[x.k] && !t.includes(x.id));
+        return Math.max(0, Math.min(...lim.map((g) => c.rule[g] - l.filter((x) => TIERS[x.k].cap === g || TIERS[x.k].own === g).length)));
+      };
       const setTier = (id, k) => run('INSERT INTO tier (m, k) VALUES (?1, ?2) ON CONFLICT(m) DO UPDATE SET k = excluded.k', id, k);
       const taxes = async () => Object.assign({}, BOOKS, await getConf('books'));
       /* why somebody can't buy this right now, or '' */
       const cantBuy = async (m, x) => {
         if (m.status === 'new') return 'Come and meet us first. Once you\'re approved, you can buy it here.'; if (m.status !== 'ok') return 'Your access is paused. Please talk to the Root Strength team.';
-        if (x.what === 'month') { const k = await tierOf(m), T = TIERS[x.tier]; if (T.old && k !== x.tier && !await getConf('oldplans')) return 'That plan isn\'t sold any more. Pick one of the new ones.'; if (T.cap && !(k && TIERS[k].cap === T.cap) && !await isTester(m.id) && await placesLeft(x.tier) === 0) return 'This plan is full right now. Join the waiting list and we\'ll tell you when a place opens.'; }
+        if (x.what === 'month') { const k = await tierOf(m), T = TIERS[x.tier]; if (T.old && k !== x.tier && !await getConf('oldplans')) return 'That plan isn\'t sold any more. Pick one of the new ones.'; if (T.cap && k !== x.tier && !await isTester(m.id) && await placesLeft(x.tier, !!k && TIERS[k].cap === T.cap) === 0) return 'This plan is full right now. Join the waiting list and we\'ll tell you when a place opens.'; }
         if (x.what === 'passes' && gymIn(m, await tierOf(m))) return 'The gym is already included in your membership.';
         if ((x.what === 'gear' || x.what === 'set') && await one('SELECT id FROM gift WHERE m = ? AND kind = ? AND n = ?', m.id, x.what, x.n)) return 'You already own that.'; return '';
       };
@@ -405,7 +408,7 @@ export default {
       if (POST('/snap')) { const v = (x, n) => Math.max(0, Math.min(n, Math.round(+x) || 0)), g = body.g && typeof body.g === 'object' ? { name: text(body.g.name, 30), sp: text(body.g.sp, 20), form: v(body.g.form, 3), lvl: v(body.g.lvl, 100), auto: body.g.auto === 0 ? 0 : 1 } : null, j = { pts: v(body.pts, 1e7), tier: text(body.tier, 20), lvl: v(body.lvl, 64), work: v(body.work, 1e5), days: v(body.days, 1e5), embers: v(body.embers, 1e8), g }, old = await one('SELECT * FROM snap WHERE m = ?', me.id), dev = text(body.dev, 40); if (!old || old.dev === dev || j.pts >= JSON.parse(old.j).pts) await run('INSERT INTO snap VALUES (?1, ?2, ?3, ?4) ON CONFLICT(m) DO UPDATE SET j = excluded.j, dev = excluded.dev, t = excluded.t', me.id, JSON.stringify(j), dev, now); return say({ ok: 1 }); }
       if (POST('/did')) { for (const id of (Array.isArray(body.ids) ? body.ids : []).slice(0, 50)) await run('UPDATE gift SET done = ? WHERE id = ? AND m = ?', now, String(id), me.id); return say({ ok: 1 }); }
       /* ---- buying online: look at the price, start an order, look at an order ---- */
-      if (GET('/shop')) { const k = await tierOf(me); return say({ tier: k, role: me.role, plan: me.plan, pay: boss ? pay.mode(env) : undefined, waiting: (await all('SELECT k FROM wait WHERE m = ?', me.id)).map((x) => x.k), plans: await Promise.all(Object.keys(TIERS).filter((q) => !TIERS[q].old || q === k).map(async (q) => ({ item: 'plan-' + q, name: TIERS[q].n, cents: TIERS[q].cents, saunas: TIERS[q].saunas, gym: TIERS[q].gym, gear: !!TIERS[q].gear, cap: TIERS[q].cap || '', left: k && TIERS[k].cap && TIERS[k].cap === TIERS[q].cap ? null : await placesLeft(q) }))), tokens: [1, 5, 10, 20].map((n) => ({ item: 'tokens-' + n, n, cents: shopItem('tokens-' + n, k).cents })), visits: gymIn(me, k) ? [] : [1, 5].map((n) => ({ item: 'visits-' + n, n, cents: VISITS[n] })) }); }
+      if (GET('/shop')) { const k = await tierOf(me); return say({ tier: k, role: me.role, plan: me.plan, pay: boss ? pay.mode(env) : undefined, waiting: (await all('SELECT k FROM wait WHERE m = ?', me.id)).map((x) => x.k), plans: await Promise.all(Object.keys(TIERS).filter((q) => !TIERS[q].old || q === k).map(async (q) => ({ item: 'plan-' + q, name: TIERS[q].n, cents: TIERS[q].cents, saunas: TIERS[q].saunas, gym: TIERS[q].gym, gear: !!TIERS[q].gear, cap: TIERS[q].cap || '', left: q === k ? null : await placesLeft(q, !!k && !!TIERS[k].cap && TIERS[k].cap === TIERS[q].cap) }))), tokens: [1, 5, 10, 20].map((n) => ({ item: 'tokens-' + n, n, cents: shopItem('tokens-' + n, k).cents })), visits: gymIn(me, k) ? [] : [1, 5].map((n) => ({ item: 'visits-' + n, n, cents: VISITS[n] })) }); }
       if (POST('/wait')) { if (!['capEve', 'capSauna'].includes(body.k)) return no('Pick a plan.'); if (body.on === false) await run('DELETE FROM wait WHERE m = ? AND k = ?', me.id, body.k); else await run('INSERT INTO wait VALUES (?, ?, ?) ON CONFLICT(m, k) DO NOTHING', me.id, body.k, now); return say({ ok: 1 }); }
       if (POST('/buy/look') || POST('/buy')) {
         const x = shopItem(body.item, await tierOf(me)); if (!x) return no('That isn\'t for sale.', 404); const why = await cantBuy(me, x), t = addTax(x.cents, x.cat, today, await taxes());
