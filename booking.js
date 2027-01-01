@@ -11,7 +11,7 @@
   /* The gym's own hours (Dec 2026): 7 AM to 10 PM daily. The day is in two parts, split at 3:30 PM: len is the booking length before it, len2 after.
      Prices are still samples. The owner can change everything in Admin. Raise v when these change, so older saved settings don't hide them. */
   var START = {
-    v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3, guest: 0, add: 0, long: 0, longPrice: 0 },
+    v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3, guest: 0, add: 0, long: 0, longPrice: 0, popPeak: 3, popOther: 2, capEve: 10, capSauna: 15 },
     gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 35, member: 25 }, pack: { n: 5, price: 80 }
   };
   var ROOMS = { gym: { n: 'Gym', c: '#4CB8FF' }, sauna: { n: 'Sauna', c: '#FF8A2A' } };
@@ -58,29 +58,34 @@
   }
 
   /* ---- who books first ---- the server decides. This only explains it before they tap. '' = they may book it */
+  function weekday(d) { var w = date(d).getDay(); return w > 0 && w < 6; }
   function monday(d) { return add(d, -((date(d).getDay() + 6) % 7)); }
   function why(room, d, s) {
-    var r = A.on && A.rules(), t = today(), m = person(); if (!r || !m || d === t && d < add(t, r.ahead)) return ''; var eve = room === 'gym' && s >= r.split, mo = monthly(m);
+    var r = A.on && A.rules(), t = today(), m = person(); if (!r || !m || d === t) return ''; var g = room === 'gym', eve = g && s >= r.split, mo = g ? m.gym : monthly(m), wk = weekday(d), n = g && r.gymAhead || r.ahead;
     function opens(n) { return dayName(add(d, 1 - n)); }
-    if (d >= add(t, r.ahead)) return { s: mo ? 'Peak first' : 'Members first', t: (mo ? 'Peak members can book this day now. It opens for you ' : 'Monthly members can book this day now. It opens for you ') + opens(r.ahead) + '.', up: 1 };
-    if (eve && d >= add(t, r.eveAhead)) return { s: 'Members first', t: 'Evening gym times go to monthly members first. What\'s left on this day opens for you ' + opens(r.eveAhead) + '.', up: 1 };
+    if (d >= add(t, n)) return { s: mo ? 'Peak first' : 'Members first', t: (mo ? 'Peak members can book this day now. It opens for you ' : 'Monthly members can book this day now. It opens for you ') + opens(n) + '.', up: 1 };
+    if (g && !eve && wk && r.dayAhead && d >= add(t, r.dayAhead)) return { s: 'Day first', t: 'Day members book weekday mornings and afternoons first. It opens for you ' + opens(r.dayAhead) + '.', up: 0 };
+    if (eve && r.wk && wk) return { s: 'Evening plan', t: 'Weekday evenings are for Evening members. If it\'s still open that day, you can book it then.', up: 1 };
+    if (eve && !r.wk && d >= add(t, r.eveAhead)) return { s: 'Members first', t: 'Evening gym times go to monthly members first. What\'s left on this day opens for you ' + opens(r.eveAhead) + '.', up: 1 };
+    if (g && r.popMax && wk && s >= 1020 && s < 1200 && (r.pops[monday(d)] || 0) >= r.popMax) return { s: 'Your limit', t: 'You have all ' + r.popMax + ' of your 5, 6 and 7 PM visits booked for that week. Other times are open, and so is anything still free on the day.', up: m.tier === 'evep' ? 0 : 1 };
     if (eve && r.eveMax && (r.eves[monday(d)] || 0) >= r.eveMax) return { s: 'Your limit', t: 'You have all ' + r.eveMax + ' of your evening gym visits booked for that week. Daytime is open, and so is anything still free on the day.', up: m.tier !== 'peak' ? 1 : 0 };
     if (room === 'sauna' && r.saunas && mine().filter(function (b) { return b.room === 'sauna' && !b.out && ends(b) > clockNow(); }).length >= r.saunas) return { s: 'Your limit', t: 'You can have ' + r.saunas + ' saunas booked at a time. Once you\'ve used one, you can book the next.', up: 0 };
     return '';
   }
   /* "Evening gym visits that week: 2 of 4" */
-  function eves(d) { var r = A.on && A.rules(); return r && r.eveMax ? 'Evening gym visits booked that week: ' + Math.min(r.eveMax, r.eves[monday(d)] || 0) + ' of ' + r.eveMax + '. Evening starts at ' + clock(r.split) + '.' : ''; }
+  function eves(d) { var r = A.on && A.rules(); if (r && r.popMax) return '5, 6 and 7 PM visits booked that week: ' + Math.min(r.popMax, r.pops[monday(d)] || 0) + ' of ' + r.popMax + '.'; return r && r.eveMax ? 'Evening gym visits booked that week: ' + Math.min(r.eveMax, r.eves[monday(d)] || 0) + ' of ' + r.eveMax + '. Evening starts at ' + clock(r.split) + '.' : ''; }
 
   /* ---- paying ---- */
   function monthly(m) { return !!m && (m.monthly != null ? m.monthly : !!m.plan); }
   /* how this visit would be covered: the monthly plan, something they already have, or money */
   function cost(m, room, d, s) {
-    var r = cfg()[room], mo = monthly(m), money = room === 'sauna' && A.on && m && m.sauna != null ? m.sauna : mo ? r.member : r.price, x = A.on && A.rules(), add = room === 'sauna' && d && s != null && gymWith(d, s);
+    var r = cfg()[room], mo = monthly(m), money = room === 'sauna' && A.on && m && m.sauna != null ? m.sauna : (room === 'gym' && m && m.gym != null ? m.gym : mo) ? r.member : r.price, x = A.on && A.rules(), add = room === 'sauna' && d && s != null && gymWith(d, s);
+    var late = room === 'sauna' && x && d && weekday(d) && s >= x.split, tk = m ? m.tokens - (late ? x.free || 0 : 0) : 0; if (late && mo && x.evePrice) money = x.evePrice; // the saunas that come with a Day plan are for daytime and weekends
     if (add) money = Math.min(money, x.add); else if (room === 'sauna' && x && x.long && x.longPrice && !mo && s >= x.split) money = x.longPrice;
-    if (room === 'gym' && mo) return { how: 'plan', due: 0, say: 'Included in your monthly membership' };
+    if (room === 'gym' && (m && m.gym != null ? m.gym : mo)) return { how: 'plan', due: 0, say: 'Included in your monthly membership' };
     if (room === 'gym' && m && m.passes > 0) return { how: 'pass', due: 0, say: 'Uses 1 of your ' + S.say('passes', m.passes) };
-    if (room === 'sauna' && m && m.tokens > 0) return { how: 'token', due: 0, say: 'Uses 1 of your ' + S.say('tokens', m.tokens) };
-    return money ? { how: 'pay', due: money, say: '$' + money + (add ? ' to add it to your gym visit' : room === 'sauna' && mo ? (m.tier === 'peak' ? ' Peak price' : ' member price') : room === 'gym' ? ' drop-in' : ' for one visit') } : { how: 'plan', due: 0, say: 'Free' };
+    if (room === 'sauna' && m && tk > 0) return { how: 'token', due: 0, say: 'Uses 1 of your ' + S.say('tokens', tk) };
+    return money ? { how: 'pay', due: money, say: '$' + money + (add ? ' to add it to your gym visit' : room === 'sauna' && mo ? (late && x.evePrice ? '. Your included saunas are for daytime and weekends' : m.tier === 'peak' || m.tier === 'evep' ? ' Peak price' : ' member price') : room === 'gym' ? ' drop-in' : ' for one visit') } : { how: 'plan', due: 0, say: 'Free' };
   }
   var KIND = { pass: 'passes', token: 'tokens' };
 

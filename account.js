@@ -40,7 +40,7 @@
   }
   function enter(path, f) { return stretch(f.email, f.pass).then(function (k) { var b = { email: f.email, key: k }; ['first', 'last', 'plan', 'tier', 'owner', 'code'].forEach(function (x) { if (f[x]) b[x] = f[x]; }); return call(path, b); }).then(function (j) { if (!j.token) return j; if (window.RS_PAGE) { data = null; S.write('acctData', null); S.write('serverTest', 1); } S.write('acct', j.token); return sync().then(function () { mine(path === '/join' && !f.owner); }).then(function () { return j; }); }); }
   /* the member in the shape the booking screens use */
-  function me() { var m = data && data.me; return m ? { id: m.id, first: m.first, last: m.last, email: m.email, role: m.role, status: m.status, plan: m.plan, monthly: m.plan === 'month', tier: m.tier || '', sauna: m.sauna, passes: m.passes, tokens: m.tokens, hold: m.status === 'hold', since: m.since } : null; }
+  function me() { var m = data && data.me; return m ? { id: m.id, first: m.first, last: m.last, email: m.email, role: m.role, status: m.status, plan: m.plan, monthly: m.plan === 'month', tier: m.tier || '', sauna: m.sauna, gym: m.gym != null ? m.gym : m.plan === 'month', passes: m.passes, tokens: m.tokens, hold: m.status === 'hold', since: m.since } : null; }
   /* the owner's phone sees everybody. Everyone else sees their own, plus which times are taken with no names. */
   function bookings() {
     if (!data) return []; if (staff && can('bookings')) return staff.map(function (b) { var x = data.mine.filter(function (y) { return y.id === b.id; })[0]; return x ? Object.assign({}, b, x) : b; });
@@ -66,7 +66,7 @@
     });
     call('/did', { ids: j.todo.map(function (g) { return g.id; }) });
   }
-  /* Peak members get all ten pieces of gear for the Guardian they have, once. It goes straight on wherever the slot is empty. A new phone gets it again by itself */
+  /* Evening Peak members get all ten pieces of gear for the Guardian they have, once. It goes straight on wherever the slot is empty. A new phone gets it again by itself */
   function peakGear() {
     var m = S.me(), g = S.read('guardian', null), R = window.RS_R, G = window.RS_G; if (!m || !g || !R || !G || !G.SPECIES[g.sp] || R.of(m).peakSet) return; var k = G.SPECIES[g.sp].k;
     R.edit(function (r) { r.peakSet = k; R.GEAR.forEach(function (it) { if (it.id.indexOf(k + '_') || it.soon) return; if (r.owned.indexOf(it.id) < 0) r.owned.push(it.id); if (!r.load[it.slot]) r.load[it.slot] = it.id; }); });
@@ -155,14 +155,17 @@
   function now() { return Date.now() + skew; }
   function real(d, at) { return Date.parse(d + 'T00:00:00Z') + at * 6e4 + ((data && data.behind) || 18e6); }
   function today() { return new Date(now() - ((data && data.behind) || 18e6)).toISOString().slice(0, 10); }
+  /* the plans, for showing. What they really cost and allow is decided on the server (TIERS in tools/members/worker.js) */
+  var PLANS = { dayf: { n: 'Day Foundation', p: 60, s: 0 }, dayg: { n: 'Day Growth', p: 80, s: 2 }, dayp: { n: 'Day Peak', p: 100, s: 8 }, evef: { n: 'Evening Foundation', p: 80, s: 0 }, eveg: { n: 'Evening Growth', p: 100, s: 2 }, evep: { n: 'Evening Peak', p: 120, s: 8 }, sauna: { n: 'Sauna', p: 99, s: 4 }, foundation: { n: 'Foundation', p: 70, s: 0, old: 1 }, growth: { n: 'Growth', p: 100, s: 2, old: 1 }, peak: { n: 'Peak', p: 120, s: 8, old: 1 } };
+  function planName(k) { return (PLANS[k] || PLANS.dayf).n; }
   /* the "My plan" box: what they have, and one button to change it */
   function plan() {
     var m = token() && me(), a = data && data.auto, day = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }; if (!m || m.role === 'owner' || m.status !== 'ok') return { planOn: false };
-    return { planOn: true, planName: m.monthly ? { peak: 'Peak', growth: 'Growth' }[m.tier] || 'Foundation' : 'Pay as you go', planHref: a && !(a.ends) ? '/member#account' : '/pay',
+    return { planOn: true, planName: m.monthly ? planName(m.tier) : 'Pay as you go', planHref: a && !(a.ends) ? '/member#account' : '/pay',
       planBtn: a && a.why ? 'Change my card' : a && !a.ends ? 'Manage my membership' : m.monthly ? 'Pay or change my plan' : 'Go monthly',
-      planText: !m.monthly ? 'You pay each time you book. Monthly starts at $70 and covers every gym visit.' : a && a.why ? 'Your card was declined.' : a && a.ends ? 'Ends ' + (a.next ? day(a.next) : 'when the month is up') + '.' : a ? 'Renews ' + (a.next ? day(a.next) : 'every month') + ' with your ' + a.card + '.' : data.paid ? 'Paid until ' + day(data.paid) + '.' : 'Not paid yet.' };
+      planText: !m.monthly ? 'You pay each time you book. Monthly plans start at $60.' : a && a.why ? 'Your card was declined.' : a && a.ends ? 'Ends ' + (a.next ? day(a.next) : 'when the month is up') + '.' : a ? 'Renews ' + (a.next ? day(a.next) : 'every month') + ' with your ' + a.card + '.' : data.paid ? 'Paid until ' + day(data.paid) + '.' : 'Not paid yet.' };
   }
-  window.RS_A = { plan: plan, can: can, staff: isStaff, unlocked: function () { return free; }, lock: lock, knock: knock, newPin: newPin, owner: function () { return !!(data && data.me && data.me.role === 'owner'); }, paid: function () { return data && data.paid; }, dues: function () { return data && data.dues || null; }, auto: function () { return data && data.auto || null; }, rules: function () { return data && data.rules || null; }, nav: nav, on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
+  window.RS_A = { PLANS: PLANS, planName: planName, plan: plan, can: can, staff: isStaff, unlocked: function () { return free; }, lock: lock, knock: knock, newPin: newPin, owner: function () { return !!(data && data.me && data.me.role === 'owner'); }, paid: function () { return data && data.paid; }, dues: function () { return data && data.dues || null; }, auto: function () { return data && data.auto || null; }, rules: function () { return data && data.rules || null; }, nav: nav, on: on, token: token, sync: sync, post: post, call: call, open: open, doors: function () { return (data && data.doors) || {}; }, me: me, bookings: bookings, now: now, real: real, today: today, offline: function () { return state === 'offline'; },
     cfg: function () { return data && data.cfg; }, saveCfg: function (c) { if (data && c) data.cfg = c; return post('/a/cfg', { cfg: c }); },
     join: function (f) { return enter('/join', f); }, signIn: function (f) { return enter('/in', f); }, reset: function (f) { return enter('/reset', f); }, signOut: function () { return call('/exit', {}).then(forget); } };
   ['rs-guardian', 'rs-body', 'hashchange'].forEach(function (n) { window.addEventListener(n, cardSoon); });
