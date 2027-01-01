@@ -11,7 +11,7 @@
   /* The gym's own hours (Dec 2026): 7 AM to 10 PM daily. The day is in two parts, split at 3:30 PM: len is the booking length before it, len2 after.
      Prices are still samples. The owner can change everything in Admin. Raise v when these change, so older saved settings don't hide them. */
   var START = {
-    v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3 },
+    v: 3, open: 420, close: 1320, split: 930, days: [0, 1, 2, 3, 4, 5, 6], shut: [], ahead: 14, cancel: 120, rule: { month: 10, payg: 7, paygEve: 2, evePeak: 4, eveMonth: 3, saunas: 3, guest: 0 },
     gym: { len: 90, len2: 75, gap: 0, spots: 2, early: 10, price: 20, member: 0 }, sauna: { len: 45, len2: 35, gap: 0, spots: 1, early: 0, price: 35, member: 25 }, pack: { n: 5, price: 80 }
   };
   var ROOMS = { gym: { n: 'Gym', c: '#4CB8FF' }, sauna: { n: 'Sauna', c: '#FF8A2A' } };
@@ -108,7 +108,8 @@
   /* true from a few minutes before the booking until it ends: the times the door should let them in */
   function doorOpen(b) { if (A.on) return !!b.door; return Date.now() >= starts(b) - cfg()[b.room].early * 6e4 && Date.now() < ends(b); }
   /* what the screens call: the answer comes back the same way with or without the server */
-  function reserve(room, d, s) { return A.on ? A.post('/book', { room: room, d: d, at: s }) : Promise.resolve(book(room, d, s)); }
+  function guestPrice(room) { var r = A.on && A.rules(); return room === 'sauna' && r && r.guest || 0; } // dollars for a second person, 0 = not offered
+  function reserve(room, d, s, two) { return A.on ? A.post('/book', { room: room, d: d, at: s, guest: !!two }) : Promise.resolve(book(room, d, s)); }
   function release(id, staff) { return A.on ? A.post(staff ? '/a/cancel' : '/cancel', { id: id }) : Promise.resolve(cancel(id, staff)); }
-  window.RS_B = { why: why, eves: eves, person: person, today: today, now: clockNow, reserve: reserve, release: release, START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
+  window.RS_B = { guestPrice: guestPrice, why: why, eves: eves, person: person, today: today, now: clockNow, reserve: reserve, release: release, START: START, ROOMS: ROOMS, cfg: cfg, setCfg: setCfg, isSample: isSample, all: all, date: date, add: add, clock: clock, span: span, dayName: dayName, starts: starts, ends: ends, isOpen: isOpen, days: days, slots: slots, monthly: monthly, cost: cost, book: book, inTime: inTime, cancel: cancel, mine: mine, onDay: onDay, doorOpen: doorOpen };
 })();
