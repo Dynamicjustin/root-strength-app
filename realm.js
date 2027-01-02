@@ -127,17 +127,23 @@
       GEAR.push(it); BY[id] = it;
     });
   });
+  /* The Boreal Crown: never sold. It is earned at level 75 and any form can wear it. A Mystic always has it on. Its stones follow the member's own tree. */
+  var BC = { id: 'boreal_crown', sp: null, slot: 'crown', slotN: 'Crown', rare: 'Legendary', rc: RARE.Legendary, name: 'The Boreal Crown', lore: 'Older than the trees themselves. Every stone is one of the eight, and your own tree burns the brightest.', b: {}, soon: false, c: '#F5C451', need: 75 };
+  function myTree() { var g = G.load(); return SP[g ? g.sp : 0].k; }
+  Object.defineProperty(BC, 'img', { get: function () { return 'gear/boreal_' + myTree() + '.webp'; } }); Object.defineProperty(BC, 'thumb', { get: function () { return 'gear/t_boreal_' + myTree() + '.webp'; } });
+  BY[BC.id] = BC;
+  function boreal() { var m = S.me(), a = window.RS_A && window.RS_A.me && window.RS_A.me(); return !!m && (level(m).lvl >= BC.need || !!(a && a.role === 'owner')); } // owners can always try it
   /* what a piece costs in dollars, before tax, and a full set of ten */
   var CASH = { Common: 2.99, Rare: 3.99, Epic: 5.99, Legendary: 9.99 }, SETCASH = 39.99;
   function cash(it) { return CASH[it.rare]; }
   function price(it) { return cfg().prices[it.rare]; }
-  function sets(r) { var n = {}; Object.keys(r.load).forEach(function (s) { var it = BY[r.load[s]]; if (it) n[it.sp] = (n[it.sp] || 0) + 1; }); return Object.keys(n).map(function (k) { var c = n[k]; return { sp: +k, n: c, b: c >= 10 ? 5 : c >= 6 ? 3 : c >= 3 ? 2 : 0 }; }).sort(function (a, b) { return b.n - a.n; }); }
+  function sets(r) { var n = {}; Object.keys(r.load).forEach(function (s) { var it = BY[r.load[s]]; if (it && it.sp != null) n[it.sp] = (n[it.sp] || 0) + 1; }); return Object.keys(n).map(function (k) { var c = n[k]; return { sp: +k, n: c, b: c >= 10 ? 5 : c >= 6 ? 3 : c >= 3 ? 2 : 0 }; }).sort(function (a, b) { return b.n - a.n; }); }
   function bonus(r) { // percent added by gear, shown separately from what was earned
     var o = {}; PATHS.forEach(function (p) { o[p.k] = 0; });
     Object.keys(r.load || {}).forEach(function (s) { var it = BY[r.load[s]]; if (it) Object.keys(it.b).forEach(function (k) { o[k] += it.b[k]; }); });
     sets({ load: r.load || {} }).forEach(function (q) { o[PATHS[q.sp].k] += q.b; }); return o;
   }
-  function owns(id, r) { return (r || mine() || { owned: [] }).owned.indexOf(id) >= 0; }
+  function owns(id, r) { if (id === BC.id) return boreal(); return (r || mine() || { owned: [] }).owned.indexOf(id) >= 0; }
   function canBuy(id) { var m = S.me(), it = BY[id]; if (!m || !it || it.soon) return { ok: false, why: 'Coming soon' }; if (owns(id)) return { ok: false, why: 'Owned' }; var L = level(m).lvl; if (L < it.need) return { ok: false, why: 'Unlocks at level ' + it.need, lock: true }; if ((m.embers || 0) < price(it)) return { ok: false, why: (price(it) - (m.embers || 0)).toLocaleString('en-US') + ' more acorns needed' }; return { ok: true }; }
   function buy(id) { var q = canBuy(id); if (!q.ok) return q; edit(function (r, m) { m.embers -= price(BY[id]); r.owned.push(id); r.buys = (r.buys || []).concat([{ t: Date.now(), id: id, p: price(BY[id]) }]).slice(-200); }); badges(); ping(); return { ok: true }; }
   function equip(id) { var it = BY[id]; if (!it || !owns(id)) return false; edit(function (r) { r.load[it.slot] = id; }); badges(); ping(); return true; }
@@ -461,7 +467,7 @@
   /* ---------- the moving Guardian ----------
      It lives in its own frame (guardians3/index.html). hall() hands it the species, the form and the gear each time they change.
      o.bare hides the pose buttons, o.pose is the first pose. The frame fades in over whatever picture sits behind it. */
-  var ART = { ash: 0, maple: 1, birch: 2, cedar: 3, oak: 4, poplar: 5, spruce: 6, willow: 7 };
+  var ART = { ash: 0, maple: 1, birch: 2, cedar: 3, oak: 4, poplar: 5, spruce: 6, willow: 7, boreal: 8 };
   function worn(L) { var w = {}; Object.keys(L || {}).forEach(function (k) { var n = ART[String(L[k] || '').split('_')[0]]; if (n != null) w[k] = n; }); return w; }
   function hall(el, who, o) {
     o = o || {}; var load = {}, ready = false, dead = false, t = 0, me;
@@ -477,7 +483,7 @@
   }
   /* shot(): a picture of any Guardian in the exact gear it wears. Gives the plain picture straight away, and once the real one is taken the
      window hears 'rs-shot' and the screen draws again. One hidden frame takes them one at a time and goes away when it is done. */
-  var SHOTS = {}, line = [], box = null, now = null, gone = 0, STORE = 'rs-shots-1';
+  var SHOTS = {}, line = [], box = null, now = null, gone = 0, STORE = 'rs-shots-2'; try { window.caches && caches.delete('rs-shots-1'); } catch (e) {}
   function shotKey(g, L) { var w = worn(L); if (g.form === 3) { delete w.crown; delete w.cloak; } return ART[SP[g.sp].k] + '.' + g.form + '.' + Object.keys(w).sort().map(function (k) { return k + w[k]; }).join('.'); }
   function shot(g, L, face) {
     var k = shotKey(g, L), plain = G.img(g.sp, g.form, face ? 'face' : 'front'), s = SHOTS[k]; if (/\.$/.test(k)) return plain;

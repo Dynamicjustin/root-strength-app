@@ -27,8 +27,8 @@ input[type=range]{accent-color:#F5C451}
 @keyframes gFlashB{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .flashA{animation:gFlashA 1.1s ease-out}
 .flashB{animation:gFlashB 1.1s ease-out}
-@keyframes gCrownA{0%{top:-34%;opacity:0;transform:translateX(-50%) scale(1.4) rotate(-8deg)}20%{opacity:1}62%{top:1%;opacity:1;transform:translateX(-50%) scale(.82) rotate(0)}74%{top:2.5%;transform:translateX(-50%) scale(.86,.76)}84%{top:1%;opacity:1;transform:translateX(-50%) scale(.82)}100%{top:1%;opacity:0;transform:translateX(-50%) scale(1.1)}}
-@keyframes gCrownB{0%{top:-34%;opacity:0;transform:translateX(-50%) scale(1.4) rotate(-8deg)}20%{opacity:1}62%{top:1%;opacity:1;transform:translateX(-50%) scale(.82) rotate(0)}74%{top:2.5%;transform:translateX(-50%) scale(.86,.76)}84%{top:1%;opacity:1;transform:translateX(-50%) scale(.82)}100%{top:1%;opacity:0;transform:translateX(-50%) scale(1.1)}}
+@keyframes gCrownA{0%{top:-36%;opacity:0;transform:translateX(-50%) scale(1.5) rotate(-8deg)}20%{opacity:1}64%{top:-1%;opacity:1;transform:translateX(-50%) scale(.62) rotate(0)}76%{top:1%;opacity:1;transform:translateX(-50%) scale(.56)}88%{top:2%;opacity:0;transform:translateX(-50%) scale(.5)}100%{top:2%;opacity:0;transform:translateX(-50%) scale(.5)}}
+@keyframes gCrownB{0%{top:-36%;opacity:0;transform:translateX(-50%) scale(1.5) rotate(-8deg)}20%{opacity:1}64%{top:-1%;opacity:1;transform:translateX(-50%) scale(.62) rotate(0)}76%{top:1%;opacity:1;transform:translateX(-50%) scale(.56)}88%{top:2%;opacity:0;transform:translateX(-50%) scale(.5)}100%{top:2%;opacity:0;transform:translateX(-50%) scale(.5)}}
 .crownA{animation:gCrownA 3s cubic-bezier(.3,.7,.4,1) forwards}
 .crownB{animation:gCrownB 3s cubic-bezier(.3,.7,.4,1) forwards}
 @keyframes gToastA{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
@@ -50,7 +50,7 @@ input[type=range]{accent-color:#F5C451}
 <section aria-label="{{ alt }}" style="position: relative; margin: 0 16px; flex-shrink: 0; border-radius: 12px; border: 2px solid #A8702C; box-shadow: 0 0 0 1px #08070A, 0 0 0 2px rgba(255,208,138,.5), 0 0 26px {{ ringSoft }}; background: #060508; overflow: hidden">
 <img src="{{ poster }}" alt="" style="position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 948 / 1000; object-fit: cover">
 <iframe ref="{{ hallEl }}" title="{{ alt }}" style="position: relative; display: block; width: 100%; height: 440px; border: 0; background: #060508"></iframe>
-<img class="{{ crownCls }}" src="guardians/crown_glow.webp" alt="" draggable="false" style="position: absolute; z-index: 3; left: 50%; top: -34%; width: 48%; opacity: 0; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen; filter: drop-shadow(0 0 18px #F5C451); -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%)">
+<img class="{{ crownCls }}" src="{{ crownSrc }}" alt="" draggable="false" style="position: absolute; z-index: 3; left: 50%; top: -34%; width: 48%; opacity: 0; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 0 16px #F5C451) brightness(1.12)">
 <div class="{{ flashCls }}" style="position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(50% 50% at 50% 50%, #FFFFFF, {{ ring }} 40%, rgba(0,0,0,0) 75%)"></div>
 <div class="{{ toastCls }}" aria-hidden="true" style="position: absolute; z-index: 6; left: 50%; top: 44%; width: 92%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; opacity: 0"><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.36em; text-transform: uppercase">{{ toastS }}</span><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 54px; line-height: 1; text-transform: uppercase; text-shadow: 0 0 22px {{ ring }}, 0 0 44px {{ ring }}">{{ toastB }}</span></div>
 <span style="position: absolute; z-index: 5; top: 12px; left: 12px; pointer-events: none; padding: 4px 10px; border-radius: 14px; background: rgba(0,0,0,0.7); border: 1px solid {{ ringSoft }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">{{ formName }}</span>
@@ -219,7 +219,8 @@ class Component extends DCLogic {
       if (to === 3) {
         this.setState({ crown: this.state.crown + 1 });
         this.toast('The Boreal Crown', 'descends');
-        this.later(() => { this.fx.burst = 1; cur.form = 3; this.setState({ flash: this.state.flash + 1, view: 0, pop: this.state.pop + 1, busy: true }); this.store(cur); this.toast('Your ' + G.SPECIES[cur.sp].n + ' is now', 'Mystic'); done(2400); }, 2300);
+        this.later(() => this.fig && this.fig.set('', Object.assign({}, this.loadNow(), { crown: 'boreal_crown' })), 1500); // he wears it as an Ancient first
+        this.later(() => { this.fx.burst = 1; cur.form = 3; this.setState({ flash: this.state.flash + 1, view: 0, pop: this.state.pop + 1, busy: true }); this.store(cur); this.toast('Your ' + G.SPECIES[cur.sp].n + ' is now', 'Mystic'); done(2400); }, 4300);
       } else {
         this.fx.burst = 1;
         this.setState({ flash: this.state.flash + 1 });
@@ -242,7 +243,7 @@ class Component extends DCLogic {
     const G = window.RS_G, R = window.RS_R, S = window.RS_S, m = S && S.me(), s = this.state, g = s.g; if (!R || !m) return { slots: [], attrs: [], acts: [], logs: [], evo: [], badges: [], rings: [], spokes: [], slotItems: [] };
     const r = R.of(m), n0 = (v) => Math.round(v).toLocaleString('en-US'), L = R.level(m), P = R.power(m), A = R.attrs(m), load = this.loadNow();
     const AI = { strength: 'a_dumb', pb: 'a_dumb', plan: 'a_dumb', newex: 'a_dumb', cardio: 'a_run', recovery: 'a_sauna' }, ago = (t) => { const d = S.day(t); return d === S.day() ? 'Today' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
-    const owned = r.owned.map(R.get), sl = s.slot, sc = R.SLOTS.filter(q => q[0] === sl)[0], pv = s.preview;
+    const owned = (R.owns('boreal_crown') ? ['boreal_crown'] : []).concat(r.owned.filter(i => i !== 'boreal_crown')).map(R.get), sl = s.slot, sc = R.SLOTS.filter(q => q[0] === sl)[0], pv = s.preview;
     return {
       embers: n0(m.embers || 0), power: n0(P.all), powerTxt: P.gear ? n0(P.base) + ' earned + ' + P.gear + ' from gear' : 'All of it earned', xpPct: (L.pct * 100).toFixed(1) + '%', xpN: Math.round(L.pct * 100), xpDeg: Math.round(L.pct * 360) + 'deg', xpTxt: L.lvl >= 100 ? n0(R.total(r)) + ' XP in total' : n0(L.into) + ' of ' + n0(L.need) + ' XP to level ' + (L.lvl + 1),
       wornL: load, trying: !!s.tryL, tryOff: () => { this.run = -1; this.setState({ tryL: null }); }, gearN: Object.keys(load).length,
@@ -268,7 +269,7 @@ class Component extends DCLogic {
       alt: g.name + ', your ' + sp.n + ' ' + G.STAGE_NAMES[g.form] + ', ' + cur.label,
       gearCls: s.out ? 'gimg out' : 'gimg' + (s.pop ? (s.pop % 2 ? ' popA' : ' popB') : ''), gearVis: s.mode === 'a' ? 'visible' : 'hidden', imgVis: s.mode === 'a' ? 'hidden' : 'visible', src: s.mode === 'a' ? G.img(g.sp, g.form, 'front') : cur.src, flip: cur.flip ? 'scaleX(-1)' : 'none', fit: 'contain', mask: cur.t === 'turn' ? 'radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)' :  'none', imgBox:  cur.t === 'e' ? 'left: 8%; top: 6%; width: 84%; height: 84%' : 'left: 9%; top: 4%; width: 82%; height: 88%',
       imgCls: s.out ? 'out' : (s.pop ? (s.pop % 2 ? 'popA' : 'popB') : ''),
-      crownCls: s.crown ? (s.crown % 2 ? 'crownA' : 'crownB') : '',
+      crownSrc: 'gear/boreal_' + sp.k + '.webp', crownCls: s.crown ? (s.crown % 2 ? 'crownA' : 'crownB') : '',
       flashCls: s.flash ? (s.flash % 2 ? 'flashA' : 'flashB') : '',
       toastCls: s.toast ? (s.toast % 2 ? 'toastA' : 'toastB') : '', toastS: s.toastS, toastB: s.toastB,
       formName: G.STAGE_NAMES[g.form], viewName: cur.label, hint: s.mode === 'turn' ? 'Swipe to turn' : 'Swipe for the next pose',
