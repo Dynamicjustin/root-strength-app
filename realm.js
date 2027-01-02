@@ -472,12 +472,12 @@
   function hall(el, who, o) {
     o = o || {}; var load = {}, ready = false, dead = false, t = 0, me;
     function send(x) { if (!ready || dead || !el.contentWindow) return; var g = who(); if (!g) return; el.contentWindow.postMessage(Object.assign({ rsg: 1, sp: ART[SP[g.sp].k], lev: g.form, worn: worn(load), keep: 1 }, x), window.location.origin); }
-    function hear(e) { if (e.origin !== window.location.origin || e.source !== el.contentWindow || !e.data || e.data.rsg !== 2) return; if (e.data.ready) { ready = true; send(); } if (e.data.live) { el.style.opacity = 1; o.live && o.live(); } if (e.data.h && !o.fixed) el.style.height = Math.round(e.data.h) + 'px'; }
+    function hear(e) { if (e.origin !== window.location.origin || e.source !== el.contentWindow || !e.data || e.data.rsg !== 2) return; if (e.data.ready) { ready = true; send(); } if (e.data.landed && me.landed) { var fn = me.landed; me.landed = null; fn(); } if (e.data.live) { el.style.opacity = 1; o.live && o.live(); } if (e.data.h && !o.fixed) el.style.height = Math.round(e.data.h) + 'px'; }
     window.addEventListener('message', hear); var g = who();
     el.style.opacity = 0; el.style.transition = 'opacity .6s'; el.src = 'guardians3/index.html?app=1' + (o.bare ? '&bare=1' : '') + '&pose=' + (o.pose || 0) + '&sp=' + (g ? ART[SP[g.sp].k] : 0) + '&lev=' + (g ? g.form : 0);
     me = { busy: false, set: function (k, L) { load = Object.assign({}, L); send(); return Promise.resolve(); },
       wear: function (id, q) { var it = BY[id]; load = Object.assign({}, load); load[it.slot] = id; send(); return new Promise(function (ok) { t = setTimeout(function () { q && q.hit && q.hit(); ok(); }, q && q.fast ? 260 : 420); }); },
-      take: function (k) { load = Object.assign({}, load); delete load[k]; send(); return Promise.resolve(); }, power: function () { send({ power: 1 }); },
+      take: function (k) { load = Object.assign({}, load); delete load[k]; send(); return Promise.resolve(); }, power: function () { send({ power: 1 }); }, drop: function (fn) { me.landed = fn; send({ drop: 1 }); }, // the Boreal Crown comes down on to his head; fn runs when it lands
       kill: function () { dead = true; clearTimeout(t); window.removeEventListener('message', hear); try { el.src = 'about:blank'; } catch (e) {} } };
     return me;
   }

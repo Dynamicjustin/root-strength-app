@@ -27,15 +27,11 @@ input[type=range]{accent-color:#F5C451}
 @keyframes gFlashB{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .flashA{animation:gFlashA 1.1s ease-out}
 .flashB{animation:gFlashB 1.1s ease-out}
-@keyframes gCrownA{0%{top:-36%;opacity:0;transform:translateX(-50%) scale(1.5) rotate(-8deg)}20%{opacity:1}64%{top:-1%;opacity:1;transform:translateX(-50%) scale(.62) rotate(0)}76%{top:1%;opacity:1;transform:translateX(-50%) scale(.56)}88%{top:2%;opacity:0;transform:translateX(-50%) scale(.5)}100%{top:2%;opacity:0;transform:translateX(-50%) scale(.5)}}
-@keyframes gCrownB{0%{top:-36%;opacity:0;transform:translateX(-50%) scale(1.5) rotate(-8deg)}20%{opacity:1}64%{top:-1%;opacity:1;transform:translateX(-50%) scale(.62) rotate(0)}76%{top:1%;opacity:1;transform:translateX(-50%) scale(.56)}88%{top:2%;opacity:0;transform:translateX(-50%) scale(.5)}100%{top:2%;opacity:0;transform:translateX(-50%) scale(.5)}}
-.crownA{animation:gCrownA 3s cubic-bezier(.3,.7,.4,1) forwards}
-.crownB{animation:gCrownB 3s cubic-bezier(.3,.7,.4,1) forwards}
 @keyframes gToastA{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
 @keyframes gToastB{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
 .toastA{animation:gToastA 2.8s ease forwards}
 .toastB{animation:gToastB 2.8s ease forwards}
-@media (prefers-reduced-motion: reduce){.gimg{transition:none}.popA,.popB,.flashA,.flashB,.crownA,.crownB,.toastA,.toastB{animation:none}}
+@media (prefers-reduced-motion: reduce){.gimg{transition:none}.popA,.popB,.flashA,.flashB,.toastA,.toastB{animation:none}}
 </style>
 </helmet>
 <div class="rl" style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; color: #F2F3F5; font-family: Inter, system-ui, sans-serif; overflow: hidden">
@@ -50,7 +46,6 @@ input[type=range]{accent-color:#F5C451}
 <section aria-label="{{ alt }}" style="position: relative; margin: 0 16px; flex-shrink: 0; border-radius: 12px; border: 2px solid #A8702C; box-shadow: 0 0 0 1px #08070A, 0 0 0 2px rgba(255,208,138,.5), 0 0 26px {{ ringSoft }}; background: #060508; overflow: hidden">
 <img src="{{ poster }}" alt="" style="position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 948 / 1000; object-fit: cover">
 <iframe ref="{{ hallEl }}" title="{{ alt }}" style="position: relative; display: block; width: 100%; height: 440px; border: 0; background: #060508"></iframe>
-<img class="{{ crownCls }}" src="{{ crownSrc }}" alt="" draggable="false" style="position: absolute; z-index: 3; left: 50%; top: -34%; width: 48%; opacity: 0; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 0 16px #F5C451) brightness(1.12)">
 <div class="{{ flashCls }}" style="position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(50% 50% at 50% 50%, #FFFFFF, {{ ring }} 40%, rgba(0,0,0,0) 75%)"></div>
 <div class="{{ toastCls }}" aria-hidden="true" style="position: absolute; z-index: 6; left: 50%; top: 44%; width: 92%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; opacity: 0"><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.36em; text-transform: uppercase">{{ toastS }}</span><span style="display: block; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 54px; line-height: 1; text-transform: uppercase; text-shadow: 0 0 22px {{ ring }}, 0 0 44px {{ ring }}">{{ toastB }}</span></div>
 <span style="position: absolute; z-index: 5; top: 12px; left: 12px; pointer-events: none; padding: 4px 10px; border-radius: 14px; background: rgba(0,0,0,0.7); border: 1px solid {{ ringSoft }}; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">{{ formName }}</span>
@@ -67,6 +62,7 @@ input[type=range]{accent-color:#F5C451}
 <span style="font-size: 13px; color: #D4D8DF">{{ xpTxt }}</span></div></div>
 <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #D4D8DF">{{ nextTxt }}</p>
 </section>
+<div style="flex-shrink: 0; margin: 18px 16px 0; border-radius: 16px; overflow: hidden; border: 1px solid rgba(176,108,255,0.5); box-shadow: 0 0 26px rgba(150,70,255,0.25)"><iframe src="guardians3/battle/index.html" title="The eight Mystic Guardians face the Corrupted Pine in a storm" loading="lazy" style="display: block; width: 100%; aspect-ratio: 5120 / 2374; border: 0; background: #0B0610; pointer-events: none"></iframe></div>
 <sc-if value="{{ pineOn }}" hint-placeholder-val="{{ false }}"><section aria-label="The Pine Seedling, locked" style="margin: 18px 16px 0; padding: 14px 16px; border-radius: 20px; background: linear-gradient(160deg, #39455E, #1C2331); border: 1px solid #6B7A99; display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px; align-items: center">
 <img src="guardians/pine_seedling.webp" alt="The Pine Seedling, greyed out" loading="lazy" style="display: block; width: 124px; height: auto; filter: grayscale(1) brightness({{ pineB }}) drop-shadow(0 0 5px rgba(207,220,247,0.6))">
 <div style="display: flex; flex-direction: column; gap: 5px"><span style="font-size: 12px; font-weight: 700; color: #CFDCF7">{{ pineK }}</span><h2 style="margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 25px; line-height: 1; color: #FFFFFF">{{ pineT }}</h2><p style="margin: 0; font-size: 14px; line-height: 1.45; color: #EEF2FA">{{ pineD }}</p></div>
@@ -157,7 +153,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     const G = window.RS_G;
-    this.state = { g: G ? G.load() : null, preview: false, view: 0, mode: 'a', saved: 0, slot: null, tryL: null, out: false, crown: 0, flash: 0, toast: 0, toastS: '', toastB: '', pop: 0, busy: false, playing: false };
+    this.state = { g: G ? G.load() : null, preview: false, view: 0, mode: 'a', saved: 0, slot: null, tryL: null, out: false, flash: 0, toast: 0, toastS: '', toastB: '', pop: 0, busy: false, playing: false };
     this.fx = { burst: 0, timers: [] };
     this.hallEl = (el) => { if (!el || el.__hall || !window.RS_R) return; el.__hall = true; this.gc = el; this.fig = window.RS_R.hall(el, () => this.state.g); this.syncFig(); };
     this.banCv = (el) => { if (!el || el.__glow || !window.RS_G) return; el.__glow = true; this.stopBan = window.RS_G.legendGlow(el); };
@@ -217,10 +213,10 @@ class Component extends DCLogic {
       const cur = Object.assign({}, this.state.g), to = cur.form + 1;
       const done = (wait) => this.later(() => { this.setState({ busy: false }); if (this.state.g.form < n) step(); }, wait);
       if (to === 3) {
-        this.setState({ crown: this.state.crown + 1 });
         this.toast('The Boreal Crown', 'descends');
-        this.later(() => this.fig && this.fig.set('', Object.assign({}, this.loadNow(), { crown: 'boreal_crown' })), 1500); // he wears it as an Ancient first
-        this.later(() => { this.fx.burst = 1; cur.form = 3; this.setState({ flash: this.state.flash + 1, view: 0, pop: this.state.pop + 1, busy: true }); this.store(cur); this.toast('Your ' + G.SPECIES[cur.sp].n + ' is now', 'Mystic'); done(2400); }, 4300);
+        /* it falls and lands inside the moving picture; he wears it as an Ancient for a moment, then becomes a Mystic */
+        let went = false; const rise = (wait) => { if (went) return; went = true; this.later(() => { this.fx.burst = 1; cur.form = 3; this.setState({ flash: this.state.flash + 1, view: 0, pop: this.state.pop + 1, busy: true }); this.store(cur); this.toast('Your ' + G.SPECIES[cur.sp].n + ' is now', 'Mystic'); done(2400); }, wait); };
+        if (this.fig && this.state.mode === 'a') { this.fig.drop(() => rise(1700)); this.later(() => rise(0), 7000); } else rise(1800);
       } else {
         this.fx.burst = 1;
         this.setState({ flash: this.state.flash + 1 });
@@ -269,7 +265,6 @@ class Component extends DCLogic {
       alt: g.name + ', your ' + sp.n + ' ' + G.STAGE_NAMES[g.form] + ', ' + cur.label,
       gearCls: s.out ? 'gimg out' : 'gimg' + (s.pop ? (s.pop % 2 ? ' popA' : ' popB') : ''), gearVis: s.mode === 'a' ? 'visible' : 'hidden', imgVis: s.mode === 'a' ? 'hidden' : 'visible', src: s.mode === 'a' ? G.img(g.sp, g.form, 'front') : cur.src, flip: cur.flip ? 'scaleX(-1)' : 'none', fit: 'contain', mask: cur.t === 'turn' ? 'radial-gradient(46% 50% at 50% 50%, #000 64%, transparent 100%)' :  'none', imgBox:  cur.t === 'e' ? 'left: 8%; top: 6%; width: 84%; height: 84%' : 'left: 9%; top: 4%; width: 82%; height: 88%',
       imgCls: s.out ? 'out' : (s.pop ? (s.pop % 2 ? 'popA' : 'popB') : ''),
-      crownSrc: 'gear/boreal_' + sp.k + '.webp', crownCls: s.crown ? (s.crown % 2 ? 'crownA' : 'crownB') : '',
       flashCls: s.flash ? (s.flash % 2 ? 'flashA' : 'flashB') : '',
       toastCls: s.toast ? (s.toast % 2 ? 'toastA' : 'toastB') : '', toastS: s.toastS, toastB: s.toastB,
       formName: G.STAGE_NAMES[g.form], viewName: cur.label, hint: s.mode === 'turn' ? 'Swipe to turn' : 'Swipe for the next pose',
